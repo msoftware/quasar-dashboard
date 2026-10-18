@@ -109,7 +109,7 @@
                   {{ d.dashboard_title }}
                 </a>
                 <q-badge
-                  :color="d.published ? 'green-8' : 'grey-7'"
+                  :color="d.published ? 'green-9' : 'grey-7'"
                   :label="d.published ? t('qd.dashboard.published') : t('qd.dashboard.draft')"
                   class="q-ml-sm"
                 />
@@ -163,7 +163,7 @@
         <template #body-cell-published="scope">
           <q-td :props="scope">
             <q-badge
-              :color="scope.row.published ? 'green-8' : 'grey-7'"
+              :color="scope.row.published ? 'green-9' : 'grey-7'"
               :label="scope.row.published ? t('qd.dashboard.published') : t('qd.dashboard.draft')"
             />
           </q-td>

@@ -37,7 +37,7 @@
         </q-input>
         <div class="text-caption qd-muted q-mt-xs">{{ t('qd.dashboard.elements.dragHint') }}</div>
       </div>
-      <q-list class="col qd-elements-panel__list" separator dense>
+      <q-list class="col qd-elements-panel__list" role="none" separator dense>
         <q-item
           v-for="chart in charts.list"
           :key="chart.id"
@@ -67,7 +67,7 @@
         </q-item>
       </q-list>
     </template>
-    <q-list v-else padding>
+    <q-list v-else role="none" padding>
       <q-item
         clickable
         draggable="true"

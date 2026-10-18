@@ -33,7 +33,7 @@
     </q-header>
 
     <q-drawer v-model="drawer" show-if-above bordered :width="232">
-      <q-list padding>
+      <q-list tag="nav" role="navigation" padding :aria-label="t('app.navLabel')">
         <q-item
           v-for="link in links"
           :key="link.name"

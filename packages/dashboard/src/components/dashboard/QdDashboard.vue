@@ -22,7 +22,7 @@
         />
         <q-badge
           v-if="store.editMode"
-          color="orange-10"
+          color="deep-orange-10"
           :label="t('qd.dashboard.editing')"
           data-testid="qd-edit-badge"
         />
@@ -117,7 +117,7 @@
           data-testid="qd-dashboard-menu"
         >
           <q-menu auto-close>
-            <q-list dense style="min-width: 200px">
+            <q-list dense style="min-width: 200px" role="menu">
               <q-item clickable data-testid="qd-dashboard-reload-all" @click="refreshNow">
                 <q-item-section avatar><q-icon name="refresh" /></q-item-section>
                 <q-item-section>{{ t('qd.dashboard.reloadAll') }}</q-item-section>

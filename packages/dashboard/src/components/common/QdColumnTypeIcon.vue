@@ -50,4 +50,17 @@ const label = computed(() => t(`qd.dataset.types.${kind.value}`))
     background: color-mix(in srgb, var(--q-accent) 14%, transparent);
   }
 }
+// on dark surfaces the text is lightened instead of darkened
+.body--dark .qd-type-icon {
+  color: color-mix(in srgb, var(--q-primary) 45%, #fff);
+  background: color-mix(in srgb, var(--q-primary) 22%, transparent);
+  &--temporal {
+    color: color-mix(in srgb, var(--q-secondary) 45%, #fff);
+    background: color-mix(in srgb, var(--q-secondary) 22%, transparent);
+  }
+  &--boolean {
+    color: color-mix(in srgb, var(--q-accent) 45%, #fff);
+    background: color-mix(in srgb, var(--q-accent) 22%, transparent);
+  }
+}
 </style>

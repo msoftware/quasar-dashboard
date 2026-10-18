@@ -164,3 +164,18 @@ Deviations from / clarifications of the SRS. Format: context → decision → co
 - Auto refresh is paused while editing. Fullscreen uses the native Fullscreen API (no extra Quasar plugin needed).
 - The URL state (`native_filters`) is written via the host router found on the app (`$router`) without importing
   vue-router; it can be disabled with `:sync-url="false"`.
+
+## ADR-019 Accessibility and dark-mode colors
+
+- Quasar uses one brand palette for light and dark mode. No single primary color reaches 4.5:1 both as text on
+  `#121212` and as background behind white text, so the _host_ supplies dark-mode tones (`--q-primary`,
+  `--q-negative` under `body.body--dark`) and dark text on filled elements. The demo does this in `app.scss` and
+  uses `$primary: #1565c0` (Material blue 800) in light mode; the README documents it for hosts.
+- Library-owned colors (column flags, type icons, markdown links) have explicit dark-mode variants.
+- Lists of actionable items (`QItem clickable`/`to`) get `role="none"` (or `menu` inside a `QMenu`) because Quasar
+  gives such items the `button`/`link` role, which a `role="list"` parent must not own; list headers live outside
+  the list.
+- Removable chips are not clickable themselves; a text `<button>` inside the chip edits, the chip's remove icon
+  removes (no nested interactive controls).
+- E-20 runs axe (`wcag2a/aa`, `wcag21a/aa`) on all demo pages in light and dark mode and fails on any serious or
+  critical violation. Chart canvases are excluded; they carry an `aria-label` and the "Daten anzeigen" table.

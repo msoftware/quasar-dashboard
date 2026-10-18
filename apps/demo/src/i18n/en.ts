@@ -5,6 +5,7 @@ const en = {
     language: 'Language',
     darkMode: 'Toggle dark mode',
     menu: 'Toggle navigation',
+    navLabel: 'Main navigation',
     nav: {
       home: 'Home',
       datasets: 'Datasets',

@@ -12,7 +12,8 @@
 // to match your app's branding.
 // Tip: Use the "Theme Builder" on Quasar's documentation website.
 
-$primary: #1976d2;
+// darker than Material blue 700 so primary text keeps ≥ 4.5:1 on white and tinted backgrounds
+$primary: #1565c0;
 $secondary: #26a69a;
 $accent: #9c27b0;
 

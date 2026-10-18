@@ -5,18 +5,19 @@
         v-for="(f, index) in modelValue"
         :key="`${index}-${f.col}-${f.op}`"
         removable
-        clickable
         dense
         color="primary"
         text-color="white"
         class="qd-adhoc-filters__chip"
-        :label="describe(f)"
         :title="describe(f)"
         data-testid="qd-filter-chip"
         :remove-aria-label="t('qd.common.remove')"
-        @click="edit(index)"
         @remove="remove(index)"
-      />
+      >
+        <button type="button" class="qd-chip-button ellipsis" @click="edit(index)">
+          {{ describe(f) }}
+        </button>
+      </q-chip>
       <span v-if="modelValue.length === 0" class="qd-adhoc-filters__empty text-caption">
         {{ t('qd.explore.filter.empty') }}
       </span>

@@ -33,12 +33,13 @@
         </q-input>
       </div>
       <div class="col qd-dataset-panel__lists">
+        <!-- headers sit outside the lists: a list may only own list items -->
+        <q-item-label header class="row items-center">
+          {{ t('qd.explore.datasetPanel.metrics') }}
+          <q-space />
+          <q-badge outline color="primary" :label="metrics.length" />
+        </q-item-label>
         <q-list dense>
-          <q-item-label header class="row items-center">
-            {{ t('qd.explore.datasetPanel.metrics') }}
-            <q-space />
-            <q-badge outline color="primary" :label="metrics.length" />
-          </q-item-label>
           <q-item
             v-for="m in metrics"
             :key="`m-${m.id}`"
@@ -53,11 +54,13 @@
             /></q-item-section>
             <q-item-section>{{ m.verbose_name ?? m.metric_name }}</q-item-section>
           </q-item>
-          <q-item-label header class="row items-center">
-            {{ t('qd.explore.datasetPanel.columns') }}
-            <q-space />
-            <q-badge outline color="primary" :label="columns.length" />
-          </q-item-label>
+        </q-list>
+        <q-item-label header class="row items-center">
+          {{ t('qd.explore.datasetPanel.columns') }}
+          <q-space />
+          <q-badge outline color="primary" :label="columns.length" />
+        </q-item-label>
+        <q-list dense>
           <q-item
             v-for="c in columns"
             :key="`c-${c.id}`"

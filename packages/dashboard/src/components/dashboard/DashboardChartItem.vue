@@ -32,7 +32,7 @@
         data-testid="qd-item-menu"
       >
         <q-menu auto-close>
-          <q-list dense style="min-width: 220px">
+          <q-list dense style="min-width: 220px" role="menu">
             <template v-if="chart">
               <q-item clickable data-testid="qd-item-reload" @click="reload">
                 <q-item-section avatar><q-icon name="refresh" /></q-item-section>

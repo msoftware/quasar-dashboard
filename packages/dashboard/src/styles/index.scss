@@ -8,6 +8,22 @@
   --qd-border: rgba(0, 0, 0, 0.12);
   --qd-border-dark: rgba(255, 255, 255, 0.16);
   --qd-muted-opacity: 0.75;
+  // column flag badges (dataset preview); contrast ≥ 4.5:1 on light and dark surfaces
+  --qd-flag-groupby: #1565c0;
+  --qd-flag-filterable: #00695c;
+  --qd-flag-temporal: #512da8;
+}
+
+.qd-flag.q-badge {
+  &.qd-flag--groupby {
+    color: var(--qd-flag-groupby);
+  }
+  &.qd-flag--filterable {
+    color: var(--qd-flag-filterable);
+  }
+  &.qd-flag--temporal {
+    color: var(--qd-flag-temporal);
+  }
 }
 
 .qd-echart-viz {
@@ -29,6 +45,21 @@
   }
 }
 
+// text button filling a removable chip (edit action next to the chip's remove icon)
+.qd-chip-button {
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 1px;
+  }
+}
+
 // visible keyboard focus everywhere inside the library
 .qd-focusable:focus-visible,
 .qd-chart-builder :focus-visible,
@@ -38,6 +69,9 @@
 }
 
 .body--dark {
+  --qd-flag-groupby: #90caf9;
+  --qd-flag-filterable: #80cbc4;
+  --qd-flag-temporal: #b39ddb;
   .qd-link {
     color: color-mix(in srgb, var(--q-primary) 55%, #fff);
   }

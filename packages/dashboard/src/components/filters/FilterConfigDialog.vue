@@ -14,7 +14,7 @@
       <div class="row no-wrap col qd-filter-config__body">
         <!-- list -->
         <div class="qd-filter-config__list column no-wrap">
-          <q-list dense class="col" separator>
+          <q-list dense class="col" role="none" separator>
             <q-item
               v-for="(f, index) in filters"
               :key="f.id"

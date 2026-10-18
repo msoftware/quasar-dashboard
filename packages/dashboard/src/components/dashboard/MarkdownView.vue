@@ -49,4 +49,7 @@ const html = computed(() => renderMarkdown(props.source))
     background: rgba(127, 127, 127, 0.15);
   }
 }
+.body--dark .qd-markdown a {
+  color: color-mix(in srgb, var(--q-primary) 55%, #fff);
+}
 </style>

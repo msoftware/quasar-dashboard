@@ -7,6 +7,7 @@ const de: DemoMessages = {
     language: 'Sprache',
     darkMode: 'Dunkelmodus umschalten',
     menu: 'Navigation umschalten',
+    navLabel: 'Hauptnavigation',
     nav: {
       home: 'Start',
       datasets: 'Datasets',

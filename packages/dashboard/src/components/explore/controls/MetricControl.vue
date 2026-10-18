@@ -12,23 +12,25 @@
         v-for="(m, index) in list"
         :key="keyOf(m, index)"
         removable
-        clickable
         dense
         icon="functions"
         color="primary"
         text-color="white"
         draggable="true"
         class="qd-metric-control__chip"
-        :label="metricLabel(m)"
         :title="`${metricLabel(m)} – ${t('qd.explore.metric.reorder')}`"
         :remove-aria-label="t('qd.common.remove')"
         data-testid="qd-metric-chip"
-        @click="edit(index)"
         @remove="remove(index)"
         @dragstart="onChipDragStart($event, index)"
         @keydown.alt.left.prevent="move(index, -1)"
         @keydown.alt.right.prevent="move(index, 1)"
-      />
+      >
+        <!-- edit and remove are sibling controls (a clickable chip would nest the remove button) -->
+        <button type="button" class="qd-chip-button ellipsis" @click="edit(index)">
+          {{ metricLabel(m) }}
+        </button>
+      </q-chip>
       <span v-if="list.length === 0" class="qd-metric-control__empty text-caption">
         {{ t('qd.explore.metric.empty') }}
       </span>

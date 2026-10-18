@@ -80,7 +80,7 @@ describe('MetricControl (C-09, FR-EX-3)', () => {
       props: { modelValue: metrics, dataset: sales, 'onUpdate:modelValue': onUpdate },
     })
     const first = screen.getByTestId('qd-metric-chip').first()
-    ;(first.element() as HTMLElement).focus()
+    ;(first.element().querySelector('.qd-chip-button') as HTMLElement).focus()
     await userEvent.keyboard('{Alt>}{ArrowRight}{/Alt}')
     expect(onUpdate).toHaveBeenLastCalledWith(['total_revenue', 'count'])
   })

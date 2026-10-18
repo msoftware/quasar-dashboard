@@ -73,19 +73,19 @@
                         <q-badge
                           v-if="c.groupby"
                           outline
-                          color="primary"
+                          class="qd-flag qd-flag--groupby"
                           :label="t('qd.dataset.flags.groupby')"
                         />
                         <q-badge
                           v-if="c.filterable"
                           outline
-                          color="teal-9"
+                          class="qd-flag qd-flag--filterable"
                           :label="t('qd.dataset.flags.filterable')"
                         />
                         <q-badge
                           v-if="c.is_dttm"
                           outline
-                          color="deep-purple-8"
+                          class="qd-flag qd-flag--temporal"
                           :label="t('qd.dataset.flags.temporal')"
                         />
                       </div>
