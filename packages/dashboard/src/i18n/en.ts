@@ -52,6 +52,7 @@ const en = {
       database: 'Database',
       schema: 'Schema',
       chart: 'Chart',
+      chartCount: 'no charts | 1 chart | {n} charts',
       dashboard: 'Dashboard',
       type: 'Type',
       value: 'Value',

@@ -54,6 +54,7 @@ const de: MessageSchema = {
       database: 'Datenbank',
       schema: 'Schema',
       chart: 'Chart',
+      chartCount: 'keine Charts | 1 Chart | {n} Charts',
       dashboard: 'Dashboard',
       type: 'Typ',
       value: 'Wert',

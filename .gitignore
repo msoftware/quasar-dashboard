@@ -24,3 +24,6 @@ packages/dashboard/test/browser/__screenshots__/**/*-actual.png
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# vitest browser attachments (failure screenshots)
+**/.vitest/

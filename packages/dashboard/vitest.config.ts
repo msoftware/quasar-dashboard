@@ -41,6 +41,15 @@ export default mergeConfig(
         reportsDirectory: '../../test-results/coverage',
         include: ['src/**/*.{ts,vue}'],
         exclude: ['src/**/*.d.ts', 'src/i18n/de.ts', 'src/i18n/en.ts'],
+        // NFR-8: ≥ 80 % lines and branches for the core modules, ≥ 70 % overall
+        thresholds: {
+          lines: 70,
+          branches: 70,
+          'src/utils/**': { lines: 80, branches: 80 },
+          'src/api/**': { lines: 80, branches: 80 },
+          'src/stores/**': { lines: 80, branches: 80 },
+          'src/viz/*/{buildQuery,transformProps}.ts': { lines: 80, branches: 80 },
+        },
       },
       projects: [
         {

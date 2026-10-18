@@ -119,7 +119,7 @@
               </div>
               <div class="text-caption qd-muted q-mt-sm">
                 {{ t('qd.common.changedOn') }}: {{ fmt.date(d.changed_on, '%Y-%m-%d %H:%M') }} ·
-                {{ t('qd.common.chart') }}: {{ d.charts.length }}
+                {{ t('qd.common.chartCount', d.charts.length) }}
               </div>
             </q-card-section>
             <q-separator />
