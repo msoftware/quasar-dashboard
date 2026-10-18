@@ -26,7 +26,8 @@ const PAGES: Array<{ name: string; path: string; ready: (page: Page) => Promise<
   {
     name: 'chart builder',
     path: '/explore?chart=1',
-    ready: (p) => expect(p.getByTestId('qd-viz-bar')).toBeVisible(),
+    ready: (p) =>
+      expect(p.getByTestId('qd-explore-preview').getByTestId('qd-viz-bar')).toBeVisible(),
   },
   {
     name: 'dashboards',
