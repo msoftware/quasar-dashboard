@@ -106,11 +106,7 @@ export interface DashboardPosition {
 }
 
 export type NativeFilterType =
-  | 'filter_select'
-  | 'filter_range'
-  | 'filter_time'
-  | 'filter_timegrain'
-  | 'filter_timecolumn'
+  'filter_select' | 'filter_range' | 'filter_time' | 'filter_timegrain' | 'filter_timecolumn'
 
 export interface NativeFilterTarget {
   datasetId: Id

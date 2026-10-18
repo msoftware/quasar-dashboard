@@ -3,14 +3,7 @@ import type { Dataset } from './domain'
 import type { Metric, OrderBy, QueryFilter, QueryObject, QueryResult, TimeGrain } from './query'
 
 export type VizType =
-  | 'table'
-  | 'big_number'
-  | 'bar'
-  | 'line'
-  | 'pie'
-  | 'scatter'
-  | 'heatmap'
-  | 'pivot_table'
+  'table' | 'big_number' | 'bar' | 'line' | 'pie' | 'scatter' | 'heatmap' | 'pivot_table'
 
 export const VIZ_TYPES: readonly VizType[] = [
   'table',

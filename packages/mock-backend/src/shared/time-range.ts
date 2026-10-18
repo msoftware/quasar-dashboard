@@ -141,7 +141,7 @@ function parseIsoUtc(raw: string): Date | null {
 }
 
 /** Parses one side of `<since> : <until>`. Returns `null` for an open (empty) side. */
-export function parseTimeExpression(raw: string, now: Date, original = raw): Date | null {
+export function parseTimeExpression(raw: string, now: Date, original: string = raw): Date | null {
   const s = raw.trim()
   if (s === '') return null
   const lower = s.toLowerCase()

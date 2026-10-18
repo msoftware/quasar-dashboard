@@ -60,17 +60,7 @@ export interface QueryFilter {
 }
 
 export type TimeGrain =
-  | 'PT1S'
-  | 'PT1M'
-  | 'PT5M'
-  | 'PT15M'
-  | 'PT30M'
-  | 'PT1H'
-  | 'P1D'
-  | 'P1W'
-  | 'P1M'
-  | 'P3M'
-  | 'P1Y'
+  'PT1S' | 'PT1M' | 'PT5M' | 'PT15M' | 'PT30M' | 'PT1H' | 'P1D' | 'P1W' | 'P1M' | 'P3M' | 'P1Y'
 
 export const TIME_GRAINS: readonly TimeGrain[] = [
   'PT1S',

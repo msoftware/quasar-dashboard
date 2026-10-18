@@ -1,0 +1,54 @@
+import { defineConfig, mergeConfig } from 'vitest/config'
+import { playwright } from '@vitest/browser-playwright'
+import viteConfig from './vite.config.ts'
+
+export default mergeConfig(
+  viteConfig,
+  defineConfig({
+    // the demo's MSW worker script is served to the browser project
+    publicDir: '../../apps/demo/public',
+    test: {
+      reporters: ['default', ['junit', { outputFile: '../../test-results/dashboard-junit.xml' }]],
+      coverage: {
+        provider: 'v8',
+        reporter: ['text', 'html', 'lcov', 'json-summary'],
+        reportsDirectory: '../../test-results/coverage',
+        include: ['src/**/*.{ts,vue}'],
+        exclude: ['src/**/*.d.ts', 'src/i18n/de.ts', 'src/i18n/en.ts'],
+      },
+      projects: [
+        {
+          extends: true,
+          test: {
+            name: 'unit',
+            environment: 'node',
+            include: ['test/unit/**/*.test.ts'],
+            setupFiles: ['test/setup/node.ts'],
+          },
+        },
+        {
+          extends: true,
+          test: {
+            name: 'browser',
+            include: ['test/browser/**/*.browser.test.ts'],
+            setupFiles: ['test/setup/browser.ts'],
+            browser: {
+              enabled: true,
+              headless: true,
+              provider: playwright(),
+              instances: [{ browser: 'chromium' }],
+              viewport: { width: 1280, height: 800 },
+              screenshotFailures: true,
+              expect: {
+                toMatchScreenshot: {
+                  comparatorName: 'pixelmatch',
+                  comparatorOptions: { allowedMismatchedPixelRatio: 0.01 },
+                },
+              },
+            },
+          },
+        },
+      ],
+    },
+  }),
+)
