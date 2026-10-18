@@ -136,3 +136,16 @@ Deviations from / clarifications of the SRS. Format: context → decision → co
 
 - `QInnerLoading` forwards `data-testid` to a zero-size transition node, so loading overlays use a small wrapper
   (`QdLoadingOverlay`) that owns `data-testid="qd-loading"`.
+
+## ADR-017 Viz rendering details
+
+- Bar/line use a category x axis (dates formatted per time grain) for both temporal and categorical dimensions;
+  series values are sorted naturally (NULL last) for stable legends; with several metrics and a series dimension the
+  series name is `<value> · <metric>`.
+- Pivot: one query per (row prefix × column prefix) grouping – Q0 rows∪cols, Q1 rows, Q2 cols, Q3 total and, with
+  subtotals enabled, the intermediate prefixes. Subtotal/total cells therefore always use backend aggregation.
+  Metrics are the innermost column (or row) header level; repeated row labels are visually merged.
+- Heatmap colors use values normalized to 0..1 (whole heatmap / per x / per y); labels and tooltips show raw values.
+- ECharts tooltips with custom formatters escape all data values (`utils/html.ts`), since ECharts renders formatter
+  output as HTML (NFR-6).
+- ECharts 6: `grid.containLabel` is deprecated; the default `outerBounds` handling is used instead.

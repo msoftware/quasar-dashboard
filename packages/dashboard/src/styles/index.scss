@@ -1,3 +1,44 @@
-.qd-root {
-  display: block;
+// @acme/quasar-dashboard – global styles.
+// Every selector is prefixed with `.qd-` (no global tag selectors); colors come from Quasar's CSS
+// variables (--q-primary …) so the host's branding applies. Component styles live in the SFCs.
+
+:root {
+  --qd-surface: #ffffff;
+  --qd-surface-dark: #1d1d1d;
+  --qd-border: rgba(0, 0, 0, 0.12);
+  --qd-border-dark: rgba(255, 255, 255, 0.16);
+  --qd-muted-opacity: 0.75;
+}
+
+.qd-echart-viz {
+  width: 100%;
+  height: 100%;
+  min-height: 160px;
+}
+
+.qd-muted {
+  opacity: var(--qd-muted-opacity);
+}
+
+.qd-link {
+  color: var(--q-primary);
+  text-decoration: none;
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
+}
+
+// visible keyboard focus everywhere inside the library
+.qd-focusable:focus-visible,
+.qd-chart-builder :focus-visible,
+.qd-dashboard :focus-visible {
+  outline: 2px solid var(--q-primary);
+  outline-offset: 2px;
+}
+
+.body--dark {
+  .qd-link {
+    color: color-mix(in srgb, var(--q-primary) 55%, #fff);
+  }
 }

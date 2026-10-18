@@ -12,6 +12,12 @@ afterEach(() => setDark(false))
 const CASES: Array<[string, number, Partial<ChartParams>?]> = [
   ['table', 5],
   ['big_number', 4],
+  ['bar', 1],
+  ['line', 2],
+  ['pie', 3],
+  ['scatter', 6],
+  ['heatmap', 7],
+  ['pivot_table', 8],
 ]
 
 describe('viz types render fixtures (C-01…C-08)', () => {

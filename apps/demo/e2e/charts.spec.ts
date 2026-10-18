@@ -26,6 +26,59 @@ const CASES: VizCase[] = [
       await addSavedMetric(page, 'metric', /Total revenue/)
     },
   },
+  {
+    id: 'E-04',
+    type: 'bar',
+    configure: async (page) => {
+      await selectOption(page, 'qd-input-x_axis', /region$/)
+      await addSavedMetric(page, 'metrics', /Total revenue/)
+      await selectOption(page, 'qd-input-series', /channel$/)
+    },
+  },
+  {
+    id: 'E-05',
+    type: 'line',
+    configure: async (page) => {
+      await selectOption(page, 'qd-input-x_axis', /order_date$/)
+      await addSavedMetric(page, 'metrics', /Count/)
+      await selectOption(page, 'qd-input-time_grain_sqla', 'Monat')
+    },
+  },
+  {
+    id: 'E-06',
+    type: 'pie',
+    configure: async (page) => {
+      await selectOption(page, 'qd-input-groupby', /product_line$/)
+      await addSavedMetric(page, 'metric', /Total revenue/)
+    },
+  },
+  {
+    id: 'E-07',
+    type: 'scatter',
+    configure: async (page) => {
+      await addAdhocMetric(page, 'x_metric', /quantity$/)
+      await addSavedMetric(page, 'y_metric', /Total revenue/)
+      await selectOption(page, 'qd-input-entity', /country$/)
+    },
+  },
+  {
+    id: 'E-08',
+    type: 'heatmap',
+    configure: async (page) => {
+      await selectOption(page, 'qd-input-x_axis', /product_line$/)
+      await selectOption(page, 'qd-input-y_axis', /region$/)
+      await addSavedMetric(page, 'metric', /Count/)
+    },
+  },
+  {
+    id: 'E-09',
+    type: 'pivot_table',
+    configure: async (page) => {
+      await selectOption(page, 'qd-input-groupbyRows', /region$/, { multiple: true })
+      await selectOption(page, 'qd-input-groupbyColumns', /channel$/, { multiple: true })
+      await addSavedMetric(page, 'metrics', /Avg\. order value/)
+    },
+  },
 ]
 
 test.describe('Chart builder: create every viz type', () => {

@@ -1,0 +1,226 @@
+import type { Dataset } from '../../types/domain'
+import {
+  metricLabel,
+  ROW_LIMIT_OPTIONS,
+  type OrderBy,
+  type QueryObject,
+  type QueryResult,
+} from '../../types/query'
+import type {
+  ControlConfig,
+  ControlPanelSection,
+  ExtraFormData,
+  ValidationError,
+  XYParams,
+} from '../../types/viz'
+import { formatNumber } from '../../utils/format'
+import {
+  appearanceSection,
+  c,
+  filtersSection,
+  opt,
+  temporalColumnVisible,
+  timeSection,
+} from './controls'
+import { coltypeOf, dimensionLabel, NULL_LABEL, type TransformContext } from './chart-options'
+import { commonDefaults } from './params'
+import { baseQuery, clean, orderByOrUndefined } from './query'
+import {
+  validateColumn,
+  validateColumns,
+  validateMetric,
+  validateMetrics,
+  validateTimeRange,
+} from './validate'
+
+/** Data section shared by bar and line charts. */
+export function xyQuerySection(): ControlPanelSection {
+  return {
+    titleKey: 'explore.sections.query',
+    tab: 'data',
+    controls: [
+      c('x_axis', 'column', { required: true, columnKind: 'groupby' }),
+      c('metrics', 'metrics', { multiple: true, required: true }),
+      c('series', 'column', { columnKind: 'groupby', clearable: true }),
+      c('orderby', 'orderby'),
+      c('series_limit', 'number', {
+        min: 0,
+        max: 100,
+        step: 1,
+        visibleWhen: (p) => Boolean(p.series),
+      }),
+      c('series_limit_metric', 'metric', {
+        visibleWhen: (p) => Boolean(p.series) && Number(p.series_limit) > 0,
+      }),
+      c('row_limit', 'row_limit', { options: ROW_LIMIT_OPTIONS.map((v) => opt(v)) }),
+    ],
+  }
+}
+
+export function xyPanel(chartControls: ControlConfig[]): ControlPanelSection[] {
+  return [
+    xyQuerySection(),
+    timeSection(temporalColumnVisible('x_axis')),
+    filtersSection(),
+    { titleKey: 'explore.sections.chart', tab: 'customize', controls: chartControls },
+    {
+      titleKey: 'explore.sections.options',
+      tab: 'customize',
+      controls: [c('x_axis_title', 'text'), c('y_axis_title', 'text'), c('zoom', 'checkbox')],
+    },
+    appearanceSection(),
+  ]
+}
+
+export function xyDefaults(): Omit<XYParams, 'datasource' | 'viz_type'> {
+  return {
+    ...commonDefaults(),
+    x_axis: null,
+    metrics: [],
+    series: null,
+    orderby: [],
+    series_limit: 0,
+    series_limit_metric: null,
+    x_axis_title: '',
+    y_axis_title: '',
+    zoom: false,
+  }
+}
+
+/** `columns = [x, series?]`; time series are ordered by the x axis ascending. */
+export function buildXYQuery(p: XYParams, extra: ExtraFormData): QueryObject[] {
+  const base = baseQuery(p, extra)
+  const columns = [p.x_axis, p.series].filter((x): x is string => Boolean(x))
+  const timeseries = Boolean(p.x_axis) && p.x_axis === base.granularity
+  const orderby: OrderBy[] | undefined =
+    orderByOrUndefined(p.orderby) ?? (timeseries && p.x_axis ? [[p.x_axis, true]] : undefined)
+  return [
+    clean({
+      columns,
+      metrics: p.metrics,
+      ...base,
+      orderby,
+      row_limit: p.row_limit,
+      ...(p.series && p.series_limit > 0 && { series_limit: p.series_limit }),
+      ...(p.series &&
+        p.series_limit > 0 &&
+        p.series_limit_metric && { series_limit_metric: p.series_limit_metric }),
+      ...(timeseries && { is_timeseries: true }),
+    }),
+  ]
+}
+
+export function validateXY(p: XYParams, ds: Dataset): ValidationError[] {
+  return [
+    ...validateColumn('x_axis', p.x_axis, ds),
+    ...validateMetrics('metrics', p.metrics, ds),
+    ...validateColumns('series', p.series ? [p.series] : [], ds),
+    ...(p.series_limit_metric
+      ? validateMetric('series_limit_metric', p.series_limit_metric, ds)
+      : []),
+    ...validateTimeRange('time_range', p.time_range),
+  ]
+}
+
+export interface XYSeries {
+  name: string
+  data: Array<number | null>
+}
+
+/** Natural label order; the NULL label goes last (like NULLs in the engine). */
+export function compareLabels(a: string, b: string, locale: string): number {
+  if (a === NULL_LABEL || b === NULL_LABEL) return a === b ? 0 : a === NULL_LABEL ? 1 : -1
+  return a.localeCompare(b, locale, { numeric: true })
+}
+
+/** Pivots `[x, series?] × metrics` rows into categories and series (client side, FR-VIZ-BAR). */
+export function pivotXY(
+  p: XYParams,
+  result: QueryResult | undefined,
+  ctx: TransformContext,
+): { categories: string[]; series: XYSeries[] } {
+  if (!result) return { categories: [], series: [] }
+  const x = p.x_axis ?? ''
+  const xType = coltypeOf(result, x)
+  const labels = p.metrics.map(metricLabel)
+  const catIndex = new Map<string, number>()
+  const categories: string[] = []
+  const seriesMap = new Map<string, Map<number, number | null>>()
+  const seriesOrder: string[] = []
+  for (const row of result.data) {
+    const cat = dimensionLabel(row[x], xType, p, ctx.locale)
+    let ci = catIndex.get(cat)
+    if (ci === undefined) {
+      ci = categories.length
+      catIndex.set(cat, ci)
+      categories.push(cat)
+    }
+    for (const label of labels) {
+      const seriesValue = p.series
+        ? dimensionLabel(row[p.series], coltypeOf(result, p.series), p, ctx.locale)
+        : null
+      const name =
+        seriesValue === null ? label : labels.length > 1 ? `${seriesValue} · ${label}` : seriesValue
+      let s = seriesMap.get(name)
+      if (!s) {
+        s = new Map()
+        seriesMap.set(name, s)
+        seriesOrder.push(name)
+      }
+      const v = row[label]
+      s.set(ci, typeof v === 'number' ? v : null)
+    }
+  }
+  // stable legend order: series values sorted, metrics in their configured order
+  if (p.series) seriesOrder.sort((a, b) => compareLabels(a, b, ctx.locale))
+  const series = seriesOrder.map((name) => {
+    const values = seriesMap.get(name) ?? new Map<number, number | null>()
+    return {
+      name,
+      data: categories.map((_, i) => (values.has(i) ? (values.get(i) ?? null) : null)),
+    }
+  })
+  return { categories, series }
+}
+
+/** Normalizes stacked series to shares per category (100 % stacking). */
+export function expandSeries(series: XYSeries[]): XYSeries[] {
+  const length = series[0]?.data.length ?? 0
+  const totals = Array.from({ length }, (_, i) =>
+    series.reduce((sum, s) => sum + Math.abs(s.data[i] ?? 0), 0),
+  )
+  return series.map((s) => ({
+    ...s,
+    data: s.data.map((v, i) => (v === null || !totals[i] ? v : v / (totals[i] ?? 1))),
+  }))
+}
+
+export const axisLabelColor = (dark: boolean) => (dark ? '#bdbdbd' : '#616161')
+export const splitLineColor = (dark: boolean) =>
+  dark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.08)'
+
+/** Value axis formatter (percent for 100 % stacks). */
+export function valueFormatter(
+  p: Pick<XYParams, 'number_format'>,
+  ctx: TransformContext,
+  expand: boolean,
+): (v: number) => string {
+  return (v: number) =>
+    formatNumber(v, expand ? '.0%' : (p.number_format ?? 'SMART_NUMBER'), ctx.locale)
+}
+
+export function zoomOption(
+  p: Pick<XYParams, 'zoom'>,
+  horizontal: boolean,
+): Record<string, unknown>[] | undefined {
+  if (!p.zoom) return undefined
+  return horizontal
+    ? [
+        { type: 'inside', yAxisIndex: 0 },
+        { type: 'slider', yAxisIndex: 0, right: 4, width: 16 },
+      ]
+    : [
+        { type: 'inside', xAxisIndex: 0 },
+        { type: 'slider', xAxisIndex: 0, bottom: 4, height: 16 },
+      ]
+}

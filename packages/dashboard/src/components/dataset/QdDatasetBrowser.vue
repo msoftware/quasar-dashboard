@@ -240,15 +240,4 @@ onMounted(async () => {
     cursor: pointer;
   }
 }
-.qd-link {
-  color: var(--q-primary);
-  text-decoration: none;
-  &:hover,
-  &:focus-visible {
-    text-decoration: underline;
-  }
-}
-.qd-muted {
-  opacity: 0.75;
-}
 </style>

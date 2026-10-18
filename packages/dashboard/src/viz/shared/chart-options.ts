@@ -10,7 +10,7 @@ export interface TransformContext {
   dark: boolean
   /** Disable animations (tests). */
   animation: boolean
-  labels: { others: string; total: string }
+  labels: { others: string; total: string; subtotal: string }
 }
 
 export const defaultTransformContext = (
@@ -19,7 +19,7 @@ export const defaultTransformContext = (
   locale: 'en',
   dark: false,
   animation: false,
-  labels: { others: 'Others', total: 'Total' },
+  labels: { others: 'Others', total: 'Total', subtotal: 'Subtotal' },
   ...over,
 })
 
@@ -32,13 +32,16 @@ export function coltypeOf(
   return i >= 0 ? result.coltypes[i] : undefined
 }
 
+/** Display label of NULL dimension values. */
+export const NULL_LABEL = '∅'
+
 /** Label of a dimension value for axes/legends. */
 export function dimensionLabel(
   value: ResultValue | undefined,
   coltype: GenericDataType | undefined,
   params: Partial<CommonParams>,
   locale: string,
-  nullLabel = '∅',
+  nullLabel = NULL_LABEL,
 ): string {
   if (value === null || value === undefined) return nullLabel
   if (coltype === 2 && typeof value === 'number') {
@@ -83,7 +86,6 @@ export function gridOption(params: Partial<CommonParams>): Record<string, unknow
   const show = params.show_legend !== false
   const pos = params.legend_position ?? 'top'
   return {
-    containLabel: true,
     left: show && pos === 'left' ? 120 : 16,
     right: show && pos === 'right' ? 120 : 24,
     top: show && pos === 'top' ? 40 : 16,
