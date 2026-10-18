@@ -13,6 +13,26 @@ export default mergeConfig(
     // the demo's MSW worker script is served to the browser project
     publicDir: '../../apps/demo/public',
     define: { __QD_SCREENSHOT_DIR__: JSON.stringify(screenshotDir) },
+    // pre-bundle everything the browser tests load lazily (avoids reloads mid-run)
+    optimizeDeps: {
+      include: [
+        'vue',
+        'quasar',
+        'pinia',
+        'vue-i18n',
+        'vue-echarts',
+        'echarts/core',
+        'echarts/charts',
+        'echarts/components',
+        'echarts/renderers',
+        'markdown-it',
+        'dompurify',
+        'grid-layout-plus',
+        'msw',
+        'msw/browser',
+        'vitest-browser-vue',
+      ],
+    },
     test: {
       reporters: ['default', ['junit', { outputFile: '../../test-results/dashboard-junit.xml' }]],
       coverage: {

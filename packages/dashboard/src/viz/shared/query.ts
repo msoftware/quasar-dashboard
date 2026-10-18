@@ -49,9 +49,14 @@ export function compact<T>(items: Array<T | null | undefined>): T[] {
   return items.filter((x): x is T => x !== null && x !== undefined && x !== '')
 }
 
+/** Object type without `undefined` values (optional keys stay optional). */
+export type Cleaned<T> = { [K in keyof T as undefined extends T[K] ? never : K]: T[K] } & {
+  [K in keyof T as undefined extends T[K] ? K : never]?: Exclude<T[K], undefined>
+}
+
 /** Removes `undefined` values (keeps `QueryObject`s comparable and snapshots clean). */
-export function clean<T extends object>(obj: T): T {
-  return Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined)) as T
+export function clean<T extends object>(obj: T): Cleaned<T> {
+  return Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined)) as Cleaned<T>
 }
 
 export function orderByOrUndefined(orderby: OrderBy[] | undefined): OrderBy[] | undefined {

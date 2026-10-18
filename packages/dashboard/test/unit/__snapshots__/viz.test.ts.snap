@@ -1,0 +1,117 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`big number (U-15/16) > buildQuery – with and without trend 1`] = `
+[
+  {
+    "columns": [
+      "order_date",
+    ],
+    "filters": [],
+    "granularity": "order_date",
+    "is_timeseries": true,
+    "metrics": [
+      "total_revenue",
+    ],
+    "orderby": [
+      [
+        "order_date",
+        true,
+      ],
+    ],
+    "row_limit": 10000,
+    "time_grain": "P1D",
+    "time_range": "No filter",
+  },
+]
+`;
+
+exports[`big number (U-15/16) > transformProps – last value, change vs. lag, sentiment, sparkline 1`] = `
+{
+  "change": 0.1166376451426484,
+  "changeFormatted": "+11.7%",
+  "formatted": "€247,055.61",
+  "previous": 221249.58,
+  "sentiment": "positive",
+  "sparkline": "option",
+  "subheader": "",
+  "value": 247055.61,
+}
+`;
+
+exports[`table (U-13/14) > buildQuery – default config, raw mode, totals, server pagination, extra filters 1`] = `
+[
+  {
+    "columns": [
+      "region",
+    ],
+    "filters": [],
+    "granularity": "order_date",
+    "metrics": [
+      "count",
+    ],
+    "row_limit": 10000,
+    "time_grain": null,
+    "time_range": "No filter",
+  },
+]
+`;
+
+exports[`table (U-13/14) > buildQuery – default config, raw mode, totals, server pagination, extra filters 2`] = `
+[
+  {
+    "columns": [
+      "order_id",
+      "region",
+    ],
+    "filters": [],
+    "granularity": "order_date",
+    "metrics": null,
+    "orderby": [
+      [
+        "region",
+        true,
+      ],
+    ],
+    "row_limit": 10000,
+    "time_grain": null,
+    "time_range": "No filter",
+  },
+]
+`;
+
+exports[`table (U-13/14) > transformProps – columns, formats, totals, conditional formatting 1`] = `
+[
+  {
+    "align": "left",
+    "coltype": 1,
+    "isMetric": false,
+    "label": "region",
+    "name": "region",
+    "numberFormat": "SMART_NUMBER",
+  },
+  {
+    "align": "left",
+    "coltype": 1,
+    "isMetric": false,
+    "label": "country",
+    "name": "country",
+    "numberFormat": "SMART_NUMBER",
+  },
+  {
+    "align": "right",
+    "coltype": 0,
+    "isMetric": true,
+    "label": "count",
+    "name": "count",
+    "numberFormat": "SMART_NUMBER",
+  },
+  {
+    "align": "right",
+    "coltype": 0,
+    "isMetric": true,
+    "label": "total_revenue",
+    "name": "total_revenue",
+    "numberFormat": "SMART_NUMBER",
+  },
+]
+`;

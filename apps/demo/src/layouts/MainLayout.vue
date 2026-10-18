@@ -59,11 +59,12 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { MOCK_API } from '@/mock-mode'
 import { setLocale } from '@/boot/i18n'
 
 const { t, locale } = useI18n()
 const drawer = ref(false)
-const mock = computed(() => import.meta.env.VITE_MOCK_API === 'true')
+const mock = computed(() => MOCK_API)
 const languageOptions = [
   { label: 'DE', value: 'de', attrs: { 'data-testid': 'demo-lang-de' } },
   { label: 'EN', value: 'en', attrs: { 'data-testid': 'demo-lang-en' } },

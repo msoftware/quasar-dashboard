@@ -35,5 +35,9 @@ config.global.plugins.push({
 // a screenshot after every component test (test-results/vitest-screenshots)
 afterEach(async ({ task }) => {
   const name = `${task.file?.name ?? 'unknown'}__${task.name}`.replace(/[^\w.-]+/g, '_')
-  await page.screenshot({ path: `${__QD_SCREENSHOT_DIR__}/${name}.png` })
+  // whole document: teleported content (dialogs, menus) is included
+  await page.screenshot({
+    path: `${__QD_SCREENSHOT_DIR__}/${name}.png`,
+    element: document.documentElement,
+  })
 })

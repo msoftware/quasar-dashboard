@@ -102,3 +102,37 @@ Deviations from / clarifications of the SRS. Format: context → decision → co
 - Browser tests serve `apps/demo/public/mockServiceWorker.js` via `publicDir`; the worker fixture only errors on
   unhandled `/api/` requests (Vite module requests share the origin).
 - Vitest 5 treats hook arguments like fixtures, so hooks destructure their context (`afterEach(({ task }) => …)`).
+
+## ADR-012 Lazy viz components
+
+- **Context:** `@quasar/vite-plugin` aliases `quasar` to its client build while serving (also in Vitest), which touches
+  `window` at import time. Importing viz plugins (and thus their SFCs) in the Node unit project failed.
+- **Decision:** `VizPlugin.component` is a `defineAsyncComponent(() => import('./XChart.vue'))`. The registry,
+  `buildQuery`, `transformProps` and stores stay free of UI imports (testable in Node), and the viz code is split into
+  separate chunks of the library build.
+
+## ADR-013 Table server pagination
+
+- The engine reports `rowcount` after the limit for `result_type: 'full'` (§12.1). With server pagination the table
+  therefore requests `page_length + 1` rows at `row_offset = page * page_length`; one extra row signals a further page.
+  The total is not shown ("1–10" instead of "1–10 of N"). Page requests are issued by `TableChart` itself with the
+  current native filters (provided via `QD_VIZ_EXTRA`).
+
+## ADR-014 Table totals
+
+- "Summenzeile" uses an additional query without group-by (like the pivot totals), so totals are correct for
+  non-additive metrics (AVG, COUNT_DISTINCT). CSV export uses query 0.
+
+## ADR-015 Explore details
+
+- The builder renders the data of the last run; "customize" controls are merged on top immediately (no request).
+  Data control changes mark the preview stale (`qd-stale`), Ctrl+Enter / "Chart aktualisieren" runs (captured on
+  `window` in the capture phase so focused inputs do not swallow it).
+- Viz type switch transfers only _set_ values of the shared controls (an empty value never overrides a required default).
+- "Zu Dashboard hinzufügen → Neues Dashboard" first creates the dashboard (POST) and then saves the chart with
+  `dashboards: [id]`; the backend appends the item.
+
+## ADR-016 Loading indicator test id
+
+- `QInnerLoading` forwards `data-testid` to a zero-size transition node, so loading overlays use a small wrapper
+  (`QdLoadingOverlay`) that owns `data-testid="qd-loading"`.

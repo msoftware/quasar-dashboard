@@ -61,6 +61,7 @@ export type ControlType =
   | 'number_format'
   | 'date_format'
   | 'conditional_formatting'
+  | 'column_formats'
 
 /** Which dataset columns a column control offers. */
 export type ColumnKind = 'groupby' | 'temporal' | 'numeric' | 'filterable' | 'all'

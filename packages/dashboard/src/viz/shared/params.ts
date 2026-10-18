@@ -125,7 +125,8 @@ export function transferParams(
   const next = initialParams(toPlugin, dataset) as Record<string, unknown>
   next.datasource = from.datasource
   for (const key of TRANSFERABLE_CONTROLS) {
-    if (key in next && from[key] !== undefined) next[key] = clone(from[key])
+    // only set values: e.g. an empty time grain must not override a required default
+    if (key in next && from[key] != null) next[key] = clone(from[key])
   }
   const { metrics, columns } = collectSelections(fromPlugin, from)
   let mi = 0

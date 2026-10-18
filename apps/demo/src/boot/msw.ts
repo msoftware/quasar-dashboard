@@ -1,4 +1,5 @@
 import { defineBoot } from '#q-app'
+import { MOCK_API } from '@/mock-mode'
 
 declare global {
   interface Window {
@@ -16,7 +17,7 @@ declare global {
  * not part of a production bundle without mocks. `?mswReset=1` restores the seed data.
  */
 export default defineBoot(async () => {
-  if (import.meta.env.VITE_MOCK_API !== 'true') return
+  if (!MOCK_API) return
   const { createMockWorker } = await import('@acme/mock-backend/browser')
   const { worker, db } = createMockWorker({
     latencyMs: 150,

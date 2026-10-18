@@ -98,13 +98,14 @@
         </q-td>
       </template>
       <template #loading>
-        <q-inner-loading showing data-testid="qd-loading" />
+        <qd-loading-overlay />
       </template>
     </q-table>
   </div>
 </template>
 
 <script setup lang="ts">
+import QdLoadingOverlay from '../common/QdLoadingOverlay.vue'
 import { computed, onMounted, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { QTableProps } from 'quasar'

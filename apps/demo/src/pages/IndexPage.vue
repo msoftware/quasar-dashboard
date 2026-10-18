@@ -39,11 +39,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { MOCK_API } from '@/mock-mode'
 import { useQuasar } from 'quasar'
 
 const { t } = useI18n()
 const $q = useQuasar()
-const canReset = computed(() => import.meta.env.VITE_MOCK_API === 'true')
+const canReset = computed(() => MOCK_API)
 const tiles = [
   { name: 'datasets', icon: 'table_view' },
   { name: 'charts', icon: 'insert_chart' },

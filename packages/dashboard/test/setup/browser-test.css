@@ -6,6 +6,10 @@
   animation: none !important;
   caret-color: transparent !important;
 }
+html,
+body {
+  min-height: 100vh;
+}
 body {
   margin: 0;
   font-family: Roboto, sans-serif;
