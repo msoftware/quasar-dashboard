@@ -281,7 +281,10 @@ describe('dashboard CRUD', () => {
     const charts = await get<{ result: Chart[] }>('/dashboard/1/charts')
     expect(charts.body.result).toHaveLength(8)
     expect(charts.body.result[0]?.dashboards).toEqual([1])
+    const chartsBySlug = await get<{ result: Chart[] }>('/dashboard/sales-overview/charts')
+    expect(chartsBySlug.body.result.map((c) => c.id)).toEqual(charts.body.result.map((c) => c.id))
     expect((await get('/dashboard/nope')).status).toBe(404)
+    expect((await get('/dashboard/nope/charts')).status).toBe(404)
   })
 
   it('creates with defaults, rejects duplicate slugs (409), updates and deletes', async () => {

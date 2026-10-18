@@ -12,8 +12,13 @@ export function dashboardsApi(client: ApiClient) {
         undefined,
         signal,
       ),
-    charts: (id: Id, signal?: AbortSignal) =>
-      client.get<{ result: Chart[] }>(`/dashboard/${id}/charts`, undefined, signal),
+    /** Charts of a dashboard; like `GET /dashboard/{id_or_slug}` it accepts id or slug. */
+    charts: (idOrSlug: Id | string, signal?: AbortSignal) =>
+      client.get<{ result: Chart[] }>(
+        `/dashboard/${encodeURIComponent(String(idOrSlug))}/charts`,
+        undefined,
+        signal,
+      ),
     create: (body: DashboardCreate) => client.post<SingleResponse<Dashboard>>('/dashboard/', body),
     update: (id: Id, body: Partial<DashboardCreate>) =>
       client.put<SingleResponse<Dashboard>>(`/dashboard/${id}`, body),

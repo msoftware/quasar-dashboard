@@ -205,9 +205,14 @@ function createDashboardViewStore(key: string) {
       loadError.value = null
       abortAll()
       try {
-        const d = (await api.dashboards.get(idOrSlug)).result
+        // dashboard and its charts are independent requests (NFR-4: fewer sequential round trips)
+        const [dRes, chartsRes] = await Promise.all([
+          api.dashboards.get(idOrSlug),
+          api.dashboards.charts(idOrSlug),
+        ])
+        const d = dRes.result
         const normalized = normalizePosition(d.position_json)
-        const list = (await api.dashboards.charts(d.id)).result
+        const list = chartsRes.result
         charts.value = new Map(list.map((c) => [c.id, c]))
         list.forEach((c) => chartStore.byId.set(c.id, c))
         await Promise.all(
