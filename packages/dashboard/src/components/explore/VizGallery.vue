@@ -86,9 +86,12 @@ const items = computed(() => [
     }
   }
   &__label {
+    max-width: 100%;
     font-size: 12px;
     line-height: 1.2;
     text-align: center;
+    // long compound words (e.g. "Linien-/Flächendiagramm") wrap instead of being clipped
+    overflow-wrap: anywhere;
   }
 }
 .body--dark .qd-viz-gallery__item--active {

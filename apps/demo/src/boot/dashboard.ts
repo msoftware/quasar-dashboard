@@ -8,6 +8,8 @@ export default defineBoot(({ app }) => {
     createQuasarDashboard({
       baseUrl: import.meta.env.VITE_API_BASE_URL ?? '',
       ...(fixedNow && { now: () => new Date(fixedNow) }),
+      // E2E: no chart animations (deterministic screenshots)
+      testMode: String(import.meta.env.VITE_QD_TEST_MODE) === 'true',
     }),
   )
 })

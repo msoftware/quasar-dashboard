@@ -1,5 +1,5 @@
 <template>
-  <div class="qd-explore-preview column no-wrap full-height">
+  <div class="qd-explore-preview column no-wrap full-height" data-testid="qd-explore-preview">
     <div class="row items-center q-pa-sm q-gutter-sm">
       <q-btn
         unelevated

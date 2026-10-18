@@ -105,12 +105,12 @@ const de: MessageSchema = {
       flags: {
         groupby: 'gruppierbar',
         filterable: 'filterbar',
-        temporal: 'temporal',
+        temporal: 'zeitlich',
       },
       types: {
         numeric: 'numerisch',
         string: 'Text',
-        temporal: 'temporal',
+        temporal: 'Zeitstempel',
         boolean: 'boolesch',
       },
       previewFilters: 'Filter',

@@ -21,11 +21,18 @@ const props = defineProps<{
   dataset?: Dataset | null
 }>()
 const { context, t } = useVizContext()
-/** Narrow items: legend below the pie so it does not overlap the slices. */
+/**
+ * Narrow items: legend below the pie so it does not overlap the slices. Outside labels need
+ * extra room next to a side legend.
+ */
+const SIDE_LEGEND_MIN_WIDTH = 480
+const SIDE_LEGEND_WITH_LABELS_MIN_WIDTH = 760
 const effective = computed<PieParams>(() => {
   const width = props.width ?? 0
   const side = props.params.legend_position === 'left' || props.params.legend_position === 'right'
-  return width > 0 && width < 480 && side
+  const min =
+    props.params.label_type === 'none' ? SIDE_LEGEND_MIN_WIDTH : SIDE_LEGEND_WITH_LABELS_MIN_WIDTH
+  return width > 0 && width < min && side
     ? { ...props.params, legend_position: 'bottom' }
     : props.params
 })
