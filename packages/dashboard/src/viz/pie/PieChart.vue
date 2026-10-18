@@ -21,5 +21,13 @@ const props = defineProps<{
   dataset?: Dataset | null
 }>()
 const { context, t } = useVizContext()
-const option = computed(() => transformPieProps(props.params, props.results, context.value))
+/** Narrow items: legend below the pie so it does not overlap the slices. */
+const effective = computed<PieParams>(() => {
+  const width = props.width ?? 0
+  const side = props.params.legend_position === 'left' || props.params.legend_position === 'right'
+  return width > 0 && width < 480 && side
+    ? { ...props.params, legend_position: 'bottom' }
+    : props.params
+})
+const option = computed(() => transformPieProps(effective.value, props.results, context.value))
 </script>

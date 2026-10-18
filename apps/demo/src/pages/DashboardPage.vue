@@ -1,3 +1,32 @@
 <template>
-  <q-page padding />
+  <q-page padding>
+    <qd-dashboard
+      :key="idOrSlug"
+      :dashboard-id="dashboardId"
+      :slug="slug"
+      :edit="route.query.edit === '1'"
+      @open-chart="(id: number) => router.push({ name: 'explore', query: { chart: id } })"
+      @edit-change="onEditChange"
+    />
+  </q-page>
 </template>
+
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { QdDashboard } from '@acme/quasar-dashboard'
+
+const route = useRoute()
+const router = useRouter()
+const idOrSlug = computed(() => String(route.params.idOrSlug ?? ''))
+const dashboardId = computed(() => (/^\d+$/.test(idOrSlug.value) ? Number(idOrSlug.value) : null))
+const slug = computed(() => (dashboardId.value === null ? idOrSlug.value : null))
+
+/** Keeps `?edit=1` in sync with the edit mode (other query params such as native_filters stay). */
+function onEditChange(editing: boolean): void {
+  const query = { ...route.query }
+  if (editing) query.edit = '1'
+  else delete query.edit
+  void router.replace({ query })
+}
+</script>

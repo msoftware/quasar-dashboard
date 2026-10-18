@@ -27,9 +27,9 @@
 withDefaults(
   defineProps<{
     title: string
-    hint?: string
+    hint?: string | undefined
     icon?: string
-    actionLabel?: string
+    actionLabel?: string | undefined
     actionIcon?: string
     testid?: string
   }>(),

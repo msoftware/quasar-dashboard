@@ -8,6 +8,8 @@ export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
   retries: process.env.CI ? 2 : 0,
+  // the dev server compiles modules on first request; keep parallel load moderate
+  workers: process.env.CI ? 2 : 4,
   reporter: [
     ['list'],
     ['html', { open: 'never', outputFolder: '../../test-results/playwright-report' }],
@@ -24,7 +26,7 @@ export default defineConfig({
     timezoneId: 'UTC',
     viewport: { width: 1440, height: 900 },
   },
-  expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.01, animations: 'disabled' } },
+  expect: { timeout: 15_000, toHaveScreenshot: { maxDiffPixelRatio: 0.01, animations: 'disabled' } },
   projects: [
     {
       name: 'chromium',

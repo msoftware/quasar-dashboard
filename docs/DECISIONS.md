@@ -149,3 +149,18 @@ Deviations from / clarifications of the SRS. Format: context → decision → co
 - ECharts tooltips with custom formatters escape all data values (`utils/html.ts`), since ECharts renders formatter
   output as HTML (NFR-6).
 - ECharts 6: `grid.containLabel` is deprecated; the default `outerBounds` handling is used instead.
+
+## ADR-018 Dashboard view
+
+- `DashboardGrid.vue` is the only importer of `grid-layout-plus`. It emits `update:layout` only at the end of a
+  drag/resize (`layout-updated`), so every interaction is one undo step. Items are keyboard movable (arrows) and
+  resizable (Shift+arrows) when focused in edit mode. Drops from the elements panel are mapped to grid cells by the
+  adapter (`drop` event with `{ x, y }`).
+- Stacking below 600 px uses the _viewport_ width (Quasar `xs`), not the grid container width.
+- Property changes (dialog) are staged in the edit draft and saved with "Speichern" (one `PUT /dashboard/{id}`);
+  native filter configuration is saved immediately via `PUT /dashboard/{id}/filters` (FR-NF-1).
+- The view store publishes the dashboard only after charts, datasets and `defaultToFirstItem` filter values are
+  loaded, so lazily loaded items (IntersectionObserver) query with the final filter state.
+- Auto refresh is paused while editing. Fullscreen uses the native Fullscreen API (no extra Quasar plugin needed).
+- The URL state (`native_filters`) is written via the host router found on the app (`$router`) without importing
+  vue-router; it can be disabled with `:sync-url="false"`.

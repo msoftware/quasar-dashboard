@@ -1,7 +1,9 @@
 <template>
   <div class="qd-big-number column no-wrap" data-testid="qd-viz-big_number">
     <div class="qd-big-number__value-row col-auto column items-center justify-center">
-      <div class="qd-big-number__value" data-testid="qd-big-number-value">{{ vm.formatted }}</div>
+      <div class="qd-big-number__value" :style="{ fontSize }" data-testid="qd-big-number-value">
+        {{ vm.formatted }}
+      </div>
       <div v-if="vm.subheader" class="qd-big-number__subheader text-body2">{{ vm.subheader }}</div>
       <div
         v-if="params.show_trend"
@@ -42,6 +44,13 @@ const props = defineProps<{
 }>()
 const { context, t } = useVizContext()
 const vm = computed(() => transformBigNumberProps(props.params, props.results, context.value))
+/** The number scales with the available width (small dashboard items). */
+const fontSize = computed(() => {
+  const width = props.width ?? 0
+  if (!width) return undefined
+  const chars = Math.max(4, vm.value.formatted.length)
+  return `${Math.round(Math.max(18, Math.min(56, (width / chars) * 1.6)))}px`
+})
 </script>
 
 <style lang="scss">
@@ -53,7 +62,8 @@ const vm = computed(() => transformBigNumberProps(props.params, props.results, c
     min-height: 0;
   }
   &__value {
-    font-size: clamp(28px, 6vw, 56px);
+    font-size: 48px;
+    white-space: nowrap;
     font-weight: 600;
     line-height: 1.1;
     font-variant-numeric: tabular-nums;

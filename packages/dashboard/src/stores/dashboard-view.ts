@@ -207,7 +207,6 @@ function createDashboardViewStore(key: string) {
       try {
         const d = (await api.dashboards.get(idOrSlug)).result
         const normalized = normalizePosition(d.position_json)
-        dashboard.value = { ...d, position_json: normalized }
         const list = (await api.dashboards.charts(d.id)).result
         charts.value = new Map(list.map((c) => [c.id, c]))
         list.forEach((c) => chartStore.byId.set(c.id, c))
@@ -226,7 +225,9 @@ function createDashboardViewStore(key: string) {
           const state = itemState(item.id)
           if (item.type === 'chart' && !charts.value.has(item.chartId)) state.status = 'missing'
         }
-        await applyDefaultFirstItems()
+        await applyDefaultFirstItems(d.json_metadata.native_filter_configuration)
+        // published last: items render (and start loading) only once charts, datasets and filters are ready
+        dashboard.value = { ...d, position_json: normalized }
       } catch (e) {
         loadError.value = toApiError(e)
         throw loadError.value
@@ -236,8 +237,10 @@ function createDashboardViewStore(key: string) {
     }
 
     /** `defaultToFirstItem`: select filters without default get the first available value. */
-    async function applyDefaultFirstItems(): Promise<void> {
-      for (const f of nativeFilters.value) {
+    async function applyDefaultFirstItems(
+      filters: NativeFilter[] = nativeFilters.value,
+    ): Promise<void> {
+      for (const f of filters) {
         const column = f.targets[0]?.column?.name
         const datasetId = f.targets[0]?.datasetId
         if (
@@ -251,7 +254,7 @@ function createDashboardViewStore(key: string) {
         try {
           const values = await datasetStore.fetchColumnValues(datasetId, column, '', {
             limit: 1,
-            filters: cascadeFilters(f, nativeFilters.value, filterApplied.value),
+            filters: cascadeFilters(f, filters, filterApplied.value),
           })
           const first = values[0]
           if (first !== undefined && first !== null) {

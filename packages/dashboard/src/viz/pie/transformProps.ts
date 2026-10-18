@@ -51,8 +51,9 @@ export function transformPieProps(
     }
   }
   const legendRight = p.show_legend !== false && (p.legend_position ?? 'right') === 'right'
-  // leave room for outside labels next to a legend on the right
-  const outer = legendRight ? '60%' : '72%'
+  const legendBottom = p.show_legend !== false && p.legend_position === 'bottom'
+  // leave room for outside labels next to / above the legend
+  const outer = legendRight || legendBottom ? '60%' : '72%'
   return {
     ...baseOption(p, ctx),
     legend: legendOption(p, ctx.dark),
@@ -66,7 +67,7 @@ export function transformPieProps(
         type: 'pie',
         name: label,
         radius: p.donut ? [`${p.inner_radius}%`, outer] : [0, outer],
-        center: [legendRight ? '36%' : '50%', '52%'],
+        center: [legendRight ? '36%' : '50%', legendBottom ? '44%' : '52%'],
         ...(p.rose_type !== 'none' && { roseType: p.rose_type }),
         data,
         label: {
