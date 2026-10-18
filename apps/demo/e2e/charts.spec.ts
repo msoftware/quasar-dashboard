@@ -89,7 +89,7 @@ test.describe('Chart builder: create every viz type', () => {
     }, testInfo) => {
       await page.goto('/explore?dataset=1')
       await expect(page.getByTestId('qd-chart-builder')).toBeVisible()
-      await page.getByTestId(`qd-viz-${c.type}`).click()
+      await page.getByTestId('qd-viz-gallery').getByTestId(`qd-viz-${c.type}`).click()
       await c.configure(page)
       await runChart(page, c.type)
       await attachStep(page, testInfo, 'configured')

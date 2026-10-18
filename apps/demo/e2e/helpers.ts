@@ -48,7 +48,10 @@ export async function addAdhocMetric(
 export async function runChart(page: Page, vizType: string): Promise<void> {
   await expect(page.getByTestId('qd-run')).toBeEnabled()
   await page.getByTestId('qd-run').click()
-  await expect(page.getByTestId(`qd-viz-${vizType}`)).toBeVisible()
+  // gallery tiles share the testid prefix; only the rendered chart in the preview counts
+  await expect(
+    page.getByTestId('qd-explore-preview').getByTestId(`qd-viz-${vizType}`),
+  ).toBeVisible()
 }
 
 /** Saves the chart under a name (new chart). */

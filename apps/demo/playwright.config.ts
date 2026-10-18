@@ -1,6 +1,12 @@
 import { defineConfig, devices } from '@playwright/test'
 
 /**
+ * Own port for the E2E dev server: `reuseExistingServer` must never pick up a `pnpm dev` server on
+ * 9000, which runs in mock mode (in-page MSW instead of the Playwright network fixture).
+ */
+const PORT = Number(process.env.QD_E2E_PORT ?? 9010)
+
+/**
  * E2E tests against the demo app. The app runs with VITE_MOCK_API=false; the API is mocked with
  * @msw/playwright (page.route) using the same handlers as the in-browser mock.
  */
@@ -18,7 +24,7 @@ export default defineConfig({
   outputDir: '../../test-results/playwright-artifacts',
   snapshotPathTemplate: '{testDir}/__screenshots__/{testFilePath}/{arg}{ext}',
   use: {
-    baseURL: 'http://localhost:9000',
+    baseURL: `http://localhost:${PORT}`,
     screenshot: { mode: 'on', fullPage: true },
     trace: 'retain-on-failure',
     video: 'retain-on-failure',
@@ -53,9 +59,9 @@ export default defineConfig({
       : []),
   ],
   webServer: {
-    command: 'pnpm quasar dev --port 9000 --mode spa',
+    command: `pnpm quasar dev --port ${PORT} --mode spa`,
     env: { VITE_MOCK_API: 'false', QD_ENV: 'e2e' },
-    url: 'http://localhost:9000',
+    url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },

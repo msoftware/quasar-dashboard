@@ -168,3 +168,22 @@ test.describe('Dashboards', () => {
     expect(JSON.stringify(db.dashboards.get(3)!.position_json)).toContain('onerror')
   })
 })
+
+test.describe('Dashboard revisit', () => {
+  test.use({ latencyMs: 150 })
+
+  test('opening the same dashboard a second time loads its charts', async ({ page }) => {
+    await page.goto('/dashboards/sales-overview')
+    await expect(page.getByTestId('qd-viz-bar')).toBeVisible()
+    await page.getByTestId('demo-nav-dashboards').click()
+    await page.getByTestId('qd-dashboard-card-1').getByTestId('qd-dashboard-link').click()
+    await expect(page).toHaveURL(/\/dashboards\/sales-overview/)
+    // the store survives the route change; the race behind the former stuck "loading" state is
+    // timing dependent and covered deterministically by the store unit test
+    for (const id of [4, 1, 2]) {
+      const item = page.getByTestId(`qd-item-chart-${id}`)
+      await expect(item.locator('[data-testid^="qd-viz-"]')).toBeVisible()
+      await expect(item.getByTestId('qd-loading')).toHaveCount(0)
+    }
+  })
+})

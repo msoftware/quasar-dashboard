@@ -64,7 +64,9 @@ viz functions, utils). `browser` runs in Chromium via `@vitest/browser-playwrigh
 `vitest-browser-vue`: components against the MSW worker, `toMatchScreenshot` baselines for all viz
 types (light/dark) and the main dialogs.
 
-**E2E (Playwright).** Variant: **`@msw/playwright`** (primary variant of the SRS). The demo runs with
+**E2E (Playwright).** The tests start their own dev server on port 9010 (`QD_E2E_PORT`), so a
+running `pnpm dev` (port 9000, mock mode) is never reused. Variant: **`@msw/playwright`** (primary
+variant of the SRS). The demo runs with
 `VITE_MOCK_API=false`; the fixture `network` (`defineNetworkFixture`) answers API requests in the Node
 process with the same handlers as the in-browser mock, using a fresh DB per test (fixture `db`), so
 tests can inspect the server state directly. Per-test scenarios use `network.use(scenarios.serverError(…))`.
