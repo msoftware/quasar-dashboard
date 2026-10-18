@@ -10,7 +10,11 @@ export async function selectOption(
   option: string | RegExp,
   opts: { multiple?: boolean } = {},
 ): Promise<void> {
-  await page.getByTestId(testId).click()
+  // the testid sits on the select's hidden focus target; click its field (Firefox/WebKit)
+  await page
+    .getByTestId(testId)
+    .locator('xpath=ancestor::label[contains(@class, "q-field")]')
+    .click()
   await page.getByRole('option', { name: option }).first().click()
   if (opts.multiple) await page.keyboard.press('Escape')
 }

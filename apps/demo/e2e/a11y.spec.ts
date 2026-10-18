@@ -62,7 +62,20 @@ test.describe('E-20: accessibility (axe)', () => {
       }, testInfo) => {
         await page.goto(entry.path)
         await entry.ready(page)
-        if (dark) await page.getByTestId('demo-dark-toggle').click()
+        if (dark) {
+          await page.getByTestId('demo-dark-toggle').click()
+          await expect(page.locator('body')).toHaveClass(/body--dark/)
+        }
+        // color transitions must have finished before contrast is measured (WebKit is slower)
+        await page.evaluate(() =>
+          Promise.all(
+            document
+              .getAnimations()
+              // finite CSS transitions only (skeletons/spinners animate forever)
+              .filter((a) => a instanceof CSSTransition)
+              .map((a) => a.finished.catch(() => null)),
+          ),
+        )
         const results = await new AxeBuilder({ page })
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
           // canvas charts are described via aria-label and the "Daten anzeigen" table alternative
