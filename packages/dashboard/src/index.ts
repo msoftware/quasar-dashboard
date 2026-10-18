@@ -2,6 +2,8 @@
  * `@acme/quasar-dashboard` – Superset-like dashboard library for Quasar 2.
  * Only the exports of this module are public API.
  */
+// global `.qd-*` styles; bundled into dist/style.css together with the component styles
+import './styles/index.scss'
 export { createQuasarDashboard } from './plugin'
 export type { QuasarDashboardOptions } from './plugin'
 // Page components (router independent, navigation via events/props)

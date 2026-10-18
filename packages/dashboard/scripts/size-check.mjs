@@ -39,6 +39,13 @@ for (const r of rows)
 const total = rows.reduce((s, r) => s + r.gzip, 0)
 console.log('total'.padEnd(48), ''.padStart(10), kb(total).padStart(10))
 
+// the global stylesheet must be part of style.css (regression: it was only imported by the demo)
+const css = await readFile(join(dist, 'style.css'), 'utf8').catch(() => '')
+if (!css.includes('.qd-echart-viz{')) {
+  console.error('✗ dist/style.css is missing the global .qd-* styles')
+  process.exit(1)
+}
+
 const entry = rows.find((r) => r.file === 'index.js')
 if (!entry) {
   console.error('dist/index.js missing')

@@ -4,7 +4,7 @@
       <q-toolbar>
         <q-btn flat dense round icon="menu" :aria-label="t('app.menu')" @click="drawer = !drawer" />
         <q-toolbar-title>{{ t('app.title') }}</q-toolbar-title>
-        <q-badge v-if="mock" color="orange-10" class="q-mr-md" data-testid="demo-mock-badge">
+        <q-badge v-if="mock" color="deep-orange-10" class="q-mr-md" data-testid="demo-mock-badge">
           {{ t('app.mockBadge') }}
         </q-badge>
         <q-btn-toggle
