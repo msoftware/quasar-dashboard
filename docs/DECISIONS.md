@@ -207,3 +207,14 @@ Deviations from / clarifications of the SRS. Format: context → decision → co
   ("last refreshed") are masked; chart animations are off via `VITE_QD_TEST_MODE`. Baselines are
   generated on Windows/Chromium (`snapshotPathTemplate` without platform suffix).
 - Firefox and WebKit run as optional projects (`QD_E2E_ALL_BROWSERS=true`) with `ignoreSnapshots`.
+- The E2E dev server uses its own port (9010, `QD_E2E_PORT`) instead of 9000 from the SRS: with
+  `reuseExistingServer`, Playwright would otherwise reuse a running `pnpm dev` server in mock mode,
+  whose in-page MSW answers instead of the network fixture.
+
+## ADR-023 Dashboard view store lifecycle
+
+- `useDashboardViewStore(key)` outlives the `QdDashboard` component (route changes). `load()` therefore
+  starts from scratch: it leaves edit mode, unpublishes the previous dashboard (items unmount) and
+  clears the chart states before loading. Previously, a revisit rendered the old dashboard at once;
+  its items registered as visible (the lazy-loading observer disconnects after the first hit) and
+  `load()` then reset their states, leaving them in "loading" forever (timing dependent).

@@ -204,6 +204,11 @@ function createDashboardViewStore(key: string) {
       loading.value = true
       loadError.value = null
       abortAll()
+      // The store outlives the component (route changes): start from scratch, so the items of a
+      // previous visit unmount and register for lazy loading again once the dashboard is published.
+      discardEdit()
+      dashboard.value = null
+      for (const k of Object.keys(chartStates)) delete chartStates[k]
       try {
         // dashboard and its charts are independent requests (NFR-4: fewer sequential round trips)
         const [dRes, chartsRes] = await Promise.all([
@@ -225,7 +230,6 @@ function createDashboardViewStore(key: string) {
         const initial = { ...defaults, ...(opts.initialFilters ?? {}) }
         filterDraft.value = clone(initial)
         filterApplied.value = clone(initial)
-        for (const k of Object.keys(chartStates)) delete chartStates[k]
         for (const item of normalized.items) {
           const state = itemState(item.id)
           if (item.type === 'chart' && !charts.value.has(item.chartId)) state.status = 'missing'

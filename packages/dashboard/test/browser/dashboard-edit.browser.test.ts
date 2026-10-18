@@ -1,6 +1,8 @@
 import { describe, vi } from 'vitest'
+import { defineComponent, h } from 'vue'
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-vue'
+import { slow } from '@acme/mock-backend/scenarios'
 import QdDashboard from '../../src/components/dashboard/QdDashboard.vue'
 import { expect, test } from './fixtures'
 import { settle, sized, textOf } from './helpers'
@@ -117,6 +119,32 @@ describe('QdDashboard edit mode (FR-DB-2…4, FR-NF-1)', () => {
     await page.getByTestId('qd-dashboard-discard').click()
     await expect.poll(itemCount).toBe(2)
     expect(db.dashboards.get(2)!.position_json.items).toHaveLength(2)
+  })
+})
+
+/** Shows/hides the dashboard inside one app (like a route change: the Pinia store survives). */
+const RemountHarness = defineComponent({
+  props: { show: { type: Boolean, required: true } },
+  setup(props) {
+    return () =>
+      props.show ? h(QdDashboard, { dashboardId: 2, syncUrl: false }) : h('div', 'hidden')
+  },
+})
+
+describe('QdDashboard remount', () => {
+  test('opening the same dashboard again loads its charts', async ({ worker }) => {
+    const screen = await render(sized(RemountHarness, 1280, 900), { props: { show: true } })
+    await expect.element(page.getByTestId('qd-viz-line')).toBeVisible()
+    await screen.rerender({ show: false })
+    await expect.element(page.getByTestId('qd-viz-line')).not.toBeInTheDocument()
+
+    // smoke test of a remount in the same app; the stuck-"loading" race itself is covered by the
+    // store unit test "a second load starts from scratch"
+    worker.use(slow('/api/v1/dashboard/2', 300), slow('/api/v1/chart/data', 150))
+    await screen.rerender({ show: true })
+    await expect.element(page.getByTestId('qd-viz-line')).toBeVisible()
+    await expect.element(page.getByTestId('qd-viz-bar')).toBeVisible()
+    await expect.poll(() => document.querySelectorAll('[data-testid="qd-loading"]').length).toBe(0)
   })
 })
 

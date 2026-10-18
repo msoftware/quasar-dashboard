@@ -52,6 +52,26 @@ describe('dashboard view store – guards before load', () => {
   })
 })
 
+describe('dashboard view store – reloading', () => {
+  it('a second load starts from scratch (store outlives the component)', async () => {
+    const store = freshStore()
+    await store.load('web-traffic')
+    await store.requestChart('chart-9')
+    expect(store.itemState('chart-9').status).toBe('success')
+    store.enterEdit()
+
+    const reload = store.load('web-traffic')
+    // items of the previous visit unmount while loading
+    expect(store.dashboard).toBeNull()
+    expect(store.editMode).toBe(false)
+    await reload
+    expect(store.itemState('chart-9')).toMatchObject({ status: 'idle', visible: false })
+    // the remounted item requests its data again
+    await store.requestChart('chart-9')
+    expect(store.itemState('chart-9').status).toBe('success')
+  })
+})
+
 describe('dashboard view store – edit details', () => {
   it('title overrides, markdown patches, unique ids, metadata color scheme and properties', async () => {
     const store = freshStore()
