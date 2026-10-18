@@ -1,38 +1,20 @@
-# Quasar Dashboard Demo App (quasar-dashboard)
+# Demo app
 
-## Install the dependencies
-
-```bash
-pnpm install
-# or: yarn/npm/bun install
-```
-
-### Start the app in development mode (HMR, error reporting, etc.)
+Quasar app (`@quasar/app-vite` 3) that integrates `@acme/quasar-dashboard` like a host application:
+boot files `i18n` → `msw` → `dashboard`, Quasar plugins Notify/Dialog/Loading/Dark, history router.
 
 ```bash
-quasar dev
+pnpm dev            # from the repository root, or `pnpm --filter demo dev`
+pnpm test:e2e       # Playwright (starts the dev server with VITE_MOCK_API=false)
+pnpm build:dist     # build against the library's dist (run `pnpm build:lib` first)
 ```
 
-### Format & Lint the files
+| Variable            | Description                                                                  |
+| ------------------- | ---------------------------------------------------------------------------- |
+| `VITE_MOCK_API`     | `true`: the MSW worker answers `/api/v1` in the browser (`.env.development`) |
+| `VITE_API_BASE_URL` | API origin when not mocking (`''` = same origin)                             |
+| `VITE_QD_NOW`       | Fixed "now" for time range previews (the mock data ends on 2026-06-30)       |
+| `VITE_QD_TEST_MODE` | `true` disables chart animations (`.env.e2e`)                                |
 
-```bash
-pnpm run lint
-# or: yarn/npm/bun run lint
-```
-
-...or just check formatting & linting:
-
-```bash
-pnpm run lint:check
-# or: yarn/npm/bun run lint:check
-```
-
-### Build the app for production
-
-```bash
-quasar build
-```
-
-### Customize the configuration
-
-See [Configuring quasar.config.js](https://v2.quasar.dev/quasar-cli-vite/quasar-config-file).
+In dev mode the library is aliased to its sources (HMR); with `QD_USE_DIST=true` the package's `dist`
+is used. See the [root README](../../README.md) for the test setup.

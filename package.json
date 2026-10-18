@@ -5,6 +5,7 @@
   "type": "module",
   "description": "Workspace for @acme/quasar-dashboard, its MSW mock backend and the Quasar demo app",
   "scripts": {
+    "dev": "pnpm --filter demo dev",
     "build": "pnpm --filter @acme/quasar-dashboard build && pnpm --filter demo build",
     "build:lib": "pnpm --filter @acme/quasar-dashboard build",
     "build:demo:dist": "pnpm --filter @acme/quasar-dashboard build && pnpm --filter demo build:dist",

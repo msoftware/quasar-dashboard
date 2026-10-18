@@ -35,6 +35,22 @@ export default defineConfig({
       name: 'chromium',
       use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
     },
+    // NFR-7: optional (QD_E2E_ALL_BROWSERS=true, needs `playwright install firefox webkit`);
+    // the screenshot baselines are Chromium-only
+    ...(process.env.QD_E2E_ALL_BROWSERS === 'true'
+      ? [
+          {
+            name: 'firefox',
+            ignoreSnapshots: true,
+            use: { ...devices['Desktop Firefox'], viewport: { width: 1440, height: 900 } },
+          },
+          {
+            name: 'webkit',
+            ignoreSnapshots: true,
+            use: { ...devices['Desktop Safari'], viewport: { width: 1440, height: 900 } },
+          },
+        ]
+      : []),
   ],
   webServer: {
     command: 'pnpm quasar dev --port 9000 --mode spa',

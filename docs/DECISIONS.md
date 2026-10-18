@@ -179,3 +179,31 @@ Deviations from / clarifications of the SRS. Format: context → decision → co
   removes (no nested interactive controls).
 - E-20 runs axe (`wcag2a/aa`, `wcag21a/aa`) on all demo pages in light and dark mode and fails on any serious or
   critical violation. Chart canvases are excluded; they carry an `aria-label` and the "Daten anzeigen" table.
+
+## ADR-020 Performance measurement (NFR-4)
+
+- The E2E dev server serves unbundled modules: a cold full page load spends ~1.8 s before the first API
+  request, which a production build does not. The NFR-4 test therefore warms up (loads every viz type
+  once) and opens the 12-chart dashboard by in-app navigation; first/last chart times are measured in
+  the page (`MutationObserver`, from the click) with 150 ms latency per request. Typical result:
+  first chart ~0.8 s, all 12 charts ~1.1 s.
+- The view store loads the dashboard and `GET /dashboard/{id_or_slug}/charts` in parallel (the mock,
+  like Superset, accepts a slug for `/charts`), saving one round trip.
+
+## ADR-021 Packaging
+
+- `dist/style.css` contains the global `.qd-*` styles (imported by `src/index.ts`) and all component
+  styles; hosts import it once (`@acme/quasar-dashboard/style.css`). `size-check` fails if the global
+  styles are missing.
+- `npm pack` contains `dist/` and, as npm always adds them, `package.json` and `README.md`.
+- Regular dependencies (vue-echarts, grid-layout-plus, markdown-it, DOMPurify) are bundled into
+  `dist/index.js`; only peers are external. NFR-3 is measured on that file (≈ 161 kB gzip).
+- Quasar components are compiled to deep imports (`quasar/src/components/...`) by `@quasar/vite-plugin`;
+  hosts need a bundler that resolves them (Quasar CLI / Vite, as required by the SRS).
+
+## ADR-022 Visual regression and cross-browser runs
+
+- Playwright `toHaveScreenshot` runs once per main page plus EN/dark for E-17; dynamic texts
+  ("last refreshed") are masked; chart animations are off via `VITE_QD_TEST_MODE`. Baselines are
+  generated on Windows/Chromium (`snapshotPathTemplate` without platform suffix).
+- Firefox and WebKit run as optional projects (`QD_E2E_ALL_BROWSERS=true`) with `ignoreSnapshots`.

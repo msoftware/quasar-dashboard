@@ -1,0 +1,88 @@
+# Quasar Dashboard
+
+pnpm monorepo for **`@acme/quasar-dashboard`**, a Superset-like dashboard library for Quasar 2
+(frontend only, REST API, MSW mock backend).
+
+| Package                                              | Description                                                                                       |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| [`packages/dashboard`](packages/dashboard/README.md) | The library `@acme/quasar-dashboard` (installation, options, components, theming)                 |
+| `packages/mock-backend`                              | `@acme/mock-backend`: MSW handlers, seeded in-memory DB and query engine of the Superset-like API |
+| `apps/demo`                                          | Quasar app (`@quasar/app-vite`) that uses the library like a host would                           |
+
+Further documents: [`docs/DECISIONS.md`](docs/DECISIONS.md) (ADRs and deviations from the SRS),
+[`docs/IMPLEMENTATION_REPORT.md`](docs/IMPLEMENTATION_REPORT.md), [`CHANGELOG.md`](CHANGELOG.md).
+
+## Quick start
+
+Requirements: Node ≥ 22, pnpm 12 (`corepack enable`).
+
+```bash
+pnpm install
+pnpm dev                 # demo on http://localhost:9000 with the in-browser mock API
+```
+
+The demo runs completely in the browser: `.env.development` sets `VITE_MOCK_API=true`, so the MSW
+service worker answers all `/api/v1` requests from a seeded, deterministic database (seed 42,
+"now" = 2026-06-30 UTC). Changes are persisted in `localStorage`; `?mswReset` (or "Reset mock data" on
+the start page) restores the seed. Without `VITE_MOCK_API=true` the demo talks to the API at
+`VITE_API_BASE_URL`. The mock backend is imported dynamically and is not part of a production bundle
+built without mocks.
+
+Demo routes: `/datasets`, `/datasets/:id`, `/charts`, `/explore?chart=…|dataset=…`, `/dashboards`,
+`/dashboards/:idOrSlug` (`?edit=1` for edit mode), `/playground` (all viz types with fixture data).
+
+## Scripts
+
+| Script                            | Description                                                                |
+| --------------------------------- | -------------------------------------------------------------------------- |
+| `pnpm dev`                        | Demo dev server (library from source, HMR)                                 |
+| `pnpm lint` / `pnpm format:check` | ESLint (incl. `@intlify/vue-i18n/no-raw-text`) / Prettier                  |
+| `pnpm typecheck`                  | `vue-tsc --noEmit` / `tsc` for all packages                                |
+| `pnpm test`                       | Unit tests (mock backend, library) and browser component tests (library)   |
+| `pnpm test:coverage`              | Library tests with v8 coverage and the NFR-8 thresholds                    |
+| `pnpm test:e2e`                   | Playwright E2E against the demo (starts the dev server)                    |
+| `pnpm build:lib`                  | Library build → `packages/dashboard/dist`                                  |
+| `pnpm size-check`                 | `dist/index.js` ≤ 250 kB gzip (run after `build:lib`)                      |
+| `pnpm build:demo:dist`            | Library build, then the demo built **against `dist`** (`QD_USE_DIST=true`) |
+
+Update screenshot baselines: `pnpm --filter @acme/quasar-dashboard test:update-screenshots` (Vitest)
+and `pnpm --filter demo exec playwright test --update-snapshots` (Playwright). Baselines are
+platform specific (generated on Windows/Chromium).
+
+## Tests
+
+All results, reports and screenshots go to `test-results/`:
+
+- `test-results/vitest-screenshots/` – a screenshot after every browser component test
+- `test-results/coverage/` – coverage (HTML, lcov, JSON summary)
+- `test-results/playwright-report/` – HTML report with a screenshot after every E2E test and
+  screenshots of key steps; `test-results/playwright-artifacts/` – traces/videos of failures
+- `test-results/*-junit.xml` – JUnit reports
+
+**Library (Vitest 5, two projects).** `unit` runs in Node with `msw/node` (API client, stores, pure
+viz functions, utils). `browser` runs in Chromium via `@vitest/browser-playwright` with
+`vitest-browser-vue`: components against the MSW worker, `toMatchScreenshot` baselines for all viz
+types (light/dark) and the main dialogs.
+
+**E2E (Playwright).** Variant: **`@msw/playwright`** (primary variant of the SRS). The demo runs with
+`VITE_MOCK_API=false`; the fixture `network` (`defineNetworkFixture`) answers API requests in the Node
+process with the same handlers as the in-browser mock, using a fresh DB per test (fixture `db`), so
+tests can inspect the server state directly. Per-test scenarios use `network.use(scenarios.serverError(…))`.
+The fallback via `window.__qdMock` is still available in mock mode but not used by the tests.
+
+Covered: E-01…E-20 of the SRS, axe checks of all main pages in light and dark mode (no serious or
+critical violations), visual regression of every main page, and the NFR-4 timing (dashboard with 12
+charts and 150 ms API latency). Firefox and WebKit are optional:
+`QD_E2E_ALL_BROWSERS=true pnpm test:e2e` (requires `playwright install firefox webkit`; screenshot
+baselines are Chromium only).
+
+Determinism: UTC everywhere, fixed "now" (`VITE_QD_NOW`), seeded data, chart animations off in tests
+(`testMode`), CSS animations disabled in screenshots.
+
+## Repository rules
+
+- The library never imports from `apps/` or `mock-backend` (exception: `@acme/mock-backend/shared/time-range`,
+  inlined at build time), enforced by ESLint.
+- `grid-layout-plus` is only imported in `DashboardGrid.vue`, ECharts modules only in `viz/echarts.ts`.
+- No hard-coded UI texts (DE/EN under the `qd` namespace, typed so a missing key does not compile).
+- Conventional Commits.
