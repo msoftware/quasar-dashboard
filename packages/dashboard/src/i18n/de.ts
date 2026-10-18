@@ -68,6 +68,7 @@ const de: MessageSchema = {
       emptyValue: '(leer)',
       dragHandle: 'Ziehen zum Verschieben',
       selected: '{count} ausgewählt',
+      rowsPerPage: 'Zeilen pro Seite',
     },
     dataset: {
       title: 'Datasets',

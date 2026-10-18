@@ -1,12 +1,18 @@
 import { defineConfig, mergeConfig } from 'vitest/config'
 import { playwright } from '@vitest/browser-playwright'
+import { fileURLToPath } from 'node:url'
 import viteConfig from './vite.config.ts'
+
+const screenshotDir = fileURLToPath(
+  new URL('../../test-results/vitest-screenshots', import.meta.url),
+).replace(/\\/g, '/')
 
 export default mergeConfig(
   viteConfig,
   defineConfig({
     // the demo's MSW worker script is served to the browser project
     publicDir: '../../apps/demo/public',
+    define: { __QD_SCREENSHOT_DIR__: JSON.stringify(screenshotDir) },
     test: {
       reporters: ['default', ['junit', { outputFile: '../../test-results/dashboard-junit.xml' }]],
       coverage: {

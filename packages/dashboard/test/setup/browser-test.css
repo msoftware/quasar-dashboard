@@ -1,0 +1,12 @@
+/* deterministic screenshots: no transitions, no caret blink */
+*,
+*::before,
+*::after {
+  transition: none !important;
+  animation: none !important;
+  caret-color: transparent !important;
+}
+body {
+  margin: 0;
+  font-family: Roboto, sans-serif;
+}

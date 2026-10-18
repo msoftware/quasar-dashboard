@@ -80,3 +80,25 @@ Deviations from / clarifications of the SRS. Format: context → decision → co
 - **`result_type: 'query'`** returns the pseudo SQL with empty `data` and `rowcount: 0`; `'samples'` always returns raw
   rows (all columns if metrics were requested) with `rowcount` before the limit.
 - **CSV:** temporal values are written as ISO-8601 strings, CRLF line endings.
+
+## ADR-009 Injectable clock for time range previews
+
+- **Context:** The time range picker shows the resolved interval (FR-EX-6), computed on the client. The mock backend
+  works with a fixed `now` (`SEED_NOW`), so a client using the real clock would preview different intervals.
+- **Decision:** New option `QuasarDashboardOptions.now?: () => Date` (default `() => new Date()`). The demo sets it
+  from `VITE_QD_NOW` (`.env.development`, `.env.e2e`), so preview and backend agree.
+
+## ADR-010 E2E mocking variant
+
+- `@msw/playwright@0.7.0` (`defineNetworkFixture`) works as specified (primary variant, §12.2). The demo runs with
+  `VITE_MOCK_API=false`; a fresh `MockDb` per test is created in the Node process and can be inspected by the tests.
+  `onUnhandledFrame: 'bypass'` lets dev-server module/asset requests through. The `window.__qdMock` fallback is still
+  exposed in mock mode (`reset`, `use`, `resetHandlers`) for manual testing.
+
+## ADR-011 Test tooling details
+
+- `jsdom` is used (per-file `@vitest-environment jsdom`) for the markdown sanitizing unit test, because DOMPurify
+  needs a DOM and the unit project runs in `node`.
+- Browser tests serve `apps/demo/public/mockServiceWorker.js` via `publicDir`; the worker fixture only errors on
+  unhandled `/api/` requests (Vite module requests share the origin).
+- Vitest 5 treats hook arguments like fixtures, so hooks destructure their context (`afterEach(({ task }) => …)`).

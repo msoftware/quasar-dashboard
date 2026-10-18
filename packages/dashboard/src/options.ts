@@ -22,6 +22,11 @@ export interface QuasarDashboardOptions {
   locale?: QdLocale
   /** default `true` */
   registerGlobalComponents?: boolean
+  /**
+   * Clock for client-side time range previews, e.g. a fixed date when the backend works with a
+   * fixed "now" (mock data). default `() => new Date()`
+   */
+  now?: () => Date
   /** Disables animations for deterministic tests/screenshots. default `false` */
   testMode?: boolean
 }
@@ -36,5 +41,6 @@ export function resolveOptions(options: QuasarDashboardOptions): ResolvedDashboa
     defaultRowLimit: options.defaultRowLimit ?? DEFAULT_ROW_LIMIT,
     refreshIntervals:
       intervals && intervals.length > 0 ? intervals : [...DEFAULT_REFRESH_INTERVALS],
+    now: options.now ?? (() => new Date()),
   }
 }

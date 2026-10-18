@@ -31,6 +31,7 @@ export function useDashboardOptions(): ResolvedDashboardOptions {
       requestTimeoutMs: 30000,
       defaultRowLimit: DEFAULT_ROW_LIMIT,
       refreshIntervals: [...DEFAULT_REFRESH_INTERVALS],
+      now: () => new Date(),
     }
   )
 }

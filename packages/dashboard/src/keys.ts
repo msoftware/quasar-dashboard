@@ -9,6 +9,8 @@ export interface ResolvedDashboardOptions {
   defaultRowLimit: number
   /** Seconds (0 = off is always offered in addition). */
   refreshIntervals: number[]
+  /** Clock used for time range previews (should match the backend's notion of "now"). */
+  now: () => Date
 }
 
 /** Typed API (provided by `createQuasarDashboard`). */

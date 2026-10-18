@@ -66,6 +66,7 @@ const en = {
       emptyValue: '(empty)',
       dragHandle: 'Drag to move',
       selected: '{count} selected',
+      rowsPerPage: 'Rows per page',
     },
     dataset: {
       title: 'Datasets',

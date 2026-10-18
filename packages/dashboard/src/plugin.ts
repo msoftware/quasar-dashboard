@@ -17,8 +17,17 @@ import QdDashboard from './components/dashboard/QdDashboard.vue'
 
 export type { QuasarDashboardOptions } from './options'
 
+/**
+ * The host's vue-i18n instance. vue-i18n provides it under a per-instance symbol stored on the
+ * app (`app.__VUE_I18N_SYMBOL__`); the global `I18nInjectionKey` is the fallback.
+ */
 function findHostI18n(app: App): I18n | null {
-  const found = app.runWithContext(() => inject<I18n | null>(I18nInjectionKey, null))
+  const symbol = (app as App & { __VUE_I18N_SYMBOL__?: symbol }).__VUE_I18N_SYMBOL__
+  const found = app.runWithContext(
+    () =>
+      (symbol ? inject<I18n | null>(symbol, null) : null) ??
+      inject<I18n | null>(I18nInjectionKey, null),
+  )
   return found && typeof found === 'object' && 'global' in found ? found : null
 }
 
