@@ -1,0 +1,84 @@
+{
+  "name": "@acme/quasar-dashboard",
+  "version": "0.1.0",
+  "description": "Superset-like dashboard library for Quasar 2: dataset browser, chart builder, dashboard editor with native filters, auto-refresh and CSV export",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": [
+    "**/*.css",
+    "**/*.scss"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./style.css": "./dist/style.css",
+    "./i18n/*": {
+      "types": "./dist/i18n/*.d.ts",
+      "import": "./dist/i18n/*.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "vite build",
+    "typecheck": "vue-tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "test:browser": "vitest run --project browser",
+    "test:coverage": "vitest run --coverage",
+    "test:update-screenshots": "vitest run --project browser --update",
+    "size-check": "node scripts/size-check.mjs"
+  },
+  "peerDependencies": {
+    "echarts": "^6",
+    "pinia": ">=2.2 <5",
+    "quasar": "^2.17",
+    "vue": "^3.5",
+    "vue-i18n": ">=10 <12",
+    "vue-router": ">=4 <6"
+  },
+  "peerDependenciesMeta": {
+    "vue-router": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "dompurify": "^3.4.17",
+    "grid-layout-plus": "^1.1.1",
+    "markdown-it": "^15.0.3",
+    "vue-echarts": "^8.3.2"
+  },
+  "devDependencies": {
+    "@acme/mock-backend": "workspace:*",
+    "@quasar/extras": "^2.1.0",
+    "@quasar/vite-plugin": "^2.0.2",
+    "@types/markdown-it": "^14.2.0",
+    "@types/node": "^24.0.0",
+    "@vitejs/plugin-vue": "^6.0.10",
+    "@vitest/browser-playwright": "5.0.5",
+    "@vitest/coverage-v8": "5.0.5",
+    "@vue/devtools-api": "^8.2.1",
+    "echarts": "^6.1.0",
+    "gzip-size": "^7.0.0",
+    "msw": "^3.0.3",
+    "pinia": "^4.1.0",
+    "playwright": "^1.64.1",
+    "quasar": "^2.35.1",
+    "sass-embedded": "^1.104.1",
+    "typescript": "~5.9.3",
+    "vite": "^8.3.4",
+    "vite-plugin-dts": "^5.1.2",
+    "vitest": "5.0.5",
+    "vitest-browser-vue": "^3.1.0",
+    "vue": "^3.5.44",
+    "vue-i18n": "^11.4.16",
+    "vue-router": "^5.0.6",
+    "vue-tsc": "^3.3.13"
+  }
+}

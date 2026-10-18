@@ -1,0 +1,15 @@
+{
+  "extends": "./.quasar/tsconfig.json",
+  "compilerOptions": {
+    "noUncheckedIndexedAccess": true,
+    "verbatimModuleSyntax": true,
+    "types": ["node"]
+  },
+  "exclude": [
+    "./dist",
+    "./node_modules",
+    "./e2e/**/*.snapshots",
+    "./.quasar/dev-spa",
+    "./.quasar/prod-spa"
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "name": "quasar-dashboard-workspace",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Workspace for @acme/quasar-dashboard, its MSW mock backend and the Quasar demo app",
+  "scripts": {
+    "build": "pnpm --filter @acme/quasar-dashboard build && pnpm --filter demo build",
+    "build:lib": "pnpm --filter @acme/quasar-dashboard build",
+    "build:demo:dist": "pnpm --filter @acme/quasar-dashboard build && pnpm --filter demo build:dist",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "pnpm -r --parallel typecheck",
+    "test": "pnpm -r test",
+    "test:unit": "pnpm -r test:unit",
+    "test:browser": "pnpm --filter @acme/quasar-dashboard test:browser",
+    "test:coverage": "pnpm --filter @acme/quasar-dashboard test:coverage",
+    "test:e2e": "pnpm --filter demo test:e2e",
+    "size-check": "pnpm --filter @acme/quasar-dashboard size-check"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@intlify/eslint-plugin-vue-i18n": "^4.5.1",
+    "@vue/eslint-config-prettier": "^10.2.0",
+    "eslint": "^10.8.0",
+    "eslint-plugin-vue": "^10.8.0",
+    "globals": "^17.4.0",
+    "jsonc-eslint-parser": "^3.0.0",
+    "prettier": "^3.8.1",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.71.2",
+    "vue-eslint-parser": "^10.4.0",
+    "yaml-eslint-parser": "^2.0.0"
+  },
+  "engines": {
+    "node": ">= 26 || ^24 || ^22.12",
+    "pnpm": ">=9"
+  },
+  "packageManager": "pnpm@12.14.0"
+}

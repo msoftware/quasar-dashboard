@@ -1,0 +1,30 @@
+{
+  "name": "@acme/mock-backend",
+  "version": "0.0.0",
+  "private": true,
+  "description": "MSW mock backend (in-memory DB, seeded data, aggregation engine) for @acme/quasar-dashboard",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./browser": "./src/browser.ts",
+    "./node": "./src/node.ts",
+    "./playwright": "./src/playwright.ts",
+    "./scenarios": "./src/scenarios.ts",
+    "./shared/time-range": "./src/shared/time-range.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "test:unit": "vitest run"
+  },
+  "peerDependencies": {
+    "msw": ">=2.10"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "msw": "^3.0.3",
+    "typescript": "~5.9.3",
+    "vitest": "5.0.5",
+    "vue": "^3.5.44"
+  }
+}

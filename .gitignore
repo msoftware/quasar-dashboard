@@ -1,0 +1,26 @@
+.DS_Store
+.thumbs.db
+node_modules
+
+# .env files (the demo commits its non-secret mode files explicitly)
+.env*
+!apps/demo/.env.development
+!apps/demo/.env.e2e
+
+# Quasar core related directories
+.quasar
+dist
+quasar.config.*.temporary.compiled*
+
+# Test output (screenshots, reports, coverage)
+/test-results/*
+!/test-results/.gitkeep
+coverage
+packages/dashboard/test/browser/__screenshots__/**/*-diff.png
+packages/dashboard/test/browser/__screenshots__/**/*-actual.png
+*.tsbuildinfo
+
+# Log files
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*

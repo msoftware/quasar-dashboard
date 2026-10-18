@@ -1,0 +1,10 @@
+node_modules
+dist
+coverage
+.quasar
+test-results
+pnpm-lock.yaml
+apps/demo/public/mockServiceWorker.js
+**/__screenshots__/**
+*.png
+SRS.md

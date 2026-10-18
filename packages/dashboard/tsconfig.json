@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["vite/client", "node"],
+    "paths": {
+      "@acme/mock-backend/*": ["../mock-backend/src/*"]
+    }
+  },
+  "include": ["src/**/*", "test/**/*", "*.ts", "scripts/**/*"],
+  "exclude": ["dist", "node_modules"]
+}

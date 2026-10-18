@@ -1,0 +1,21 @@
+# https://pnpm.io/settings
+packages:
+  - 'packages/*'
+  - 'apps/*'
+
+allowBuilds:
+  '@parcel/watcher': true
+  core-js: true
+  electron-winstaller: true
+  esbuild: true
+  lightningcss: true
+  msw: true
+  rolldown: true
+  unrs-resolver: true
+
+minimumReleaseAgeExclude:
+  - '@intlify/core-base@11.4.16'
+  - '@intlify/devtools-types@11.4.16'
+  - '@intlify/message-compiler@11.4.16'
+  - '@intlify/shared@11.4.16'
+  - vue-i18n@11.4.16
