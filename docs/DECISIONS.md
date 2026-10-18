@@ -43,3 +43,40 @@ Deviations from / clarifications of the SRS. Format: context → decision → co
 
 - The boilerplate's Prettier config (`semi: false`, `singleQuote`, `printWidth: 100`) is kept for the whole workspace;
   the SRS code snippets (with semicolons) are illustrative only.
+
+## ADR-006 MSW 3 option rename
+
+- MSW 3 renamed `onUnhandledRequest` to `onUnhandledFrame` (`server.listen`, `worker.start`). All SRS snippets using
+  `onUnhandledRequest: 'error' | 'bypass'` use `onUnhandledFrame` with the same values.
+
+## ADR-007 Type sharing between library and mock backend
+
+- **Context:** The mock backend needs the API contract types owned by the library; the library re-exports
+  `parseTimeRange` from the mock backend (`shared/time-range.ts`). Package dependencies in both directions would form
+  a cycle.
+- **Decision:** `packages/mock-backend/src/contract.ts` re-exports the library types **type-only** via a relative path
+  (`export type * from '../../dashboard/src/types'`), so the mock backend has no runtime/package dependency on the
+  library. The library depends on the mock backend only as a `devDependency` (tests) and bundles
+  `shared/time-range.ts` (dependency free) into `dist`.
+
+## ADR-008 Mock backend semantics not fixed by the SRS
+
+- **Time range anchors:** sub-day units (`seconds|minutes|hours`) are relative to `now`, all other units to `today`
+  (UTC midnight). `<n> <unit> later` is accepted as the counterpart of `ago`. A range with `since > until` is invalid.
+- **Default `now`:** `createDb()` defaults to the fixed `SEED_NOW` (2026-06-30T00:00:00Z) – also in the demo – so the
+  seed data (which ends at `SEED_NOW`) works with relative ranges like "Last week".
+- **Series limit:** series columns are `columns[1:]` (the first column is the x axis); ranking by
+  `series_limit_metric` (default: first metric), descending.
+- **Ordering:** without `orderby`, aggregated rows are sorted by their group keys ascending; NULLs always sort last.
+  `orderby` on a metric that is not selected is computed as a hidden metric (not returned).
+- **Extra filters** (`isExtra: true`) on columns the dataset lacks end up in `rejected_filters` (reason
+  `not_in_datasource`) instead of causing a 422 – mirrors Superset and FR-NF-3.
+- **Column values endpoint:** supports an additional optional `filters` parameter (URL encoded JSON `QueryFilter[]`)
+  for cascading native filters; NULL values are not returned.
+- **Chart ↔ dashboard linking:** `dashboards` in `POST/PUT /chart` is additive; the backend appends the chart item at
+  the bottom of each new dashboard with the default size (big number 3×4, other charts 6×8). `Chart.dashboards` and
+  `Dashboard.charts` are derived from the dashboard items.
+- **Cache simulation:** identical queries without `force: true` are reported with `is_cached: true`.
+- **`result_type: 'query'`** returns the pseudo SQL with empty `data` and `rowcount: 0`; `'samples'` always returns raw
+  rows (all columns if metrics were requested) with `rowcount` before the limit.
+- **CSV:** temporal values are written as ISO-8601 strings, CRLF line endings.
