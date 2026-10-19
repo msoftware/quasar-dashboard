@@ -400,6 +400,8 @@ const en = {
       reloadAll: 'Reload all',
       noItems: 'This dashboard is empty',
       noItemsHint: 'Switch to edit mode and add charts or text blocks.',
+      noItemsEditHint:
+        'Click a chart or text block in the elements panel or drag it onto the grid.',
       chartNotFound: 'Chart not found',
       chartNotFoundHint: 'The chart was deleted.',
       elements: {

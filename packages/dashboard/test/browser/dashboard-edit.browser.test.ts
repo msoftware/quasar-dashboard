@@ -108,6 +108,17 @@ describe('QdDashboard edit mode (FR-DB-2…4, FR-NF-1)', () => {
     })
   })
 
+  test('the empty state points to the elements panel in edit mode', async () => {
+    await render(sized(QdDashboard, 1280, 700), { props: { dashboardId: 3, syncUrl: false } })
+    await expect
+      .poll(() => textOf(page.getByTestId('qd-dashboard-empty')))
+      .toMatch(/Wechseln Sie in den Bearbeitungsmodus/)
+    await page.getByTestId('qd-dashboard-edit').click()
+    await expect
+      .poll(() => textOf(page.getByTestId('qd-dashboard-empty')))
+      .toMatch(/Elemente-Panel/)
+  })
+
   test('discarding restores the saved layout', async ({ db }) => {
     await render(sized(QdDashboard, 1280, 900), {
       props: { dashboardId: 2, syncUrl: false, edit: true },

@@ -126,6 +126,8 @@ registerVizType({
 
 - All styles are prefixed with `.qd-`; colors come from Quasar's CSS variables (`--q-primary`, …), so the
   host's branding applies. Dark mode follows `$q.dark` (ECharts theme included).
+- Success and error messages use `Notify` types `positive`/`negative` (white text). Quasar's default
+  `$positive: #21ba45` has too little contrast; use e.g. `$positive: #2e7d32` (Material green 800).
 - Contrast: Quasar uses one brand palette for both modes. For WCAG AA (≥ 4.5:1) the host should
   use a primary that works with white text (e.g. `#1565c0`) and lighter tones in dark mode, for example:
 

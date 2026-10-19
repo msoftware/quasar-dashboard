@@ -32,6 +32,12 @@
   min-height: 160px;
 }
 
+// dashboard items have a fixed size: the chart takes what is there instead of overflowing
+.qd-dashboard-item .qd-echart-viz,
+.qd-big-number__sparkline .qd-echart-viz {
+  min-height: 0;
+}
+
 .qd-muted {
   opacity: var(--qd-muted-opacity);
 }

@@ -407,6 +407,8 @@ const de: MessageSchema = {
       noItems: 'Dieses Dashboard ist leer',
       noItemsHint:
         'Wechseln Sie in den Bearbeitungsmodus und fügen Sie Charts oder Textblöcke hinzu.',
+      noItemsEditHint:
+        'Klicken Sie im Elemente-Panel auf einen Chart oder Textblock oder ziehen Sie ihn in das Raster.',
       chartNotFound: 'Chart nicht gefunden',
       chartNotFoundHint: 'Der Chart wurde gelöscht.',
       elements: {

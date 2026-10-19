@@ -73,8 +73,11 @@ const fontSize = computed(() => {
   }
   &__change {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    justify-content: center;
     gap: 2px;
+    text-align: center;
     &--positive {
       color: #1b7a2f;
     }
@@ -86,7 +89,8 @@ const fontSize = computed(() => {
     }
   }
   &__sparkline {
-    min-height: 40px;
+    min-height: 32px;
+    overflow: hidden;
   }
 }
 .body--dark .qd-big-number__change {

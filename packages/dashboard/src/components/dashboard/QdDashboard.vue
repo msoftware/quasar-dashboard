@@ -162,7 +162,9 @@
             v-if="store.items.length === 0"
             icon="dashboard_customize"
             :title="t('qd.dashboard.noItems')"
-            :hint="t('qd.dashboard.noItemsHint')"
+            :hint="
+              store.editMode ? t('qd.dashboard.noItemsEditHint') : t('qd.dashboard.noItemsHint')
+            "
             :action-label="editable && !store.editMode ? t('qd.dashboard.edit') : undefined"
             action-icon="edit"
             testid="qd-dashboard-empty"
