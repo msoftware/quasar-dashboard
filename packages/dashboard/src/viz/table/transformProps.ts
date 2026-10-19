@@ -1,7 +1,12 @@
 import type { GenericDataType } from '../../types/domain'
 import { metricLabel, type QueryResult, type ResultValue } from '../../types/query'
 import type { ConditionalFormattingRule, TableParams } from '../../types/viz'
-import type { TransformContext } from '../shared/chart-options'
+import {
+  defaultTransformContext,
+  metricDisplayName,
+  metricFormat,
+  type TransformContext,
+} from '../shared/chart-options'
 
 export interface TableColumn {
   name: string
@@ -51,7 +56,7 @@ export function conditionalColor(
 export function transformTableProps(
   p: TableParams,
   results: QueryResult[],
-  _ctx?: TransformContext,
+  ctx: TransformContext = defaultTransformContext(),
 ): TableViewModel {
   const main = results[0]
   const metricNames = new Set(p.query_mode === 'raw' ? [] : p.metrics.map(metricLabel))
@@ -64,12 +69,14 @@ export function transformTableProps(
     const isMetric = metricNames.has(name)
     return {
       name,
-      label: name,
+      label: isMetric ? metricDisplayName(name, ctx) : name,
       coltype,
       isMetric,
       align: coltype === 0 ? 'right' : 'left',
+      // per-column override > saved metric's d3format (with the default chart format) > chart format
       numberFormat:
-        (isMetric ? p.column_formats[name] : undefined) ?? p.number_format ?? 'SMART_NUMBER',
+        (isMetric ? p.column_formats[name] : undefined) ??
+        (isMetric ? metricFormat(name, p.number_format, ctx) : (p.number_format ?? 'SMART_NUMBER')),
     }
   })
   const totalsRow = p.query_mode !== 'raw' && p.show_totals ? (results[1]?.data[0] ?? null) : null

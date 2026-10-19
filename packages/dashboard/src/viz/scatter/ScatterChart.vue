@@ -20,6 +20,6 @@ const props = defineProps<{
   height?: number
   dataset?: Dataset | null
 }>()
-const { context, t } = useVizContext()
+const { context, t } = useVizContext(() => props.dataset)
 const option = computed(() => transformScatterProps(props.params, props.results, context.value))
 </script>

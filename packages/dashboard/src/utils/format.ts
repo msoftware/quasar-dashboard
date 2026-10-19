@@ -36,6 +36,43 @@ function nf(locale: string, opts: Intl.NumberFormatOptions): Intl.NumberFormat {
 
 const CURRENCY: Record<string, string> = { '€': 'EUR', $: 'USD', '£': 'GBP' }
 
+/** Display label of NULL dimension values (charts, tables, pivot). Missing numbers show `–`. */
+export const NULL_LABEL = '∅'
+
+/**
+ * Axis tick label: compact notation without fixed decimals, keeping a currency symbol
+ * ("1,8 Mio. €" / "0 €" instead of "1.800.000,00 €" / "0,00 €"); percentages as `formatNumber`.
+ */
+export function formatAxisNumber(
+  value: number,
+  spec: string | null | undefined,
+  locale = 'en',
+): string {
+  const m = SPEC_RE.exec(spec ?? '')
+  if (!m || m[4] === '%') return formatNumber(value, spec, locale)
+  const symbol = m[1]
+  return nf(locale, {
+    notation: 'compact',
+    // currencies default to two decimals ("0,00 €") – axis ticks need none
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 1,
+    ...(symbol && { style: 'currency', currency: CURRENCY[symbol] ?? 'EUR' }),
+  }).format(value)
+}
+
+/**
+ * Number in a table cell: like `formatNumber`, but `SMART_NUMBER` shows the full value (grouped,
+ * up to two decimals) – compact notation would mix "1,4 Mio." and "923.094,5" in one column.
+ */
+export function formatCellNumber(
+  value: number,
+  spec: string | null | undefined,
+  locale = 'en',
+): string {
+  if ((spec ?? 'SMART_NUMBER') !== 'SMART_NUMBER') return formatNumber(value, spec, locale)
+  return nf(locale, { maximumFractionDigits: 2 }).format(value)
+}
+
 /**
  * Formats a number with a d3-like format spec using `Intl.NumberFormat`:
  * `SMART_NUMBER` (compact), `,d`, `,.2f`, `.1%`, `€,.2f` … Unknown specs fall back to `SMART_NUMBER`.
@@ -162,11 +199,12 @@ export function formatValue(
   coltype: number | undefined,
   opts: { numberFormat?: string | null; dateFormat?: string | null; locale?: string } = {},
 ): string {
-  if (value === null || value === undefined) return '–'
+  // NULL dimension values (text, date, boolean) like in charts; a missing number is "–"
+  if (value === null || value === undefined) return coltype === 0 ? '–' : NULL_LABEL
   if (coltype === 2 && (typeof value === 'number' || typeof value === 'string')) {
     return formatDate(value, opts.dateFormat ?? 'smart_date', opts.locale)
   }
   if (typeof value === 'number')
-    return formatNumber(value, opts.numberFormat ?? 'SMART_NUMBER', opts.locale)
+    return formatCellNumber(value, opts.numberFormat ?? 'SMART_NUMBER', opts.locale)
   return String(value)
 }

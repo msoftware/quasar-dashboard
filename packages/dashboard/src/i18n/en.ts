@@ -350,7 +350,8 @@ const en = {
         markdown: { name: 'Markdown', description: 'Text block (dashboards only)' },
       },
       bigNumber: {
-        change: '{value} vs. {lag} period(s) before',
+        change:
+          '{value} vs. previous period | {value} vs. previous period | {value} vs. {lag} periods before',
         noPrevious: 'No comparison value',
       },
       pivot: {
@@ -361,6 +362,8 @@ const en = {
         total: 'Total',
       },
       others: 'Others',
+      scaleLow: 'low',
+      scaleHigh: 'high',
     },
     dashboard: {
       title: 'Dashboards',

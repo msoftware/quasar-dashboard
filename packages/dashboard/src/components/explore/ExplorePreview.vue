@@ -5,8 +5,8 @@
         unelevated
         no-caps
         icon="play_arrow"
-        :color="store.stale ? 'warning' : 'primary'"
-        :text-color="store.stale ? 'black' : 'white'"
+        :color="store.stale && store.canRun ? 'warning' : 'primary'"
+        :text-color="store.stale && store.canRun ? 'black' : 'white'"
         :label="t('qd.explore.run')"
         :title="t('qd.explore.runShortcut')"
         :disable="!store.canRun"

@@ -14,7 +14,11 @@
         <template v-if="vm.changeFormatted">
           <q-icon :name="(vm.change ?? 0) >= 0 ? 'arrow_upward' : 'arrow_downward'" size="16px" />
           {{
-            t('qd.explore.bigNumber.change', { value: vm.changeFormatted, lag: params.compare_lag })
+            t(
+              'qd.explore.bigNumber.change',
+              { value: vm.changeFormatted, lag: params.compare_lag },
+              params.compare_lag,
+            )
           }}
         </template>
         <template v-else>{{ t('qd.explore.bigNumber.noPrevious') }}</template>
@@ -42,7 +46,7 @@ const props = defineProps<{
   height?: number
   dataset?: Dataset | null
 }>()
-const { context, t } = useVizContext()
+const { context, t } = useVizContext(() => props.dataset)
 const vm = computed(() => transformBigNumberProps(props.params, props.results, context.value))
 /** The number scales with the available width (small dashboard items). */
 const fontSize = computed(() => {

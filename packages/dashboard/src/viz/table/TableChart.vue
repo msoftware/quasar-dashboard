@@ -70,7 +70,7 @@ const props = defineProps<{
   dataset?: Dataset | null
 }>()
 const { t } = useI18n()
-const { context } = useVizContext()
+const { context } = useVizContext(() => props.dataset)
 const api = useDashboardApi()
 const extra = inject(QD_VIZ_EXTRA, ref({ filters: [] }))
 

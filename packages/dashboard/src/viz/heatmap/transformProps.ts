@@ -7,6 +7,8 @@ import {
   baseOption,
   coltypeOf,
   dimensionLabel,
+  metricDisplayName,
+  metricFormat,
   type TransformContext,
 } from '../shared/chart-options'
 import { axisLabelColor } from '../shared/xy'
@@ -62,7 +64,14 @@ export function transformHeatmapProps(
     const norm = r.max === r.min ? 1 : (c[2] - r.min) / (r.max - r.min)
     return [c[0], c[1], Math.round(norm * 1e6) / 1e6, c[2]]
   })
-  const fmt = (v: number) => formatNumber(v, p.number_format, ctx.locale)
+  const spec = metricFormat(label, p.number_format, ctx)
+  const fmt = (v: number) => formatNumber(v, spec, ctx.locale)
+  // scale ends: real values for one common scale, otherwise relative ("low"/"high" per row/column)
+  const values = raw.map((c) => c[2])
+  const scaleText =
+    p.normalize_across === 'heatmap' && values.length > 0
+      ? [fmt(Math.max(...values)), fmt(Math.min(...values))]
+      : [ctx.labels.high, ctx.labels.low]
   const pos = p.legend_position ?? 'bottom'
   const vertical = pos === 'left' || pos === 'right'
   return {
@@ -100,12 +109,13 @@ export function transformHeatmapProps(
       [pos]: 0,
       ...(vertical ? { top: 'middle' } : { left: 'center' }),
       inRange: { color: sequentialColors(p.linear_color_scheme) },
+      text: scaleText,
       textStyle: { color: axisLabelColor(ctx.dark) },
     },
     series: [
       {
         type: 'heatmap',
-        name: label,
+        name: metricDisplayName(label, ctx),
         data,
         label: {
           show: p.show_values,

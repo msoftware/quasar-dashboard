@@ -4,6 +4,22 @@ All notable changes to `@acme/quasar-dashboard` are documented here. The format 
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- Saved metrics are shown with their verbose name (table headers, legends, axes, pivot) and their
+  d3format (unless the chart has an explicit number format); axis ticks use a compact form
+  ("1,8 Mio. €"), tables show full values instead of mixing "1,4 Mio." and "923.094,5".
+- The legend is kept when switching from a table/big number/pivot to another viz type.
+- Series with several metrics: NULL series last, metrics in their configured order.
+- NULL dimension values are labelled "∅" everywhere (tables, pivot, charts).
+- Reopening a dashboard in the same tab no longer leaves its charts in "loading".
+- Heatmap scale shows its value range; pie labels wrap instead of being cut off; big number
+  says "vs. previous period"; a disabled run button is no longer shown in warning color.
+- Mock backend: sums/averages without floating point noise; pseudo SQL orders by the expression of a
+  saved metric that is not selected.
+
 ## [0.1.0] – 2026-10-18
 
 First release.

@@ -7,6 +7,8 @@ import {
   coltypeOf,
   dimensionLabel,
   legendOption,
+  metricDisplayName,
+  metricFormat,
   type TransformContext,
 } from '../shared/chart-options'
 
@@ -15,6 +17,8 @@ export function transformPieProps(
   p: PieParams,
   results: QueryResult[],
   ctx: TransformContext,
+  /** Chart width in px: outside labels wrap within the space next to the pie. */
+  width?: number,
 ): Record<string, unknown> {
   const result = results[0]
   const label = p.metric ? metricLabel(p.metric) : ''
@@ -32,7 +36,8 @@ export function transformPieProps(
     ]
   }
   const total = data.reduce((s, d) => s + d.value, 0)
-  const fmt = (v: number) => formatNumber(v, p.number_format, ctx.locale)
+  const spec = metricFormat(label, p.number_format, ctx)
+  const fmt = (v: number) => formatNumber(v, spec, ctx.locale)
   const pct = (v: number) => formatNumber(total ? v / total : 0, '.1%', ctx.locale)
   const labelText = (d: { name: string; value: number }): string => {
     switch (p.label_type) {
@@ -65,7 +70,7 @@ export function transformPieProps(
     series: [
       {
         type: 'pie',
-        name: label,
+        name: metricDisplayName(label, ctx),
         radius: p.donut ? [`${p.inner_radius}%`, outer] : [0, outer],
         center: [legendRight ? '36%' : '50%', legendBottom ? '44%' : '52%'],
         ...(p.rose_type !== 'none' && { roseType: p.rose_type }),
@@ -74,7 +79,10 @@ export function transformPieProps(
           show: p.label_type !== 'none',
           formatter: (d: { name: string; value: number }) => labelText(d),
           color: ctx.dark ? '#e0e0e0' : '#424242',
+          // long labels wrap instead of being cut off with "…"
+          ...(width && { overflow: 'break', width: Math.max(64, Math.round(width * 0.2)) }),
         },
+        labelLayout: { hideOverlap: true },
         itemStyle: { borderColor: ctx.dark ? '#121212' : '#ffffff', borderWidth: 1 },
       },
     ],

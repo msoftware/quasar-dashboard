@@ -51,7 +51,8 @@ describe('viz types render fixtures (C-01…C-08)', () => {
     await expect
       .poll(() => textOf(screen.getByTestId('qd-table-totals')))
       .toMatch(/Summe\s*5\.?000/)
-    const firstMetricCell = screen.getByRole('cell', { name: '734.869,6' })
+    // SMART_NUMBER in table cells: full value with up to two decimals
+    const firstMetricCell = screen.getByRole('cell', { name: /^734\.869,6\d$/ })
     await expect.element(firstMetricCell).toBeVisible()
     expect(getComputedStyle(firstMetricCell.element()).backgroundColor).toBe('rgb(46, 125, 50)')
     await screen.getByRole('columnheader', { name: /country/ }).click()
@@ -64,7 +65,9 @@ describe('viz types render fixtures (C-01…C-08)', () => {
       props: { params, results: fixtureResults(params), status: 'success' },
     })
     await expect.poll(() => textOf(screen.getByTestId('qd-big-number-value'))).toMatch(/€/)
-    await expect.poll(() => textOf(screen.getByTestId('qd-big-number-change'))).toMatch(/Periode/)
+    await expect
+      .poll(() => textOf(screen.getByTestId('qd-big-number-change')))
+      .toMatch(/Vorperiode/)
   })
 
   test('renderer states: loading, error with retry, empty (FR-GEN-1…3)', async () => {

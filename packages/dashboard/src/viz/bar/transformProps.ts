@@ -51,17 +51,22 @@ export function transformBarProps(
     xAxis: horizontal ? valueAxis : categoryAxis,
     yAxis: horizontal ? { ...categoryAxis, inverse: true } : valueAxis,
     dataZoom: zoomOption(p, horizontal),
-    series: data.map((s) => ({
-      type: 'bar',
-      name: s.name,
-      data: s.data,
-      ...(p.stack !== 'none' && { stack: 'total' }),
-      emphasis: { focus: 'series' },
-      label: {
-        show: p.show_value,
-        position: p.stack !== 'none' ? 'inside' : horizontal ? 'right' : 'top',
-        formatter: (v: { value: number }) => format(v.value),
-      },
-    })),
+    series: data.map((s) => {
+      // each metric keeps its own format (e.g. a saved metric's d3format) in tooltip and labels
+      const seriesFormat = valueFormatter(p, ctx, expand, s.metric)
+      return {
+        type: 'bar',
+        name: s.name,
+        data: s.data,
+        ...(p.stack !== 'none' && { stack: 'total' }),
+        emphasis: { focus: 'series' },
+        tooltip: { valueFormatter: seriesFormat },
+        label: {
+          show: p.show_value,
+          position: p.stack !== 'none' ? 'inside' : horizontal ? 'right' : 'top',
+          formatter: (v: { value: number }) => seriesFormat(v.value),
+        },
+      }
+    }),
   }
 }

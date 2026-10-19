@@ -1,6 +1,12 @@
 import { describe, expect, it, vi } from 'vitest'
 import { csvFilename, timestamp, withBom } from '../../src/utils/csv'
-import { dateFormatForGrain, formatDate, formatNumber, formatValue } from '../../src/utils/format'
+import {
+  dateFormatForGrain,
+  formatCellNumber,
+  formatDate,
+  formatNumber,
+  formatValue,
+} from '../../src/utils/format'
 import {
   bottomY,
   History,
@@ -65,7 +71,15 @@ describe('formatDate', () => {
     expect(formatValue(t, 2, { dateFormat: '%Y' })).toBe('2026')
     expect(formatValue(1234, 0, { numberFormat: ',d' })).toBe('1,234')
     expect(formatValue(true, 3)).toBe('true')
-    expect(formatValue(null, 1)).toBe('–')
+    // NULL dimension values like in charts, a missing number as "–"
+    expect(formatValue(null, 1)).toBe('∅')
+    expect(formatValue(null, 0)).toBe('–')
+    // SMART_NUMBER in table cells: full value, never "1.4M" next to "923,094.5"
+    expect(formatValue(1440210.04, 0)).toBe('1,440,210.04')
+    expect(formatValue(923094.5, 0, { numberFormat: 'SMART_NUMBER', locale: 'de' })).toBe(
+      '923.094,5',
+    )
+    expect(formatCellNumber(0.5, '.1%')).toBe('50.0%')
   })
 })
 

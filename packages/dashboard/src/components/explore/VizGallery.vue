@@ -19,7 +19,8 @@
       @click="!item.disabled && emit('update:modelValue', item.type as VizType)"
     >
       <q-icon :name="item.icon" size="24px" />
-      <span class="qd-viz-gallery__label">{{ item.label }}</span>
+      <!-- lang enables hyphenation; a zero-width space allows a break after "/" -->
+      <span class="qd-viz-gallery__label" :lang="locale">{{ breakable(item.label) }}</span>
     </button>
   </div>
 </template>
@@ -32,7 +33,8 @@ import { listVizPlugins } from '../../viz/registry'
 
 defineProps<{ modelValue: VizType }>()
 const emit = defineEmits<{ 'update:modelValue': [VizType] }>()
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const breakable = (label: string) => label.replace(/\//g, '/\u200b')
 
 const items = computed(() => [
   ...listVizPlugins().map((p) => ({
@@ -90,8 +92,9 @@ const items = computed(() => [
     font-size: 12px;
     line-height: 1.2;
     text-align: center;
-    // long compound words (e.g. "Linien-/Flächendiagramm") wrap instead of being clipped
-    overflow-wrap: anywhere;
+    // long compound words (e.g. "Linien-/Flächendiagramm") are hyphenated instead of clipped
+    hyphens: auto;
+    overflow-wrap: break-word;
   }
 }
 .body--dark .qd-viz-gallery__item--active {

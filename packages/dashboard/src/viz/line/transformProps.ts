@@ -57,6 +57,7 @@ export function transformLineProps(
       type: 'line',
       name: s.name,
       data: s.data,
+      tooltip: { valueFormatter: valueFormatter(p, ctx, expand, s.metric) },
       smooth: p.series_type === 'smooth',
       ...(p.series_type === 'step' && { step: 'middle' }),
       showSymbol: p.markers,

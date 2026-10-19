@@ -43,7 +43,7 @@
             :style="cellStyle(cell.metric, cell.value, cell.kind)"
             data-testid="qd-pivot-cell"
           >
-            {{ format(cell.value) }}
+            {{ format(cell.value, cell.metric) }}
           </td>
         </tr>
       </tbody>
@@ -58,7 +58,8 @@ import type { QueryResult } from '../../types/query'
 import type { PivotParams } from '../../types/viz'
 import { useVizContext } from '../../composables/useVizContext'
 import { contrastText, interpolateColor, sequentialColors } from '../../utils/colors'
-import { formatNumber } from '../../utils/format'
+import { formatCellNumber } from '../../utils/format'
+import { metricFormat } from '../shared/chart-options'
 import type { PivotKind } from '../../utils/pivot'
 import { transformPivotProps } from './transformProps'
 
@@ -69,14 +70,21 @@ const props = defineProps<{
   height?: number
   dataset?: Dataset | null
 }>()
-const { context } = useVizContext()
+const { context } = useVizContext(() => props.dataset)
 
 const model = computed(() => transformPivotProps(props.params, props.results, context.value))
 
 /** Repeated row labels are hidden (visually merged cells). */
 const headerText = (h: { label: string; show: boolean }) => (h.show ? h.label : '')
-const format = (v: number | null) =>
-  formatNumber(v, props.params.number_format, context.value.locale)
+/** Cell value in the format of its metric; a missing combination shows "–". */
+const format = (v: number | null, metric: string) =>
+  v === null
+    ? '–'
+    : formatCellNumber(
+        v,
+        metricFormat(metric, props.params.number_format, context.value),
+        context.value.locale,
+      )
 const palette = sequentialColors('blues')
 
 function cellStyle(

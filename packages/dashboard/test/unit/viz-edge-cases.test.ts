@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { seedTables } from '@acme/mock-backend'
 import type {
+  BarParams,
   BigNumberParams,
   Dataset,
   GenericDataType,
@@ -17,7 +18,12 @@ import type {
 import { registerBuiltinVizTypes } from '../../src/viz/builtins'
 import { getVizPlugin } from '../../src/viz/registry'
 import { initialParams } from '../../src/viz/shared/params'
-import { defaultTransformContext } from '../../src/viz/shared/chart-options'
+import {
+  defaultTransformContext,
+  metricDisplayName,
+  metricFormat,
+} from '../../src/viz/shared/chart-options'
+import { transformBarProps } from '../../src/viz/bar/transformProps'
 import { buildBigNumberQuery, validateBigNumber } from '../../src/viz/big_number/buildQuery'
 import { transformBigNumberProps } from '../../src/viz/big_number/transformProps'
 import { buildHeatmapQuery } from '../../src/viz/heatmap/buildQuery'
@@ -443,5 +449,134 @@ describe('pivot / table / line edge cases', () => {
     expect(o.yAxis.max).toBeUndefined()
     expect(o.series[0]).toMatchObject({ step: 'middle', smooth: false })
     expect(o.series[0]!.stack).toBeUndefined()
+  })
+})
+
+describe('saved metric names and formats (verbose_name, d3format)', () => {
+  const meta = defaultTransformContext({
+    locale: 'de',
+    metrics: {
+      total_revenue: { label: 'Total revenue', format: '€,.2f' },
+      count: { label: 'Count', format: ',d' },
+    },
+  })
+  const r = result(
+    [
+      ['region', 1],
+      ['total_revenue', 0],
+      ['count', 0],
+    ],
+    [
+      { region: 'EMEA', total_revenue: 1528442.5, count: 1680 },
+      { region: null, total_revenue: 10, count: 1 },
+    ],
+  )
+
+  it('format rule: explicit chart format > saved d3format > SMART_NUMBER', () => {
+    expect(metricFormat('total_revenue', 'SMART_NUMBER', meta)).toBe('€,.2f')
+    expect(metricFormat('total_revenue', ',.2f', meta)).toBe(',.2f')
+    expect(metricFormat('SUM(x)', 'SMART_NUMBER', meta)).toBe('SMART_NUMBER')
+    expect(metricDisplayName('total_revenue', meta)).toBe('Total revenue')
+    expect(metricDisplayName('SUM(x)', meta)).toBe('SUM(x)')
+  })
+
+  it('table: verbose headers, metric formats, column override wins', () => {
+    const p = params<TableParams>('table', {
+      groupby: ['region'],
+      metrics: ['total_revenue', 'count'],
+      column_formats: { count: '.1%' },
+    })
+    const vm = transformTableProps(p, [r], meta)
+    expect(vm.columns.map((c) => [c.label, c.numberFormat])).toEqual([
+      ['region', 'SMART_NUMBER'],
+      ['Total revenue', '€,.2f'],
+      ['Count', '.1%'],
+    ])
+  })
+
+  it('bar: legend names, per-series tooltip format, shared axis format only if equal', () => {
+    const p = params<BarParams>('bar', {
+      x_axis: 'region',
+      metrics: ['total_revenue', 'count'],
+    })
+    const o = transformBarProps(p, [r], meta) as {
+      series: Array<{ name: string; tooltip: { valueFormatter: (v: number) => string } }>
+      yAxis: { axisLabel: { formatter: (v: number) => string } }
+    }
+    expect(o.series.map((s) => s.name)).toEqual(['Total revenue', 'Count'])
+    expect(o.series[0]!.tooltip.valueFormatter(1528442.5)).toBe('1.528.442,50\u00a0€')
+    expect(o.series[1]!.tooltip.valueFormatter(1680)).toBe('1.680')
+    // different formats → the chart format on the axis
+    expect(o.yAxis.axisLabel.formatter(1500000)).toBe('1,5\u00a0Mio.')
+    const single = transformBarProps({ ...p, metrics: ['total_revenue'] }, [r], meta) as {
+      yAxis: { axisLabel: { formatter: (v: number) => string } }
+    }
+    // one metric: its currency on the axis, large ticks compact
+    expect(single.yAxis.axisLabel.formatter(1500000)).toBe('1,5\u00a0Mio.\u00a0€')
+    expect(single.yAxis.axisLabel.formatter(500)).toBe('500\u00a0€')
+  })
+
+  it('pie, big number, heatmap, scatter and pivot use the saved metric', () => {
+    const pie = transformPieProps(
+      params<PieParams>('pie', { groupby: 'region', metric: 'total_revenue', label_type: 'value' }),
+      [r],
+      meta,
+      300,
+    ) as {
+      series: Array<{
+        name: string
+        label: { formatter: (d: unknown) => string; width: number; overflow: string }
+      }>
+    }
+    expect(pie.series[0]!.name).toBe('Total revenue')
+    expect(pie.series[0]!.label.formatter({ name: 'EMEA', value: 10 })).toBe('10,00\u00a0€')
+    expect(pie.series[0]!.label).toMatchObject({ overflow: 'break', width: 64 })
+
+    const big = transformBigNumberProps(
+      params<BigNumberParams>('big_number', { metric: 'count', show_trend: false }),
+      [result([['count', 0]], [{ count: 5000 }])],
+      meta,
+    )
+    expect(big.formatted).toBe('5.000')
+
+    const heat = transformHeatmapProps(
+      params<HeatmapParams>('heatmap', {
+        x_axis: 'region',
+        y_axis: 'region',
+        metric: 'count',
+        normalize_across: 'heatmap',
+      }),
+      [r],
+      meta,
+    ) as { series: Array<{ name: string }>; visualMap: { text: string[] } }
+    expect(heat.series[0]!.name).toBe('Count')
+    expect(heat.visualMap.text).toEqual(['1.680', '1'])
+    const perRow = transformHeatmapProps(
+      params<HeatmapParams>('heatmap', {
+        x_axis: 'region',
+        y_axis: 'region',
+        metric: 'count',
+        normalize_across: 'x',
+      }),
+      [r],
+      meta,
+    ) as { visualMap: { text: string[] } }
+    expect(perRow.visualMap.text).toEqual(['High', 'Low'])
+
+    const scatter = transformScatterProps(
+      params<ScatterParams>('scatter', {
+        x_metric: 'count',
+        y_metric: 'total_revenue',
+        entity: 'region',
+        series: null,
+      }),
+      [r],
+      meta,
+    ) as {
+      xAxis: { name: string }
+      yAxis: { name: string; axisLabel: { formatter: (v: number) => string } }
+    }
+    expect([scatter.xAxis.name, scatter.yAxis.name]).toEqual(['Count', 'Total revenue'])
+    expect(scatter.yAxis.axisLabel.formatter(10)).toBe('10\u00a0€')
   })
 })

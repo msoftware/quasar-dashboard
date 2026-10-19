@@ -94,6 +94,9 @@ exports[`bar / line (U-17) > transformProps – pivots series, stacks, 100 %, ho
       "showSymbol": true,
       "smooth": true,
       "symbolSize": 6,
+      "tooltip": {
+        "valueFormatter": [Function],
+      },
       "type": "line",
     },
     {
@@ -132,6 +135,9 @@ exports[`bar / line (U-17) > transformProps – pivots series, stacks, 100 %, ho
       "showSymbol": true,
       "smooth": true,
       "symbolSize": 6,
+      "tooltip": {
+        "valueFormatter": [Function],
+      },
       "type": "line",
     },
     {
@@ -170,6 +176,9 @@ exports[`bar / line (U-17) > transformProps – pivots series, stacks, 100 %, ho
       "showSymbol": true,
       "smooth": true,
       "symbolSize": 6,
+      "tooltip": {
+        "valueFormatter": [Function],
+      },
       "type": "line",
     },
     {
@@ -208,6 +217,9 @@ exports[`bar / line (U-17) > transformProps – pivots series, stacks, 100 %, ho
       "showSymbol": true,
       "smooth": true,
       "symbolSize": 6,
+      "tooltip": {
+        "valueFormatter": [Function],
+      },
       "type": "line",
     },
   ],
@@ -483,6 +495,10 @@ exports[`pie / scatter / heatmap (U-18, U-19) > heatmap: normalization across he
     "min": 0,
     "orient": "horizontal",
     "show": true,
+    "text": [
+      "339.8K",
+      "68.8K",
+    ],
     "textStyle": {
       "color": "#616161",
     },
@@ -596,6 +612,9 @@ exports[`pie / scatter / heatmap (U-18, U-19) > pie: orderby from sort_desc, oth
         "formatter": [Function],
         "show": true,
       },
+      "labelLayout": {
+        "hideOverlap": true,
+      },
       "name": "total_revenue",
       "radius": [
         "40%",
@@ -661,27 +680,27 @@ exports[`pivot table (U-20) > reshapes with backend totals that are correct for 
         {
           "kind": "value",
           "metric": "avg_order_value",
-          "value": 929.234313725,
+          "value": 929.234313725491,
         },
         {
           "kind": "value",
           "metric": "avg_order_value",
-          "value": 925.117685185,
+          "value": 925.117685185185,
         },
         {
           "kind": "value",
           "metric": "avg_order_value",
-          "value": 943.207916667,
+          "value": 943.207916666665,
         },
         {
           "kind": "value",
           "metric": "avg_order_value",
-          "value": 739.133333333,
+          "value": 739.133333333333,
         },
         {
           "kind": "total",
           "metric": "avg_order_value",
-          "value": 932.174783172,
+          "value": 932.174783171522,
         },
       ],
       "headers": [
@@ -697,17 +716,17 @@ exports[`pivot table (U-20) > reshapes with backend totals that are correct for 
         {
           "kind": "value",
           "metric": "avg_order_value",
-          "value": 910.350529197,
+          "value": 910.35052919708,
         },
         {
           "kind": "value",
           "metric": "avg_order_value",
-          "value": 879.038544304,
+          "value": 879.038544303798,
         },
         {
           "kind": "value",
           "metric": "avg_order_value",
-          "value": 941.809168766,
+          "value": 941.809168765743,
         },
         {
           "kind": "value",
@@ -717,7 +736,7 @@ exports[`pivot table (U-20) > reshapes with backend totals that are correct for 
         {
           "kind": "total",
           "metric": "avg_order_value",
-          "value": 914.674447439,
+          "value": 914.674447439353,
         },
       ],
       "headers": [
@@ -733,27 +752,27 @@ exports[`pivot table (U-20) > reshapes with backend totals that are correct for 
         {
           "kind": "value",
           "metric": "avg_order_value",
-          "value": 917.797400932,
+          "value": 917.7974009324,
         },
         {
           "kind": "value",
           "metric": "avg_order_value",
-          "value": 849.186331878,
+          "value": 849.186331877729,
         },
         {
           "kind": "value",
           "metric": "avg_order_value",
-          "value": 923.770714286,
+          "value": 923.770714285714,
         },
         {
           "kind": "value",
           "metric": "avg_order_value",
-          "value": 856.014210526,
+          "value": 856.014210526316,
         },
         {
           "kind": "total",
           "metric": "avg_order_value",
-          "value": 909.787202381,
+          "value": 909.787202380953,
         },
       ],
       "headers": [
@@ -769,17 +788,17 @@ exports[`pivot table (U-20) > reshapes with backend totals that are correct for 
         {
           "kind": "value",
           "metric": "avg_order_value",
-          "value": 927.314071856,
+          "value": 927.314071856288,
         },
         {
           "kind": "value",
           "metric": "avg_order_value",
-          "value": 1002.517666667,
+          "value": 1002.51766666667,
         },
         {
           "kind": "value",
           "metric": "avg_order_value",
-          "value": 909.472350427,
+          "value": 909.47235042735,
         },
         {
           "kind": "value",
@@ -789,7 +808,7 @@ exports[`pivot table (U-20) > reshapes with backend totals that are correct for 
         {
           "kind": "total",
           "metric": "avg_order_value",
-          "value": 932.378670695,
+          "value": 932.378670694864,
         },
       ],
       "headers": [
@@ -805,27 +824,27 @@ exports[`pivot table (U-20) > reshapes with backend totals that are correct for 
         {
           "kind": "total",
           "metric": "avg_order_value",
-          "value": 920.929904192,
+          "value": 920.929904191616,
         },
         {
           "kind": "total",
           "metric": "avg_order_value",
-          "value": 899.572539683,
+          "value": 899.57253968254,
         },
         {
           "kind": "total",
           "metric": "avg_order_value",
-          "value": 932.048907228,
+          "value": 932.04890722823,
         },
         {
           "kind": "total",
           "metric": "avg_order_value",
-          "value": 799.483777778,
+          "value": 799.483777777778,
         },
         {
           "kind": "total",
           "metric": "avg_order_value",
-          "value": 920.783976,
+          "value": 920.783976000001,
         },
       ],
       "headers": [

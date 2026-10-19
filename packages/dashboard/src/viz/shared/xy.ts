@@ -13,7 +13,7 @@ import type {
   ValidationError,
   XYParams,
 } from '../../types/viz'
-import { formatNumber } from '../../utils/format'
+import { formatAxisNumber, formatNumber } from '../../utils/format'
 import {
   appearanceSection,
   c,
@@ -22,7 +22,15 @@ import {
   temporalColumnVisible,
   timeSection,
 } from './controls'
-import { coltypeOf, dimensionLabel, NULL_LABEL, type TransformContext } from './chart-options'
+import {
+  coltypeOf,
+  dimensionLabel,
+  metricDisplayName,
+  metricFormat,
+  NULL_LABEL,
+  sharedMetricFormat,
+  type TransformContext,
+} from './chart-options'
 import { commonDefaults } from './params'
 import { baseQuery, clean, orderByOrUndefined } from './query'
 import {
@@ -124,6 +132,8 @@ export function validateXY(p: XYParams, ds: Dataset): ValidationError[] {
 
 export interface XYSeries {
   name: string
+  /** Metric (result column) of the series. */
+  metric: string
   data: Array<number | null>
 }
 
@@ -149,6 +159,7 @@ export function pivotXY(
   const seriesOrder: string[] = []
   // sort key per series: dimension value (NULL last) and the configured metric position
   const sortKey = new Map<string, { value: string; metric: number }>()
+  const metricOf = new Map<string, string>()
   for (const row of result.data) {
     const cat = dimensionLabel(row[x], xType, p, ctx.locale)
     let ci = catIndex.get(cat)
@@ -161,14 +172,20 @@ export function pivotXY(
       const seriesValue = p.series
         ? dimensionLabel(row[p.series], coltypeOf(result, p.series), p, ctx.locale)
         : null
+      const display = metricDisplayName(label, ctx)
       const name =
-        seriesValue === null ? label : labels.length > 1 ? `${seriesValue} · ${label}` : seriesValue
+        seriesValue === null
+          ? display
+          : labels.length > 1
+            ? `${seriesValue} · ${display}`
+            : seriesValue
       let s = seriesMap.get(name)
       if (!s) {
         s = new Map()
         seriesMap.set(name, s)
         seriesOrder.push(name)
         sortKey.set(name, { value: seriesValue ?? '', metric: metricIndex })
+        metricOf.set(name, label)
       }
       const v = row[label]
       s.set(ci, typeof v === 'number' ? v : null)
@@ -185,6 +202,7 @@ export function pivotXY(
     const values = seriesMap.get(name) ?? new Map<number, number | null>()
     return {
       name,
+      metric: metricOf.get(name) ?? '',
       data: categories.map((_, i) => (values.has(i) ? (values.get(i) ?? null) : null)),
     }
   })
@@ -207,14 +225,25 @@ export const axisLabelColor = (dark: boolean) => (dark ? '#bdbdbd' : '#616161')
 export const splitLineColor = (dark: boolean) =>
   dark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.08)'
 
-/** Value axis formatter (percent for 100 % stacks). */
+/**
+ * Value formatter (percent for 100 % stacks). Without `metric` it formats the value axis (the
+ * metrics' common format), with `metric` the values of one series (tooltip, value labels).
+ */
 export function valueFormatter(
-  p: Pick<XYParams, 'number_format'>,
+  p: Pick<XYParams, 'number_format' | 'metrics'>,
   ctx: TransformContext,
   expand: boolean,
+  metric?: string,
 ): (v: number) => string {
-  return (v: number) =>
-    formatNumber(v, expand ? '.0%' : (p.number_format ?? 'SMART_NUMBER'), ctx.locale)
+  const spec = expand
+    ? '.0%'
+    : metric !== undefined
+      ? metricFormat(metric, p.number_format, ctx)
+      : sharedMetricFormat(p.metrics.map(metricLabel), p.number_format, ctx)
+  // axis ticks stay short; tooltips and value labels show the full format
+  return metric === undefined
+    ? (v: number) => formatAxisNumber(v, spec, ctx.locale)
+    : (v: number) => formatNumber(v, spec, ctx.locale)
 }
 
 export function zoomOption(

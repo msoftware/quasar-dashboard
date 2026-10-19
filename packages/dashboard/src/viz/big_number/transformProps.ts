@@ -2,7 +2,7 @@ import { metricLabel, type QueryResult } from '../../types/query'
 import type { BigNumberParams } from '../../types/viz'
 import { categoricalColors } from '../../utils/colors'
 import { formatNumber } from '../../utils/format'
-import type { TransformContext } from '../shared/chart-options'
+import { metricFormat, type TransformContext } from '../shared/chart-options'
 
 export interface BigNumberViewModel {
   value: number | null
@@ -79,7 +79,7 @@ export function transformBigNumberProps(
 
   return {
     value,
-    formatted: formatNumber(value, p.number_format, ctx.locale),
+    formatted: formatNumber(value, metricFormat(label, p.number_format, ctx), ctx.locale),
     previous,
     change,
     changeFormatted:

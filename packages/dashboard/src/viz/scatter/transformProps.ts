@@ -1,6 +1,6 @@
 import { metricLabel, type QueryResult } from '../../types/query'
 import type { ScatterParams } from '../../types/viz'
-import { formatNumber } from '../../utils/format'
+import { formatAxisNumber, formatNumber } from '../../utils/format'
 import { escapeHtml } from '../../utils/html'
 import {
   baseOption,
@@ -8,6 +8,8 @@ import {
   dimensionLabel,
   gridOption,
   legendOption,
+  metricDisplayName,
+  metricFormat,
   type TransformContext,
 } from '../shared/chart-options'
 import { axisLabelColor, compareLabels, splitLineColor } from '../shared/xy'
@@ -35,7 +37,7 @@ export function transformScatterProps(
     if (typeof x !== 'number' || typeof y !== 'number') continue
     const key = p.series
       ? dimensionLabel(r[p.series], coltypeOf(result, p.series), p, ctx.locale)
-      : yl
+      : metricDisplayName(yl, ctx)
     const size = sl && typeof r[sl] === 'number' ? (r[sl] as number) : null
     const list = groups.get(key) ?? []
     list.push({
@@ -59,14 +61,28 @@ export function transformScatterProps(
       ((size - minSize) / (maxSize - minSize)) * (p.max_symbol_size - p.min_symbol_size)
     )
   }
-  const fmt = (v: number) => formatNumber(v, p.number_format, ctx.locale)
-  const axis = (log: boolean, title: string, fallback: string, gap: number) => ({
+  const formatterOf = (metric: string, axis = false) => {
+    const spec = metricFormat(metric, p.number_format, ctx)
+    return axis
+      ? (v: number) => formatAxisNumber(v, spec, ctx.locale)
+      : (v: number) => formatNumber(v, spec, ctx.locale)
+  }
+  const fmtX = formatterOf(xl)
+  const fmtY = formatterOf(yl)
+  const fmtSize = sl ? formatterOf(sl) : fmtY
+  const axis = (
+    log: boolean,
+    title: string,
+    metric: string,
+    gap: number,
+    format: (v: number) => string,
+  ) => ({
     type: log ? 'log' : 'value',
     scale: true,
-    name: title || fallback,
+    name: title || metricDisplayName(metric, ctx),
     nameLocation: 'middle',
     nameGap: gap,
-    axisLabel: { color: axisLabelColor(ctx.dark), formatter: fmt },
+    axisLabel: { color: axisLabelColor(ctx.dark), formatter: format },
     splitLine: { lineStyle: { color: splitLineColor(ctx.dark) } },
   })
   return {
@@ -81,16 +97,18 @@ export function transformScatterProps(
       formatter: (d: { name: string; value: Point['value'] }) =>
         [
           d.name,
-          `${xl}: ${fmt(d.value[0])}`,
-          `${yl}: ${fmt(d.value[1])}`,
-          sl && d.value[2] !== null ? `${sl}: ${fmt(d.value[2])}` : null,
+          `${metricDisplayName(xl, ctx)}: ${fmtX(d.value[0])}`,
+          `${metricDisplayName(yl, ctx)}: ${fmtY(d.value[1])}`,
+          sl && d.value[2] !== null
+            ? `${metricDisplayName(sl, ctx)}: ${fmtSize(d.value[2])}`
+            : null,
         ]
           .filter((line): line is string => line !== null)
           .map(escapeHtml)
           .join('<br/>'),
     },
-    xAxis: axis(p.log_x, p.x_axis_title, xl, 28),
-    yAxis: axis(p.log_y, p.y_axis_title, yl, 56),
+    xAxis: axis(p.log_x, p.x_axis_title, xl, 28, formatterOf(xl, true)),
+    yAxis: axis(p.log_y, p.y_axis_title, yl, 56, formatterOf(yl, true)),
     series: [...groups.entries()]
       .sort(([a], [b]) => compareLabels(a, b, ctx.locale))
       .map(([name, data]) => ({

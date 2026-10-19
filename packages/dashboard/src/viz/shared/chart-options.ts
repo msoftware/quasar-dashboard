@@ -2,7 +2,10 @@ import type { GenericDataType } from '../../types/domain'
 import type { QueryResult, ResultValue } from '../../types/query'
 import type { CommonParams } from '../../types/viz'
 import { categoricalColors } from '../../utils/colors'
-import { dateFormatForGrain, formatDate, formatNumber } from '../../utils/format'
+import { dateFormatForGrain, formatDate, formatNumber, NULL_LABEL } from '../../utils/format'
+
+/** Display name and number format of the dataset's saved metrics, by metric name. */
+export type MetricMeta = Record<string, { label: string; format: string | null }>
 
 /** Context passed to every `transformProps` (locale, dark mode, translated labels). */
 export interface TransformContext {
@@ -10,7 +13,38 @@ export interface TransformContext {
   dark: boolean
   /** Disable animations (tests). */
   animation: boolean
-  labels: { others: string; total: string; subtotal: string }
+  labels: { others: string; total: string; subtotal: string; low: string; high: string }
+  /** Saved metrics of the chart's dataset (verbose name, d3format). */
+  metrics?: MetricMeta
+}
+
+/** Display name of a metric column: verbose name of a saved metric, otherwise its label. */
+export function metricDisplayName(label: string, ctx: TransformContext): string {
+  return ctx.metrics?.[label]?.label ?? label
+}
+
+/**
+ * Number format of a metric: an explicitly chosen chart format wins; with the default
+ * `SMART_NUMBER` the saved metric's own d3format applies.
+ */
+export function metricFormat(
+  label: string,
+  chartFormat: string | null | undefined,
+  ctx: TransformContext,
+): string {
+  const chart = chartFormat ?? 'SMART_NUMBER'
+  const own = ctx.metrics?.[label]?.format
+  return chart === 'SMART_NUMBER' && own ? own : chart
+}
+
+/** Common format of several metrics (axis labels), or the chart format if they differ. */
+export function sharedMetricFormat(
+  labels: string[],
+  chartFormat: string | null | undefined,
+  ctx: TransformContext,
+): string {
+  const formats = new Set(labels.map((l) => metricFormat(l, chartFormat, ctx)))
+  return formats.size === 1 ? [...formats][0]! : (chartFormat ?? 'SMART_NUMBER')
 }
 
 export const defaultTransformContext = (
@@ -19,7 +53,7 @@ export const defaultTransformContext = (
   locale: 'en',
   dark: false,
   animation: false,
-  labels: { others: 'Others', total: 'Total', subtotal: 'Subtotal' },
+  labels: { others: 'Others', total: 'Total', subtotal: 'Subtotal', low: 'Low', high: 'High' },
   ...over,
 })
 
@@ -32,8 +66,7 @@ export function coltypeOf(
   return i >= 0 ? result.coltypes[i] : undefined
 }
 
-/** Display label of NULL dimension values. */
-export const NULL_LABEL = '∅'
+export { NULL_LABEL }
 
 /** Label of a dimension value for axes/legends. */
 export function dimensionLabel(

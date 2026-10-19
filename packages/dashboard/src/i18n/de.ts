@@ -356,7 +356,8 @@ const de: MessageSchema = {
         markdown: { name: 'Markdown', description: 'Textblock (nur im Dashboard)' },
       },
       bigNumber: {
-        change: '{value} ggü. {lag} Periode(n) davor',
+        change:
+          '{value} ggü. Vorperiode | {value} ggü. Vorperiode | {value} ggü. {lag} Perioden davor',
         noPrevious: 'Kein Vergleichswert',
       },
       pivot: {
@@ -367,6 +368,8 @@ const de: MessageSchema = {
         total: 'Summe',
       },
       others: 'Sonstige',
+      scaleLow: 'niedrig',
+      scaleHigh: 'hoch',
     },
     dashboard: {
       title: 'Dashboards',

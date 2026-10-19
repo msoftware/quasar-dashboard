@@ -45,6 +45,8 @@ export interface PivotLabels {
   total: string
   subtotal: string
   format: (value: ResultValue, coltype: GenericDataType | undefined) => string
+  /** Display name of a metric header (default: the metric label). */
+  metricLabel?: (metric: string) => string
 }
 
 const range = (from: number, to: number) =>
@@ -234,7 +236,7 @@ export function buildPivot(
   if (showMetricLevel) {
     headerRows.push(
       columns.map((c) => ({
-        label: c.metric ?? '',
+        label: labels.metricLabel?.(c.metric ?? '') ?? c.metric ?? '',
         colspan: 1,
         rowspan: 1,
         kind: 'metric' as const,
@@ -273,7 +275,8 @@ export function buildPivot(
           headers.push({ label: '', show: false })
         }
       }
-      if (!metricsInColumns) headers.push({ label: metric ?? '', show: true })
+      if (!metricsInColumns)
+        headers.push({ label: labels.metricLabel?.(metric ?? '') ?? metric ?? '', show: true })
       const cells: PivotCell[] = metricsInColumns
         ? columns.map((c) => ({
             value: value(leaf, c.leaf, c.metric ?? ''),
