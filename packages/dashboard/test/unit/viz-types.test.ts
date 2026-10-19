@@ -119,6 +119,32 @@ describe('bar / line (U-17)', () => {
     const expanded = expandSeries(series)
     expect(expanded.reduce((s, x) => s + (x.data[0] ?? 0), 0)).toBeCloseTo(1, 9)
   })
+
+  it('pivotXY with several metrics: series values sorted (NULL last), metrics in configured order', () => {
+    const metrics = ['total_revenue', 'avg_order_value']
+    const result = executeQuery(
+      sales,
+      db.rows(1),
+      { columns: ['region', 'channel'], metrics, filters: [] },
+      db.now(),
+    )
+    const p = {
+      ...initialParams(getVizPlugin('bar')!, sales),
+      x_axis: 'region',
+      series: 'channel',
+      metrics,
+    } as BarParams
+    expect(pivotXY(p, result, ctx).series.map((s) => s.name)).toEqual([
+      'Online · total_revenue',
+      'Online · avg_order_value',
+      'Partner · total_revenue',
+      'Partner · avg_order_value',
+      'Retail · total_revenue',
+      'Retail · avg_order_value',
+      '∅ · total_revenue',
+      '∅ · avg_order_value',
+    ])
+  })
 })
 
 describe('pie / scatter / heatmap (U-18, U-19)', () => {

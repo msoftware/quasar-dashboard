@@ -147,6 +147,8 @@ export function pivotXY(
   const categories: string[] = []
   const seriesMap = new Map<string, Map<number, number | null>>()
   const seriesOrder: string[] = []
+  // sort key per series: dimension value (NULL last) and the configured metric position
+  const sortKey = new Map<string, { value: string; metric: number }>()
   for (const row of result.data) {
     const cat = dimensionLabel(row[x], xType, p, ctx.locale)
     let ci = catIndex.get(cat)
@@ -155,7 +157,7 @@ export function pivotXY(
       catIndex.set(cat, ci)
       categories.push(cat)
     }
-    for (const label of labels) {
+    for (const [metricIndex, label] of labels.entries()) {
       const seriesValue = p.series
         ? dimensionLabel(row[p.series], coltypeOf(result, p.series), p, ctx.locale)
         : null
@@ -166,13 +168,19 @@ export function pivotXY(
         s = new Map()
         seriesMap.set(name, s)
         seriesOrder.push(name)
+        sortKey.set(name, { value: seriesValue ?? '', metric: metricIndex })
       }
       const v = row[label]
       s.set(ci, typeof v === 'number' ? v : null)
     }
   }
   // stable legend order: series values sorted, metrics in their configured order
-  if (p.series) seriesOrder.sort((a, b) => compareLabels(a, b, ctx.locale))
+  if (p.series)
+    seriesOrder.sort((a, b) => {
+      const ka = sortKey.get(a)!
+      const kb = sortKey.get(b)!
+      return compareLabels(ka.value, kb.value, ctx.locale) || ka.metric - kb.metric
+    })
   const series = seriesOrder.map((name) => {
     const values = seriesMap.get(name) ?? new Map<number, number | null>()
     return {

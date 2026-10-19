@@ -124,7 +124,11 @@ export function transferParams(
 ): ChartParams {
   const next = initialParams(toPlugin, dataset) as Record<string, unknown>
   next.datasource = from.datasource
+  // only controls the user could set in the source type: e.g. a table has no legend control, its
+  // internal `show_legend: false` must not hide the legend of a bar chart
+  const offered = fromPlugin ? new Set(pluginControls(fromPlugin).map((c) => c.name)) : null
   for (const key of TRANSFERABLE_CONTROLS) {
+    if (offered && !offered.has(key)) continue
     // only set values: e.g. an empty time grain must not override a required default
     if (key in next && from[key] != null) next[key] = clone(from[key])
   }

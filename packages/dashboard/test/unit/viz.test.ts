@@ -193,6 +193,28 @@ describe('param handling (FR-EX-1/2)', () => {
     expect(big.validate(to, sales)).toEqual([])
   })
 
+  it('transfers only controls the source type offers (table → bar keeps the legend)', () => {
+    const table = getVizPlugin('table')!
+    const bar = getVizPlugin('bar')!
+    const line = getVizPlugin('line')!
+    const fromTable: TableParams = {
+      ...(initialParams(table, sales) as TableParams),
+      groupby: ['region'],
+      metrics: ['count'],
+    }
+    expect(fromTable.show_legend).toBe(false)
+    const asBar = transferParams(fromTable, table, bar, sales)
+    expect(asBar).toMatchObject({ x_axis: 'region', metrics: ['count'], show_legend: true })
+    // a legend setting chosen in a type that offers it survives the switch
+    const asLine = transferParams(
+      { ...asBar, show_legend: false, legend_position: 'bottom' },
+      bar,
+      line,
+      sales,
+    )
+    expect(asLine).toMatchObject({ show_legend: false, legend_position: 'bottom' })
+  })
+
   it('resets controls that do not fit another dataset', () => {
     const web = tables.datasets.find((d) => d.table_name === 'web_traffic') as Dataset
     const { params, reset } = adaptParamsToDataset(chartParams(5), getVizPlugin('table')!, web)
