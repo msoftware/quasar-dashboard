@@ -6,6 +6,7 @@ import { QueryValidationError } from '../src/engine/errors'
 import { likeToRegExp } from '../src/engine/filters'
 import { truncateToGrain } from '../src/engine/time'
 import type { Row } from '../src/db/schema'
+import { createDb } from '../src/db/store'
 
 const NOW = new Date('2026-06-30T00:00:00Z')
 const T = (s: string) => Date.parse(s)
@@ -361,5 +362,27 @@ describe('toCsv', () => {
       ],
     })
     expect(tricky).toBe('a,b\r\n"x,y","say ""hi"""\r\n,"line\nbreak"\r\n')
+  })
+})
+
+describe('numeric precision and pseudo SQL', () => {
+  it('sums have no floating point noise, also for large values', () => {
+    const rows: Row[] = [0.1, 0.2, 1440209.74].map((amount) => ({ amount }))
+    expect(computeAggregate('SUM', 'amount', rows)).toBe(1440210.04)
+    expect(computeAggregate('AVG', 'amount', [{ amount: 0.1 }, { amount: 0.2 }])).toBe(0.15)
+  })
+
+  it('orders by the expression of a saved metric that is not selected', () => {
+    const db = createDb()
+    const sales = db.datasets.get(1)!
+    const result = executeQuery(
+      sales,
+      db.rows(1),
+      { columns: ['region'], metrics: ['total_revenue'], orderby: [['count', true]], filters: [] },
+      db.now(),
+    )
+    expect(result.query).toContain('ORDER BY COUNT(*) ASC')
+    expect(result.data.map((r) => r.region)).toEqual(['LATAM', 'APAC', 'AMER', 'EMEA'])
+    expect(result.data.find((r) => r.region === 'AMER')?.total_revenue).toBe(1440210.04)
   })
 })

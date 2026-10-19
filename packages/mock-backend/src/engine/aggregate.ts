@@ -110,7 +110,8 @@ export function resolveMetric(dataset: Dataset, metric: Metric, hidden = false):
   return { label: metric.label, aggregate: metric.aggregate, column: colName, hidden }
 }
 
-const round = (n: number) => Math.round(n * 1e9) / 1e9
+/** Removes floating point noise of sums/averages (1440210.040000001 → 1440210.04), any magnitude. */
+const round = (n: number) => Number(n.toPrecision(15))
 
 /** Computes an aggregate over rows with SQL NULL semantics. */
 export function computeAggregate(
@@ -454,6 +455,7 @@ export function executeQuery(
         : null,
     filters: appliedFilters,
     orderKeys,
+    orderMetrics: hiddenMetrics,
     rowLimit,
     rowOffset,
   })

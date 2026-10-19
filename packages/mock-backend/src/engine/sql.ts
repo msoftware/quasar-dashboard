@@ -11,6 +11,8 @@ export interface SqlParts {
   timeFilter: { column: string; from: number | null; to: number | null } | null
   filters: QueryFilter[]
   orderKeys: Array<{ key: string; asc: boolean }>
+  /** Metrics used only for sorting (not selected): ordered by their expression. */
+  orderMetrics?: ResolvedMetric[]
   rowLimit: number | null
   rowOffset: number
 }
@@ -74,8 +76,12 @@ export function renderSql(p: SqlParts): string {
   if (!p.raw && p.columns.length)
     lines.push(`GROUP BY ${p.columns.map((_, i) => i + 1).join(', ')}`)
   if (p.orderKeys.length) {
+    const expr = (key: string) => {
+      const hidden = p.orderMetrics?.find((m) => m.label === key)
+      return hidden ? metricSql(hidden) : ident(key)
+    }
     lines.push(
-      `ORDER BY ${p.orderKeys.map((o) => `${ident(o.key)} ${o.asc ? 'ASC' : 'DESC'}`).join(', ')}`,
+      `ORDER BY ${p.orderKeys.map((o) => `${expr(o.key)} ${o.asc ? 'ASC' : 'DESC'}`).join(', ')}`,
     )
   }
   if (p.rowLimit !== null) lines.push(`LIMIT ${p.rowLimit}`)
