@@ -68,6 +68,7 @@ Quasar-App einsetzen, an ein eigenes Backend anbinden oder erweitern möchten. E
 
 ## Weitere Dokumente im Repository
 
+- [`docs/benutzerhandbuch/`](../benutzerhandbuch/README.md) – Benutzerhandbuch der Demo-App (Bedienung ohne Code)
 - [`README.md`](../../README.md) – Monorepo, Skripte, Teststrategie
 - [`packages/dashboard/README.md`](../../packages/dashboard/README.md) – Kurzreferenz der Bibliothek
 - [`docs/DECISIONS.md`](../DECISIONS.md) – Architekturentscheidungen (ADR)

@@ -12,6 +12,7 @@
     "build:dist": "cross-env QD_USE_DIST=true quasar build",
     "typecheck": "vue-tsc --noEmit -p tsconfig.json",
     "test:e2e": "playwright test",
+    "docs:screenshots": "playwright test -c playwright.docs.config.ts",
     "postinstall": "quasar prepare --silent"
   },
   "dependencies": {

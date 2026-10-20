@@ -19,6 +19,7 @@
     "test:browser": "pnpm --filter @jentsch/quasar-dashboard test:browser",
     "test:coverage": "pnpm --filter @jentsch/quasar-dashboard test:coverage",
     "test:e2e": "pnpm --filter demo test:e2e",
+    "docs:screenshots": "pnpm --filter demo docs:screenshots",
     "size-check": "pnpm --filter @jentsch/quasar-dashboard size-check"
   },
   "devDependencies": {

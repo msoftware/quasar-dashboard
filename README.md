@@ -12,6 +12,9 @@ pnpm monorepo for **`@jentsch/quasar-dashboard`**, a Superset-like dashboard lib
 **Developer guide (German):** [`docs/developer-guide/`](docs/developer-guide/README.md) – integration, architecture,
 components, stores, viz plugins, backend contract, testing and extension recipes.
 
+**User guide (German):** [`docs/benutzerhandbuch/`](docs/benutzerhandbuch/README.md) – using the demo app: datasets,
+chart builder, all viz types, dashboards, filters, step-by-step guides and FAQ.
+
 Further documents: [`docs/DECISIONS.md`](docs/DECISIONS.md) (ADRs and deviations from the SRS),
 [`docs/IMPLEMENTATION_REPORT.md`](docs/IMPLEMENTATION_REPORT.md), [`CHANGELOG.md`](CHANGELOG.md).
 
@@ -44,6 +47,7 @@ Demo routes: `/datasets`, `/datasets/:id`, `/charts`, `/explore?chart=…|datase
 | `pnpm test`                       | Unit tests (mock backend, library) and browser component tests (library)   |
 | `pnpm test:coverage`              | Library tests with v8 coverage and the NFR-8 thresholds                    |
 | `pnpm test:e2e`                   | Playwright E2E against the demo (starts the dev server)                    |
+| `pnpm docs:screenshots`           | Runs the user guide walkthroughs and regenerates its screenshots           |
 | `pnpm build:lib`                  | Library build → `packages/dashboard/dist`                                  |
 | `pnpm size-check`                 | `dist/index.js` ≤ 250 kB gzip (run after `build:lib`)                      |
 | `pnpm build:demo:dist`            | Library build, then the demo built **against `dist`** (`QD_USE_DIST=true`) |

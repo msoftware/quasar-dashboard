@@ -123,7 +123,7 @@ export default tseslint.config(
 
   // Tests and fixtures
   {
-    files: ['**/test/**/*.{ts,vue}', '**/e2e/**/*.ts'],
+    files: ['**/test/**/*.{ts,vue}', '**/e2e/**/*.ts', '**/docs-shots/**/*.ts'],
     rules: {
       'no-empty-pattern': 'off',
     },
