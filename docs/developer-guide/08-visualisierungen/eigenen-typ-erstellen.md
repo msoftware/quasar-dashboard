@@ -20,8 +20,8 @@ Metrik, dargestellt zwischen einem Minimum und einem Maximum.
 // src/viz/gauge/types.ts
 import type { ChartParams, Metric, QueryFilter, TimeGrain, VizType } from '@acme/quasar-dashboard'
 
-/** `VizType` ist eine geschlossene Union – eigene Typen werden per Cast eingehängt. */
-export const GAUGE = 'gauge' as unknown as VizType
+/** `VizType` ist offen: eigene Namen (`^[a-z][a-z0-9_]*$`) brauchen keinen Cast. */
+export const GAUGE: VizType = 'gauge'
 
 export interface GaugeParams extends ChartParams {
   metric: Metric | null
@@ -213,7 +213,7 @@ import { defineBoot } from '#q-app'
 import { defineAsyncComponent } from 'vue'
 import { use } from 'echarts/core'
 import { GaugeChart } from 'echarts/charts'
-import { registerVizType, type VizPlugin } from '@acme/quasar-dashboard'
+import { registerVizType } from '@acme/quasar-dashboard'
 import { GAUGE, type GaugeParams } from 'src/viz/gauge/types'
 import { buildGaugeQuery, validateGauge } from 'src/viz/gauge/buildQuery'
 import { gaugeControlPanel, gaugeDefaults } from 'src/viz/gauge/controlPanel'
@@ -230,8 +230,9 @@ export default defineBoot(() => {
     defaults: gaugeDefaults,
     validate: validateGauge,
     buildQuery: buildGaugeQuery,
+    // muss alle VizComponentProps deklarieren (params, results, width, height, dataset)
     component: defineAsyncComponent(() => import('src/viz/gauge/GaugeChart.vue')),
-  } as VizPlugin<GaugeParams>)
+  })
 
   // Texte: Schlüssel unter `qd`, DE und EN
   i18n.global.mergeLocaleMessage('de', {

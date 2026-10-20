@@ -98,18 +98,20 @@ class ApiError extends Error {
 Die Meldung (`message`) stammt aus dem Body: String-`message`, sonst die Feldfehler
 („slug: Slug already exists.“), sonst `errors[0].message`, sonst `HTTP <status>`.
 
-> Die **Klasse** `ApiError` wird nicht öffentlich exportiert. Prüfe in eigenem Code über die Felder:
->
-> ```ts
-> try {
->   await dashboards.create({ dashboard_title: 'Q3', slug: 'q3' })
-> } catch (e) {
->   const err = e as { status?: number; kind?: string; message: string }
->   if (err.status === 409) notify('Slug ist bereits vergeben')
->   else if (err.kind === 'network') notify('Server nicht erreichbar')
->   else throw e
-> }
-> ```
+`ApiError`, `isApiError` und `isAbortError` sind öffentlich exportiert:
+
+```ts
+import { isAbortError, isApiError } from '@acme/quasar-dashboard'
+
+try {
+  await dashboards.create({ dashboard_title: 'Q3', slug: 'q3' })
+} catch (e) {
+  if (isAbortError(e)) return
+  if (isApiError(e) && e.status === 409) notify('Slug ist bereits vergeben')
+  else if (isApiError(e) && e.kind === 'network') notify('Server nicht erreichbar')
+  else throw e
+}
+```
 
 ### Abbrüche ignorieren
 

@@ -10,6 +10,9 @@ import { isTemporal } from './query'
 /** i18n key of a control label (below `qd.`). */
 export const controlLabel = (name: string) => `explore.controls.${name}`
 
+/** i18n key of a control's help text (below `qd.`), shown below the control. */
+export const controlDescription = (name: string) => `explore.descriptions.${name}`
+
 export const opt = (value: string | number | boolean, labelKey?: string): ControlOption =>
   labelKey ? { value, labelKey } : { value, label: String(value) }
 

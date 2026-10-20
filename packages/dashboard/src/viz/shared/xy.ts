@@ -17,6 +17,7 @@ import { formatAxisNumber, formatNumber } from '../../utils/format'
 import {
   appearanceSection,
   c,
+  controlDescription,
   filtersSection,
   opt,
   temporalColumnVisible,
@@ -52,6 +53,7 @@ export function xyQuerySection(): ControlPanelSection {
       c('series', 'column', { columnKind: 'groupby', clearable: true }),
       c('orderby', 'orderby'),
       c('series_limit', 'number', {
+        descriptionKey: controlDescription('series_limit'),
         min: 0,
         max: 100,
         step: 1,

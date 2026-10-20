@@ -11,6 +11,13 @@
         :aria-label="t('qd.explore.save.name')"
         data-testid="qd-chart-name"
       />
+      <!-- host extension: own buttons in the header -->
+      <slot
+        name="header-actions"
+        :chart="store.chart"
+        :params="store.params"
+        :dirty="store.dirty"
+      />
       <q-btn
         outline
         no-caps
@@ -149,7 +156,7 @@ import { useDirtyGuard } from '../../composables/useDirtyGuard'
 import { useDashboardStore } from '../../stores/dashboards'
 import { useExploreStore } from '../../stores/explore'
 import type { Chart, Id } from '../../types/domain'
-import type { VizType } from '../../types/viz'
+import type { ChartParams, VizType } from '../../types/viz'
 import { buildQueryContext } from '../../viz/shared/query'
 import { errorMessage } from '../common/error-message'
 import ControlPanel from './ControlPanel.vue'
@@ -162,6 +169,14 @@ const props = withDefaults(
   defineProps<{ chartId?: Id | null; datasetId?: Id | null; vizType?: VizType | null }>(),
   { chartId: null, datasetId: null, vizType: null },
 )
+defineSlots<{
+  /** Own buttons in the header (before "Export CSV"/"Save"). */
+  'header-actions'?: (props: {
+    chart: Chart | null
+    params: ChartParams
+    dirty: boolean
+  }) => unknown
+}>()
 const emit = defineEmits<{ saved: [Chart]; 'leave-request': [] }>()
 const { t } = useI18n()
 const $q = useQuasar()

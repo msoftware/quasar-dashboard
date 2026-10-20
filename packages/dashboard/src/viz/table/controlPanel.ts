@@ -3,6 +3,7 @@ import type { ChartParams, ControlPanelSection, TableParams } from '../../types/
 import {
   appearanceSection,
   c,
+  controlDescription,
   filtersSection,
   opt,
   temporalColumnVisible,
@@ -31,7 +32,9 @@ export const tableControlPanel: ControlPanelSection[] = [
       }),
       c('orderby', 'orderby'),
       c('row_limit', 'row_limit', { options: ROW_LIMIT_OPTIONS.map((v) => opt(v)) }),
-      c('server_pagination', 'checkbox'),
+      c('server_pagination', 'checkbox', {
+        descriptionKey: controlDescription('server_pagination'),
+      }),
     ],
   },
   timeSection(temporalColumnVisible('groupby')),

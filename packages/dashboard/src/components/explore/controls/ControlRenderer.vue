@@ -2,6 +2,9 @@
   <div
     class="qd-control"
     :class="{ 'qd-control--error': errors.length > 0 }"
+    role="group"
+    :aria-label="label"
+    :aria-describedby="description ? descriptionId : undefined"
     :data-testid="`qd-control-${control.name}`"
   >
     <div v-if="showLabel" class="qd-control__label text-caption text-weight-medium">
@@ -162,6 +165,14 @@
     />
 
     <div
+      v-if="description"
+      :id="descriptionId"
+      class="qd-control__description text-caption qd-muted"
+      data-testid="qd-control-description"
+    >
+      {{ description }}
+    </div>
+    <div
       v-for="(e, i) in errors"
       :key="i"
       class="qd-control__error text-caption text-negative"
@@ -174,7 +185,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { Dataset } from '../../../types/domain'
 import {
@@ -221,6 +232,11 @@ const metricValue = computed(() => value.value as Metric[] | Metric | null)
 const columnValue = computed(() => value.value as string[] | string | null)
 const numberValue = computed(() => value.value as number | null)
 const label = computed(() => t(`qd.${props.control.labelKey}`))
+/** Optional help text (`descriptionKey`), linked to the control group via aria-describedby. */
+const description = computed(() =>
+  props.control.descriptionKey ? t(`qd.${props.control.descriptionKey}`) : '',
+)
+const descriptionId = `qd-control-desc-${useId()}`
 /** Inputs with floating labels and toggles render their own label. */
 const showLabel = computed(() =>
   [
@@ -278,6 +294,10 @@ const numericColumns = computed(() => [
   }
   &__required {
     color: var(--q-negative);
+  }
+  &__description {
+    margin-top: 2px;
+    line-height: 1.3;
   }
   &__error {
     margin-top: 2px;

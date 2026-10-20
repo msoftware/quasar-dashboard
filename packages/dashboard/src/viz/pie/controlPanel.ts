@@ -3,6 +3,7 @@ import type { ControlPanelSection, PieParams } from '../../types/viz'
 import {
   appearanceSection,
   c,
+  controlDescription,
   filtersSection,
   opt,
   temporalColumnVisible,
@@ -51,7 +52,12 @@ export const pieControlPanel: ControlPanelSection[] = [
           opt('area', 'explore.options.roseArea'),
         ],
       }),
-      c('others_threshold', 'number', { min: 0, max: 100, step: 1 }),
+      c('others_threshold', 'number', {
+        min: 0,
+        max: 100,
+        step: 1,
+        descriptionKey: controlDescription('others_threshold'),
+      }),
     ],
   },
   appearanceSection(),

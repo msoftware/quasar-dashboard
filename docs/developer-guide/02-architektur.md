@@ -188,7 +188,10 @@ export { useChartData, useAutoRefresh, useNativeFilters, useCsvExport, useDashbo
 // Stores
 export { useDatasetStore, useChartStore, useDashboardStore, useExploreStore, useDashboardViewStore }
 // Registry, Texte, Typen
-export { registerVizType, getVizPlugin }
+export { registerVizType, getVizPlugin, listVizPlugins }
+// Fehler, API- und Store-Typen (ADR-024)
+export { ApiError, isApiError, isAbortError }
+export type { ApiErrorKind, DashboardApi, RunStatus, ChartItemState, ChartFilterState /* … */ }
 export { messages as qdMessages }
 export * from './types'
 ```
@@ -196,7 +199,7 @@ export * from './types'
 Zusätzlich gibt es die Paket-Exporte `@acme/quasar-dashboard/style.css` und
 `@acme/quasar-dashboard/i18n/de|en`.
 
-Alles andere (Controls, Grid, Utils, `ApiError`-Klasse, `useDirtyGuard`, `useFormat` …) ist intern. Es
+Alles andere (Controls, Grid, Utils, `useDirtyGuard`, `useFormat` …) ist intern. Es
 wird in diesem Handbuch beschrieben, damit du dich im Code zurechtfindest. Bei Änderungen am Code
 kann es sich aber ohne Ankündigung ändern.
 

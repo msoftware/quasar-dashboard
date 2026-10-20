@@ -368,6 +368,15 @@ const de: MessageSchema = {
         total: 'Summe',
       },
       others: 'Sonstige',
+      descriptions: {
+        compare_lag: 'Anzahl Perioden zurück, mit denen der aktuelle Wert verglichen wird.',
+        others_threshold: 'Ab diesem Rang werden Stücke zu „Sonstige“ zusammengefasst (0 = aus).',
+        series_limit:
+          'Nur die Top-N-Serien nach der Metrik für das Serien-Limit anzeigen (0 = alle).',
+        normalize_across: 'Farben bezogen auf die ganze Heatmap, je Zeile (x) oder je Spalte (y).',
+        server_pagination:
+          'Seitenweise vom Server laden – für große Ergebnisse; deaktiviert die Sortierung im Client.',
+      },
       scaleLow: 'niedrig',
       scaleHigh: 'hoch',
     },

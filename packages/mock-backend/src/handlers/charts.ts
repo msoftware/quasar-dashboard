@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw'
-import type { Chart, ChartCreate, Id, VizType } from '../contract'
+import type { Chart, ChartCreate, Id } from '../contract'
 import { runQueryContext } from './chartData'
 import {
   appendChartItem,
@@ -19,16 +19,11 @@ import {
   type MockContext,
 } from './util'
 
-const VIZ_TYPES: readonly VizType[] = [
-  'table',
-  'big_number',
-  'bar',
-  'line',
-  'pie',
-  'scatter',
-  'heatmap',
-  'pivot_table',
-]
+/**
+ * Viz types are not restricted to the built-in ones: hosts register their own plugins
+ * (`registerVizType`), so any identifier-like name is accepted.
+ */
+const VIZ_TYPE_PATTERN = /^[a-z][a-z0-9_]{0,63}$/
 
 function validateChart(ctx: MockContext, body: Partial<ChartCreate>, partial: boolean): void {
   const errors: Record<string, string[]> = {}
@@ -42,8 +37,11 @@ function validateChart(ctx: MockContext, body: Partial<ChartCreate>, partial: bo
       errors.slice_name = ['Length must be between 1 and 250.']
     }
   }
-  if (req('viz_type') && !VIZ_TYPES.includes(body.viz_type as VizType))
-    errors.viz_type = ['Unknown viz type.']
+  if (
+    req('viz_type') &&
+    (typeof body.viz_type !== 'string' || !VIZ_TYPE_PATTERN.test(body.viz_type))
+  )
+    errors.viz_type = ['Must match ^[a-z][a-z0-9_]{0,63}$.']
   if (req('datasource_id') && !ctx.db.datasets.has(Number(body.datasource_id))) {
     errors.datasource_id = ['Dataset does not exist.']
   }

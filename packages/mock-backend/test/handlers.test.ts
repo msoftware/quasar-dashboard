@@ -226,6 +226,18 @@ describe('chart CRUD', () => {
     params: { viz_type: 'bar', datasource: '1__table' },
   }
 
+  it('accepts custom viz types of registered plugins, rejects invalid names', async () => {
+    const gauge = await send<{ result: Chart }>('POST', '/chart/', {
+      ...create,
+      viz_type: 'gauge',
+      params: { viz_type: 'gauge', datasource: '1__table' },
+    })
+    expect(gauge.status).toBe(201)
+    expect(gauge.body.result.viz_type).toBe('gauge')
+    const bad = await send('POST', '/chart/', { ...create, viz_type: 'Not Valid!' })
+    expect(bad.status).toBe(400)
+  })
+
   it('creates, updates, links to dashboards and deletes', async () => {
     const created = await send<{ id: number; result: Chart }>('POST', '/chart/', {
       ...create,

@@ -6,6 +6,19 @@ All notable changes to `@acme/quasar-dashboard` are documented here. The format 
 
 ## [Unreleased]
 
+### Added
+
+- Public exports for `ApiError`, `isApiError`, `isAbortError`, `DashboardApi`, `listVizPlugins` and
+  the types of composables, stores and native filters (ADR-024).
+- `VizType` accepts custom type names without a cast; `BuiltinVizType` names the built-in ones. The
+  chart list shows and filters custom types by their registered label.
+- `ControlConfig.descriptionKey` is shown as help text below the control (`aria-describedby`);
+  descriptions for comparison lag, heatmap normalization, pie threshold, server pagination and
+  series limit.
+- Extension slots: `QdDashboard` `header-actions`, `menu`, `item-menu`; `QdChartList`
+  `row-actions`; `QdDashboardList` `actions`; `QdChartBuilder` `header-actions`.
+- Mock backend: accepts any `viz_type` matching `^[a-z][a-z0-9_]{0,63}$`.
+
 ### Fixed
 
 - Saved metrics are shown with their verbose name (table headers, legends, axes, pivot) and their

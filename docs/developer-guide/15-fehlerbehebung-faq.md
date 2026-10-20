@@ -46,9 +46,9 @@ Die Bibliothek kennt keine Rollen. Steuere es über Props und Routen:
 - Wichtig: Das Backend muss Schreibzugriffe selbst prüfen.
 
 **Wie füge ich eigene Aktionen in Menüs ein?**
-Die Menüs sind nicht erweiterbar (keine Slots). Lege eigene Aktionen in die Seite um die Komponente,
-z. B. in die Kopfzeile der App. Wird das häufiger gebraucht, ist ein Slot in der Bibliothek der
-saubere Weg ([Erweitern](14-erweitern-und-mitwirken.md)).
+Über Slots (ADR-024): `QdDashboard` (`header-actions`, `menu`, `item-menu`), `QdChartList`
+(`row-actions`), `QdDashboardList` (`actions`) und `QdChartBuilder` (`header-actions`). Eigene
+Einträge erscheinen nach den eingebauten Aktionen; in Menüs als `<q-item clickable>`.
 
 **Werden SQL-Ausdrücke vom Client gesendet?**
 Nein. Ad-hoc-Metriken sind ausschließlich `SIMPLE` (Spalte + Aggregat). Gespeicherte Metriken werden

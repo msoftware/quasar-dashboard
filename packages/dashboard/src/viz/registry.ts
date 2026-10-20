@@ -15,8 +15,8 @@ export function registerVizType<P extends ChartParams>(plugin: VizPlugin<P>): vo
 }
 
 /** Returns the plugin of a viz type, or `undefined` if none is registered. */
-export function getVizPlugin(type: VizType | string | null | undefined): VizPlugin | undefined {
-  return type ? registry.get(type as VizType) : undefined
+export function getVizPlugin(type: VizType | null | undefined): VizPlugin | undefined {
+  return type ? registry.get(type) : undefined
 }
 
 /** All registered plugins in registration order. */

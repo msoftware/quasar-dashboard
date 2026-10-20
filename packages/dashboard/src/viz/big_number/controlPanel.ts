@@ -1,5 +1,5 @@
 import type { BigNumberParams, ChartParams, ControlPanelSection } from '../../types/viz'
-import { c, filtersSection } from '../shared/controls'
+import { c, controlDescription, filtersSection } from '../shared/controls'
 import { commonDefaults } from '../shared/params'
 
 const trend = (p: ChartParams) => p.show_trend !== false
@@ -21,7 +21,13 @@ export const bigNumberControlPanel: ControlPanelSection[] = [
       }),
       c('time_grain_sqla', 'time_grain', { required: true, visibleWhen: trend }),
       c('time_range', 'time_range'),
-      c('compare_lag', 'number', { min: 1, max: 365, step: 1, visibleWhen: trend }),
+      c('compare_lag', 'number', {
+        min: 1,
+        max: 365,
+        step: 1,
+        visibleWhen: trend,
+        descriptionKey: controlDescription('compare_lag'),
+      }),
     ],
   },
   filtersSection(),

@@ -132,6 +132,8 @@
                 @remove="confirmDelete(d)"
                 @toggle="togglePublished(d)"
               />
+              <!-- host extension: own actions per dashboard -->
+              <slot name="actions" :dashboard="d" />
             </q-card-actions>
           </q-card>
         </div>
@@ -178,6 +180,7 @@
               @remove="confirmDelete(scope.row)"
               @toggle="togglePublished(scope.row)"
             />
+            <slot name="actions" :dashboard="scope.row" />
           </q-td>
         </template>
       </q-table>
@@ -204,21 +207,20 @@ import { useI18n } from 'vue-i18n'
 import { useFormat } from '../../composables/useFormat'
 import { useDashboardStore } from '../../stores/dashboards'
 import type { ListFilter, ListQuery } from '../../types/api'
-import type { Dashboard, DashboardListItem, Id } from '../../types/domain'
+import type { Dashboard, DashboardListItem, DashboardRef } from '../../types/domain'
 import QdEmptyState from '../common/QdEmptyState.vue'
 import QdListSkeleton from '../common/QdListSkeleton.vue'
 import { errorMessage } from '../common/error-message'
 import CreateDashboardDialog from './CreateDashboardDialog.vue'
 import DashboardActions from './DashboardActions.vue'
 
-export interface DashboardRef {
-  id: Id
-  slug: string | null
-}
-
 const VIEW_KEY = 'qd-dashboard-list-view'
 
 const props = withDefaults(defineProps<{ pageSize?: number }>(), { pageSize: 12 })
+defineSlots<{
+  /** Own buttons per dashboard (cards and table, after the built-in actions). */
+  actions?: (props: { dashboard: DashboardListItem }) => unknown
+}>()
 const emit = defineEmits<{ open: [DashboardRef]; edit: [DashboardRef]; created: [Dashboard] }>()
 const { t } = useI18n()
 const $q = useQuasar()

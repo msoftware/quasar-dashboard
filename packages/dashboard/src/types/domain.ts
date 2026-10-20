@@ -159,5 +159,16 @@ export interface Dashboard {
   changed_on: string
 }
 
+/** Props of the `item-menu` slot of `QdDashboard` (own entries in a chart item's menu). */
+export interface ChartItemMenuSlotProps {
+  item: ChartDashboardItem
+  /** `null` if the chart was deleted. */
+  chart: Chart | null
+  editMode: boolean
+}
+
+/** Reference to a dashboard for navigation (events of `QdDashboardList`). */
+export type DashboardRef = Pick<Dashboard, 'id' | 'slug'>
+
 /** Dashboard as returned by `GET /dashboard/` (without position/metadata). */
 export type DashboardListItem = Omit<Dashboard, 'position_json' | 'json_metadata'>

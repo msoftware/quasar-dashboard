@@ -58,6 +58,11 @@
                 <q-item-section avatar><q-icon name="fullscreen" /></q-item-section>
                 <q-item-section>{{ t('qd.dashboard.item.fullscreen') }}</q-item-section>
               </q-item>
+              <!-- host extension (QdDashboard slot "item-menu") -->
+              <template v-if="$slots.menu">
+                <q-separator />
+                <slot name="menu" :item="item" :chart="chart" :edit-mode="store.editMode" />
+              </template>
             </template>
             <template v-if="store.editMode">
               <q-separator v-if="chart" />
@@ -155,7 +160,7 @@ import { computed, onBeforeUnmount, onMounted, ref, type ComponentPublicInstance
 import { useQuasar } from 'quasar'
 import { useI18n } from 'vue-i18n'
 import { useCsvExport } from '../../composables/useCsvExport'
-import type { ChartDashboardItem, Id } from '../../types/domain'
+import type { ChartDashboardItem, ChartItemMenuSlotProps, Id } from '../../types/domain'
 import type { ChartParams } from '../../types/viz'
 import { getVizPlugin } from '../../viz/registry'
 import QdEmptyState from '../common/QdEmptyState.vue'
@@ -166,6 +171,7 @@ import ChartDataDialog from './ChartDataDialog.vue'
 import { useDashboardView } from './context'
 
 const props = defineProps<{ item: ChartDashboardItem }>()
+defineSlots<{ menu?: (props: ChartItemMenuSlotProps) => unknown }>()
 const emit = defineEmits<{ 'open-chart': [Id] }>()
 const { t } = useI18n()
 const $q = useQuasar()

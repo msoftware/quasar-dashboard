@@ -108,6 +108,8 @@
           />
         </template>
 
+        <!-- host extension: own buttons in the header (both modes) -->
+        <slot name="header-actions" :dashboard="store.dashboard" :edit-mode="store.editMode" />
         <q-btn
           flat
           round
@@ -126,6 +128,11 @@
                 <q-item-section avatar><q-icon name="fullscreen" /></q-item-section>
                 <q-item-section>{{ t('qd.common.fullscreen') }}</q-item-section>
               </q-item>
+              <!-- host extension: own entries (QItem clickable); the menu closes on click -->
+              <template v-if="$slots.menu">
+                <q-separator />
+                <slot name="menu" :dashboard="store.dashboard" />
+              </template>
             </q-list>
           </q-menu>
         </q-btn>
@@ -184,7 +191,11 @@
                 v-if="chartItemOf(item.i)"
                 :item="chartItemOf(item.i)!"
                 @open-chart="(id) => emit('open-chart', id)"
-              />
+              >
+                <template v-if="$slots['item-menu']" #menu="menuProps">
+                  <slot name="item-menu" v-bind="menuProps" />
+                </template>
+              </dashboard-chart-item>
               <dashboard-markdown-item
                 v-else-if="markdownItemOf(item.i)"
                 :item="markdownItemOf(item.i)!"
@@ -214,6 +225,7 @@ import { useDirtyGuard } from '../../composables/useDirtyGuard'
 import { useDashboardViewStore } from '../../stores/dashboard-view'
 import type {
   ChartDashboardItem,
+  ChartItemMenuSlotProps,
   Dashboard,
   DashboardItem,
   Id,
@@ -253,6 +265,14 @@ const props = withDefaults(
   }>(),
   { dashboardId: null, slug: null, edit: false, editable: true, syncUrl: true },
 )
+defineSlots<{
+  /** Own buttons in the header, e.g. "Export PDF". */
+  'header-actions'?: (props: { dashboard: Dashboard; editMode: boolean }) => unknown
+  /** Own entries (`<q-item clickable>`) in the ⋮ menu of the header. */
+  menu?: (props: { dashboard: Dashboard }) => unknown
+  /** Own entries (`<q-item clickable>`) in the menu of every chart item. */
+  'item-menu'?: (props: ChartItemMenuSlotProps) => unknown
+}>()
 const emit = defineEmits<{
   'open-chart': [Id]
   loaded: [Dashboard]

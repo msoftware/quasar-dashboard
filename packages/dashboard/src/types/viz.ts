@@ -2,10 +2,19 @@ import type { Component } from 'vue'
 import type { Dataset } from './domain'
 import type { Metric, OrderBy, QueryFilter, QueryObject, QueryResult, TimeGrain } from './query'
 
-export type VizType =
+/** The visualization types shipped with the library. */
+export type BuiltinVizType =
   'table' | 'big_number' | 'bar' | 'line' | 'pie' | 'scatter' | 'heatmap' | 'pivot_table'
 
-export const VIZ_TYPES: readonly VizType[] = [
+/**
+ * Visualization type: a built-in one or the `type` of a plugin registered with `registerVizType`.
+ * `string & Record<never, never>` accepts any string while keeping editor completion for the
+ * built-in names.
+ */
+export type VizType = BuiltinVizType | (string & Record<never, never>)
+
+/** The built-in types in gallery order (registered plugins: `listVizPlugins()`). */
+export const VIZ_TYPES: readonly BuiltinVizType[] = [
   'table',
   'big_number',
   'bar',
@@ -83,6 +92,7 @@ export interface ControlConfig {
   name: string
   type: ControlType
   labelKey: string
+  /** i18n key (below `qd.`) of a help text shown below the control. */
   descriptionKey?: string
   required?: boolean
   /** For `columns` / `metrics` controls. */
@@ -123,7 +133,10 @@ export interface VizPlugin<P extends ChartParams = ChartParams> {
   validate: (p: P, ds: Dataset) => ValidationError[]
   /** extra = native filters / time of the dashboard */
   buildQuery: (p: P, extra: ExtraFormData) => QueryObject[]
-  /** Receives `{ params, results: QueryResult[], width, height }`. */
+  /**
+   * Receives {@link VizComponentProps} (`params`, `results`, `width`, `height`, `dataset`).
+   * Declare all of them as props, otherwise they fall through as DOM attributes.
+   */
   component: Component
   /** Index of the query exported to CSV (default 0). */
   csvQueryIndex?: number

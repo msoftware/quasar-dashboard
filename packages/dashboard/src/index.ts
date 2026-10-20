@@ -22,6 +22,17 @@ export {
   useCsvExport,
   useDashboardApi,
 } from './composables'
+export type {
+  ChartDataStatus,
+  UseChartDataOptions,
+  UseAutoRefreshOptions,
+  UseAutoRefreshReturn,
+  UseNativeFiltersSource,
+} from './composables'
+export type { VisibilitySource } from './composables/useAutoRefresh'
+// Errors and the typed REST API (`useDashboardApi()`)
+export { ApiError, isApiError, isAbortError } from './api'
+export type { ApiErrorKind, DashboardApi } from './api'
 // Stores, registry, i18n, types
 export {
   useDatasetStore,
@@ -30,6 +41,20 @@ export {
   useExploreStore,
   useDashboardViewStore,
 } from './stores'
-export { registerVizType, getVizPlugin } from './viz/registry'
+export type {
+  RunStatus,
+  SaveChartOptions,
+  ChartItemState,
+  ChartItemStatus,
+  DashboardProperties,
+  DashboardViewStore,
+} from './stores'
+export type {
+  ChartFilterState,
+  FilterValues,
+  AppliedNativeFilter,
+  RejectReason,
+} from './utils/native-filters'
+export { registerVizType, getVizPlugin, listVizPlugins } from './viz/registry'
 export { messages as qdMessages } from './i18n'
 export * from './types'

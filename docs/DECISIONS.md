@@ -218,3 +218,27 @@ Deviations from / clarifications of the SRS. Format: context → decision → co
   clears the chart states before loading. Previously, a revisit rendered the old dashboard at once;
   its items registered as visible (the lazy-loading observer disconnects after the first hit) and
   `load()` then reset their states, leaving them in "loading" forever (timing dependent).
+
+## ADR-024 Extension points of the public API
+
+SRS 4.2 lists the public exports; SRS 4.4 defines `VizType` as a closed union. Both made the
+documented extension path (custom viz types, own backend, host-specific actions) depend on casts and
+internal imports. Additions, all backward compatible:
+
+- **More exports:** `ApiError`, `isApiError`, `isAbortError`, `ApiErrorKind`, `DashboardApi`,
+  `listVizPlugins` and the types of composables, stores and native filters (`ChartDataStatus`,
+  `RunStatus`, `ChartItemState`, `ChartFilterState`, …). Exported types are API; renaming them is a
+  breaking change.
+- **Open `VizType`:** `BuiltinVizType` holds the eight built-in names, `VizType` is
+  `BuiltinVizType | (string & Record<never, never>)`, so custom names need no cast while editors
+  still suggest the built-in ones. `VIZ_TYPES` lists only the built-ins; the chart list filter and
+  labels come from the registry. The mock backend accepts every `viz_type` matching
+  `^[a-z][a-z0-9_]{0,63}$` instead of a fixed list (the real backend decides which types it
+  stores).
+- **`descriptionKey` is rendered:** a caption below the control, linked with `aria-describedby`
+  (group role on the control root). Built-in controls with non-obvious behavior got descriptions
+  (`compare_lag`, `normalize_across`, `others_threshold`, `server_pagination`, `series_limit`).
+- **Slots instead of forks:** `QdDashboard` (`header-actions`, `menu`, `item-menu`),
+  `QdChartList` (`row-actions`), `QdDashboardList` (`actions`), `QdChartBuilder`
+  (`header-actions`). Slots only add content after the built-in actions; removing or reordering
+  built-in actions stays out of scope.

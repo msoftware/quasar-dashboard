@@ -2,6 +2,7 @@ import { ROW_LIMIT_OPTIONS } from '../../types/query'
 import type { ControlPanelSection, HeatmapParams } from '../../types/viz'
 import {
   c,
+  controlDescription,
   filtersSection,
   LEGEND_POSITIONS,
   opt,
@@ -29,6 +30,7 @@ export const heatmapControlPanel: ControlPanelSection[] = [
     controls: [
       c('linear_color_scheme', 'color_scheme'),
       c('normalize_across', 'select', {
+        descriptionKey: controlDescription('normalize_across'),
         options: [
           opt('heatmap', 'explore.options.normalizeHeatmap'),
           opt('x', 'explore.options.normalizeX'),

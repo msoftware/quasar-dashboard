@@ -16,7 +16,7 @@ interface ControlConfig {
   name: string // Schlüssel in params
   type: ControlType // siehe Tabelle unten
   labelKey: string // i18n-Schlüssel unter `qd.`
-  descriptionKey?: string // reserviert für Hilfetexte (wird derzeit nicht angezeigt)
+  descriptionKey?: string // Hilfetext unter dem Control (aria-describedby), Helfer controlDescription(name)
   required?: boolean // Stern am Label, nicht leerbar (Prüfung erfolgt in validate!)
   multiple?: boolean // columns/metrics
   columnKind?: 'groupby' | 'temporal' | 'numeric' | 'filterable' | 'all'

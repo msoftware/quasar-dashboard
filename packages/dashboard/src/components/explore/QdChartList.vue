@@ -108,7 +108,7 @@
       <template #body-cell-viz_type="scope">
         <q-td :props="scope">
           <q-icon :name="vizIcon(scope.row.viz_type)" class="q-mr-xs" />
-          {{ t(`qd.explore.viz.${scope.row.viz_type}.name`) }}
+          {{ vizLabel(scope.row.viz_type) }}
         </q-td>
       </template>
       <template #body-cell-actions="scope">
@@ -158,6 +158,8 @@
           >
             <q-tooltip>{{ t('qd.common.delete') }}</q-tooltip>
           </q-btn>
+          <!-- host extension: own row actions -->
+          <slot name="row-actions" :chart="scope.row" />
         </q-td>
       </template>
       <template #loading>
@@ -178,8 +180,8 @@ import { useFormat } from '../../composables/useFormat'
 import { useChartStore } from '../../stores/charts'
 import type { ListFilter, ListQuery } from '../../types/api'
 import type { Chart, DatasetListItem, Id } from '../../types/domain'
-import { VIZ_TYPES, type VizType } from '../../types/viz'
-import { getVizPlugin } from '../../viz/registry'
+import type { VizType } from '../../types/viz'
+import { getVizPlugin, listVizPlugins } from '../../viz/registry'
 import { buildQueryContext } from '../../viz/shared/query'
 import QdEmptyState from '../common/QdEmptyState.vue'
 import QdListSkeleton from '../common/QdListSkeleton.vue'
@@ -194,6 +196,10 @@ interface Pagination {
 }
 
 const props = withDefaults(defineProps<{ pageSize?: number }>(), { pageSize: 25 })
+defineSlots<{
+  /** Own buttons per row (after the built-in actions). */
+  'row-actions'?: (props: { chart: Chart }) => unknown
+}>()
 const emit = defineEmits<{ edit: [Id]; create: []; duplicated: [Chart]; deleted: [Id] }>()
 const { t } = useI18n()
 const $q = useQuasar()
@@ -215,13 +221,19 @@ const pagination = ref<Pagination>({
 })
 
 const vizOptions = computed(() =>
-  VIZ_TYPES.map((v) => ({ value: v, label: t(`qd.explore.viz.${v}.name`) })),
+  // registered plugins: custom viz types appear as well
+  listVizPlugins().map((p) => ({ value: p.type, label: t(`qd.${p.labelKey}`) })),
 )
 const datasetOptions = computed(() =>
   datasets.value.map((d) => ({ value: d.id, label: d.table_name })),
 )
 const datasetName = (id: Id) => datasets.value.find((d) => d.id === id)?.table_name ?? `#${id}`
 const vizIcon = (type: string) => getVizPlugin(type)?.icon ?? 'insert_chart'
+/** Name of a viz type (unknown types – e.g. a plugin not registered in this app – show the raw type). */
+function vizLabel(type: string): string {
+  const plugin = getVizPlugin(type)
+  return plugin ? t(`qd.${plugin.labelKey}`) : type
+}
 
 const columns = computed<QTableProps['columns']>(() => [
   {

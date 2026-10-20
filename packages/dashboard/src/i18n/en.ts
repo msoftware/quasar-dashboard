@@ -362,6 +362,15 @@ const en = {
         total: 'Total',
       },
       others: 'Others',
+      descriptions: {
+        compare_lag: 'Number of periods back the current value is compared with.',
+        others_threshold: 'From this rank on, slices are merged into "Others" (0 = off).',
+        series_limit: 'Show only the top N series ranked by the series limit metric (0 = all).',
+        normalize_across:
+          'Colors relative to the whole heatmap, to each row (x) or to each column (y).',
+        server_pagination:
+          'Load one page at a time from the server – for large results; disables client sorting.',
+      },
       scaleLow: 'low',
       scaleHigh: 'high',
     },
