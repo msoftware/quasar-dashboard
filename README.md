@@ -13,6 +13,9 @@ pnpm monorepo for **`@jentsch/quasar-dashboard`**, a Superset-like dashboard lib
 **Developer guide (German):** [`docs/developer-guide/`](docs/developer-guide/README.md) – integration, architecture,
 components, stores, viz plugins, backend contract, testing and extension recipes.
 
+**Backend handbook (German):** [`docs/backend-handbuch/`](docs/backend-handbuch/README.md) – the Spring Boot
+library: REST reference, query engine, code, integration guide, best practices.
+
 **User guide (German):** [`docs/benutzerhandbuch/`](docs/benutzerhandbuch/README.md) – using the demo app: datasets,
 chart builder, all viz types, dashboards, filters, step-by-step guides and FAQ.
 

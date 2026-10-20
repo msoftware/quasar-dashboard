@@ -99,13 +99,23 @@ public class QueryExecutor {
     /** Reads a column independently of the JVM time zone and normalizes it to a JSON value. */
     static Object value(ResultSet rs, ResultSetMetaData md, int index, int typeGeneric) throws SQLException {
         Object v = switch (md.getColumnType(index)) {
-            case Types.TIMESTAMP -> rs.getObject(index, LocalDateTime.class);
+            // PgJDBC reports timestamptz as TIMESTAMP; it only converts to an offset type
+            case Types.TIMESTAMP -> withOffset(md.getColumnTypeName(index))
+                    ? rs.getObject(index, OffsetDateTime.class)
+                    : rs.getObject(index, LocalDateTime.class);
             case Types.DATE -> rs.getObject(index, LocalDate.class);
             case Types.TIMESTAMP_WITH_TIMEZONE -> rs.getObject(index, OffsetDateTime.class);
             case Types.CLOB, Types.NCLOB -> rs.getString(index);
             default -> rs.getObject(index);
         };
         return normalize(v, typeGeneric);
+    }
+
+    /** {@code timestamptz} (PostgreSQL) or {@code … WITH TIME ZONE}: an instant, not a wall time. */
+    static boolean withOffset(String typeName) {
+        if (typeName == null) return false;
+        String name = typeName.toLowerCase(java.util.Locale.ROOT);
+        return name.equals("timestamptz") || name.contains("with time zone");
     }
 
     /** Java value → JSON value of the contract (temporal → epoch ms, numbers as long or double). */

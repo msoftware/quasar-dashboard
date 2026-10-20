@@ -237,6 +237,10 @@ Die Ergebnisse stimmen mit der Mock-Engine überein (85 Orakel-Fälle auf H2 und
 Einzige gewollte Abweichung: Bei gleichen Sortierwerten entscheiden die Gruppierungsspalten über
 die Reihenfolge (ADR-026 in [`docs/DECISIONS.md`](../DECISIONS.md)).
 
+Wie du die Bibliothek in ein bestehendes Backend einbaust, absicherst und erweiterst, beschreibt das
+[Backend-Handbuch](../backend-handbuch/README.md), insbesondere der
+[Integrationsguide](../backend-handbuch/03-integrationsguide.md).
+
 ## Anbindung an Apache Superset
 
 Für ein echtes Superset ist ein schlanker Proxy nötig:

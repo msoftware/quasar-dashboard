@@ -1,0 +1,145 @@
+# 9. Testen
+
+## 9.1 Testaufbau der Bibliothek
+
+```bash
+cd backend
+./gradlew build                                               # alles inkl. Abdeckungsprüfung
+./gradlew :quasar-dashboard-backend:test                      # nur die Bibliothek
+./gradlew :quasar-dashboard-backend:test --tests '*ChartDataApiTest'
+./gradlew :quasar-dashboard-backend:test --tests '*OracleTest' --tests '*TimeRangeTest'
+```
+
+| Testklasse                              | Tests | Ebene           | Prüft                                                                                             |
+| --------------------------------------- | ----: | --------------- | ------------------------------------------------------------------------------------------------- |
+| `OracleTest`                            |    85 | API, H2         | Ergebnisse identisch mit der Referenz-Engine                                                      |
+| `PostgresOracleTest`                    |    85 | API, PostgreSQL | dieselben Fälle auf PostgreSQL 18 (`date_trunc`, `date_bin`, `COLLATE "C"`)                       |
+| `ChartDataApiTest`                      |    55 | API             | `POST /chart/data`, gespeicherte Abfragen, CSV, Cache, 45 parametrisierte 422-Fälle               |
+| `ChartApiTest`                          |    11 | API             | Chart-CRUD, Validierung, Dashboard-Verknüpfung, Löschen mit Aufräumen, 500 bei beschädigten Daten |
+| `ListApiTest`                           |    11 | API             | `?q=` für alle Ressourcen: Filter, Sortierung, Paginierung, 400                                   |
+| `DashboardApiTest`                      |     7 | API             | Dashboard-CRUD, Slug, 409, Metadaten-Merge, Filter                                                |
+| `DatasetApiTest`                        |     4 | API             | Datasets, Spaltenwerte mit Suche, Limit und Filtern                                               |
+| `PostgresApiTest`                       |    88 | API, PostgreSQL | alle API-Tests oben noch einmal auf PostgreSQL (`@Nested`)                                        |
+| `TimeRangeTest`                         |    40 | Unit            | Grammatik der Zeitbereiche, Kappung, Fehler                                                       |
+| `QueryUnitTest`                         |    10 | Unit            | SQL-Erzeugung je Dialekt, Typumwandlung, Wertnormalisierung, Cache, CSV                           |
+| `TemporalColumnTypesTest`               |     3 | Engine          | `timestamptz`/`TIMESTAMP WITH TIME ZONE` und `DATE` auf PostgreSQL und H2                         |
+| `AutoConfigurationTest`                 |     5 | Kontext         | Bedingungen, Properties, eigene Beans der Anwendung, unbekannte Datenbank                         |
+| `SampleDataTest`, `DemoApplicationTest` | 2 + 2 | Unit, Kontext   | CSV-Parser der Beispieldaten; Demo startet, CORS für Vite                                         |
+
+Insgesamt 408 Tests. Die Abdeckung der Bibliothek liegt bei 98 % der Anweisungen und 90 % der
+Zweige. `jacocoTestCoverageVerification` lässt den Build unter 90 % Zeilen- oder 80 %
+Zweigabdeckung scheitern.
+
+**Gemeinsame Infrastruktur** (`src/test/java/de/jentsch/quasardashboard/support/`):
+
+| Klasse                     | Aufgabe                                                                                                                                                       |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ApiTest`                  | Basis aller API-Tests: `@SpringBootTest` mit `TestApplication`, MockMvc-Helfer `get/post/put/delete`, setzt vor **jedem** Test Beispieldaten und Cache zurück |
+| `EmbeddedPostgresDatabase` | Ein eingebettetes PostgreSQL (zonky, ohne Docker) für den ganzen Testlauf; `register()` biegt `spring.datasource` darauf um                                   |
+| `ResultAssertions`         | Vergleicht `QueryResult`s mit Toleranz 1e-9 für Gleitkomma, optional ohne Reihenfolge                                                                         |
+
+Die Tests laufen mit `user.timezone=UTC` und englischer Locale. Ergebnisse dürfen nie von der
+Zeitzone des Rechners abhängen. `TemporalColumnTypesTest` stellt die Session-Zeitzone deshalb
+explizit ein.
+
+## 9.2 Orakel-Tests
+
+Die Orakel-Tests sichern die Gleichheit mit dem Mock-Backend, also der Spezifikation:
+
+```mermaid
+flowchart LR
+  ts[export-backend-fixtures.export.ts<br/>85 Abfragen] -->|Referenz-Engine| cases[oracle/cases.json<br/>Abfrage + erwartetes Ergebnis]
+  ts -->|Seed| sample[sample-data<br/>metadata.json + facts/*.csv.gz]
+  cases --> ot[OracleTest / PostgresOracleTest]
+  sample --> ot
+  ot -->|POST /chart/data| be[Java-Backend]
+```
+
+- Das Exportskript (`packages/mock-backend/scripts/`) führt jede Abfrage mit der Referenz-Engine aus
+  und speichert Abfrage, erwartetes Ergebnis und eine **Ordnungsangabe**: `exact`, wenn die
+  Reihenfolge eindeutig ist, sonst `unordered`. Bei Gleichstand in den Sortierschlüsseln sortieren
+  die beiden Engines unterschiedlich (ADR-026). Das Skript bricht ab, wenn `row_offset`/`row_limit`
+  eine Gruppe gleichwertiger Zeilen zerschneiden würde, weil das Ergebnis dann nicht vergleichbar wäre.
+- Der Test schickt jede Abfrage an `POST /chart/data` und vergleicht `colnames`, `coltypes`,
+  `rowcount`, `data`, angewendete und abgelehnte Filter sowie die Zeitgrenzen.
+- Neue Fälle: in `export-backend-fixtures.export.ts` ergänzen, dann
+
+```bash
+pnpm --filter @jentsch/mock-backend export:backend-fixtures
+cd backend && ./gradlew :quasar-dashboard-backend:test --tests '*OracleTest'
+```
+
+Der Export ist deterministisch (Seed 42, festes „jetzt“). Ein erneuter Export ohne Änderungen erzeugt
+byte-gleiche Dateien.
+
+## 9.3 Einen API-Test schreiben
+
+```java
+class MyFeatureApiTest extends ApiTest {
+
+    @Test
+    void ordersRegionsByRevenue() {
+        Response res = post("/chart/data", Map.of(
+                "datasource", Map.of("id", 1, "type", "table"),
+                "queries", List.of(Map.of(
+                        "columns", List.of("region"),
+                        "metrics", List.of("total_revenue"),
+                        "orderby", List.of(List.of("total_revenue", false)))),
+                "result_format", "json",
+                "result_type", "full"));
+        assertThat(res.status()).isEqualTo(200);
+        assertThat(res.body().at("/result/0/data/0/region").stringValue()).isEqualTo("EMEA");
+    }
+}
+```
+
+- `ApiTest` stellt vor jedem Test den Ausgangszustand der Beispieldaten her. Tests sind unabhängig
+  und dürfen anlegen, ändern und löschen.
+- Soll der Test auch auf PostgreSQL laufen, trage die Klasse als `@Nested` in `PostgresApiTest` ein.
+- Für reine Compiler-Logik ist ein Unit-Test schneller: `QueryCompiler.compile(dataset, QueryObject.parse(json), "full", new PostgresDialect(), NOW)`
+  und Prüfung von `main().text()` und `main().params()` (siehe `QueryUnitTest`).
+
+## 9.4 Tests in der Host-Anwendung
+
+Die Bibliothek ist getestet. In der Anwendung lohnt es sich, die **Nahtstellen** zu prüfen:
+
+| Was                              | Wie                                                                                             |
+| -------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Schema und Registrierung         | Nach dem Start: Zeilen in `qd_dataset`; zweiter Lauf der Registrierung ändert nichts            |
+| Routing der Datenquellen         | `GET /dataset/{id}` → richtige `database`; `POST /chart/data` liefert Zahlen aus der Analyse-DB |
+| Gespeicherte Metriken            | Jede Metrik einmal abfragen: findet Tippfehler im SQL, bevor Nutzer sie sehen                   |
+| Rechte                           | anonym 401, Viewer liest und fragt ab, Viewer schreibt nicht (403), Editor schreibt             |
+| CORS                             | Preflight vom erlaubten Origin ohne Token → 200 mit `Access-Control-Allow-Origin`               |
+| Dataset-Rechte (falls vorhanden) | verbotene Abfrage, Spaltenwerte und gespeicherter Chart → 403                                   |
+
+Ein vollständiges Beispiel steht im
+[Integrationsguide, Schritt 8](03-integrationsguide.md#schritt-8-integration-testen).
+
+**Alle gespeicherten Metriken prüfen.** Dieser Test fragt jede registrierte Metrik einmal ab:
+
+```java
+@Test
+void everySavedMetricRuns(@Autowired DatasetRepository datasets, @Autowired ChartDataService chartData,
+        @Autowired JsonMapper mapper) {
+    for (long id : List.of(1L, 2L)) {
+        Dataset dataset = datasets.find(id).orElseThrow();
+        for (DatasetMetric metric : dataset.metrics()) {
+            ObjectNode context = mapper.createObjectNode();
+            context.putObject("datasource").put("id", id).put("type", "table");
+            context.putArray("queries").addObject().putArray("columns");
+            ((ObjectNode) context.get("queries").get(0)).putArray("metrics").add(metric.metricName());
+            context.put("result_format", "json").put("result_type", "full");
+            assertThatCode(() -> chartData.run(context, null)).as(metric.metricName()).doesNotThrowAnyException();
+        }
+    }
+}
+```
+
+**Testdatenbank:** H2 genügt für die meisten Tests, wenn die Analyse-Tabellen in H2 mit
+`DATABASE_TO_LOWER=TRUE` nachgebaut werden können. Für datenbankspezifisches SQL in Metriken
+(`date_part`, `FILTER (WHERE …)`) teste gegen echtes PostgreSQL, etwa mit `io.zonky.test:embedded-postgres`
+wie die Bibliothek oder mit Testcontainers.
+
+**Uhrzeit festhalten:** Für Tests mit relativen Zeitbereichen setzt du
+`quasar-dashboard.fixed-now=2026-06-30T00:00:00Z` in den Test-Properties oder eine eigene Bean
+`quasarDashboardClock`.

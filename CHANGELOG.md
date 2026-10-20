@@ -17,6 +17,11 @@ All notable changes to `@jentsch/quasar-dashboard` are documented here. The form
 - Spring Boot backend library in `backend/` (Java 21, Spring Boot 4.1.1, Gradle Kotlin DSL): the
   complete REST contract with a SQL query engine for PostgreSQL and H2, auto-configuration,
   sample data module and a demo app; verified against 85 cases of the mock engine (ADR-026).
+- Backend handbook (German) in `docs/backend-handbuch/`: REST reference with examples, query engine,
+  code architecture, a step-by-step integration guide (Flyway, separate analytics database,
+  Spring Security, CORS, dataset permissions), extension, testing, best practices and FAQ.
+- Backend libraries are published with `maven-publish` (`./gradlew publishToMavenLocal` or a company
+  repository); `timestamptz` columns are read as instants.
 - Mock backend: `export:backend-fixtures` exports the sample data and reference query results for
   backend oracle tests.
 - Developer guide chapter 16 "Codeverständnis" (German): request and state flows traced through the

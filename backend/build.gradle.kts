@@ -47,4 +47,20 @@ subprojects {
             html.required = true
         }
     }
+
+    // libraries are published (./gradlew publishToMavenLocal or a repository of the host), the demo is not
+    plugins.withId("java-library") {
+        apply(plugin = "maven-publish")
+        extensions.configure<PublishingExtension> {
+            publications {
+                create<MavenPublication>("maven") {
+                    from(components["java"])
+                    pom {
+                        name = project.name
+                        description = provider { project.description }
+                    }
+                }
+            }
+        }
+    }
 }

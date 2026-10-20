@@ -16,6 +16,7 @@ Quasar-App einsetzen, an ein eigenes Backend anbinden oder erweitern möchten. E
 | verstehen, wie der Code aufgebaut ist      | [Architektur](02-architektur.md) → [Quellcode-Karte](referenz/quellcode-karte.md)                                         |
 | mich als neues Teammitglied einarbeiten    | [Codeverständnis](16-codeverstaendnis.md) (Einarbeitungsplan in A.4)                                                      |
 | mein eigenes Backend anbinden              | [Backend-Anbindung](11-backend-anbindung.md) → [REST-Referenz](referenz/rest-api.md)                                      |
+| das Spring-Boot-Backend einsetzen          | [Backend-Handbuch](../backend-handbuch/README.md) → [Integrationsguide](../backend-handbuch/03-integrationsguide.md)      |
 | einen eigenen Chart-Typ bauen              | [Visualisierungen](08-visualisierungen/README.md) → [Eigenen Typ erstellen](08-visualisierungen/eigenen-typ-erstellen.md) |
 | eigene Seiten mit Stores/Composables bauen | [Composables](05-composables.md) → [Stores](06-stores.md) → [API-Client](07-api-client.md)                                |
 | die Bibliothek weiterentwickeln            | [Erweitern & Mitwirken](14-erweitern-und-mitwirken.md) → [Testing](13-testing.md)                                         |

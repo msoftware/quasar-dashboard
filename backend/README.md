@@ -6,6 +6,9 @@ Spring Boot library that implements the Superset-like REST contract of `@jentsch
 query engine translates `QueryObject`s into parameterized SQL; its results match the mock backend's
 reference engine (`packages/mock-backend`) case for case on H2 and PostgreSQL.
 
+**Detailed documentation (German):** [Backend-Handbuch](../docs/backend-handbuch/README.md) – REST
+reference with examples, query engine, code architecture, integration guide and best practices.
+
 Stack: Java 21, Spring Boot 4.1.1 (Web MVC, JDBC, Jackson 3), Gradle 9.8 (Kotlin DSL, version
 catalog in `gradle/libs.versions.toml`).
 
@@ -40,6 +43,9 @@ QD_DB_URL=jdbc:postgresql://localhost:5432/quasar_dashboard QD_DB_USER=postgres 
 ```
 
 ## Using the library
+
+Publish the libraries first (`./gradlew publishToMavenLocal`, or include this build with
+`includeBuild("…/backend")`), then:
 
 ```kotlin
 dependencies {
