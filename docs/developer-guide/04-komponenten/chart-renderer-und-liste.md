@@ -138,6 +138,23 @@ Liste aller gespeicherten Charts mit Suche, Filtern und Aktionen.
 | `duplicated` | Event | `Chart`       | Kopie wurde angelegt („<Name> (2)“)            |
 | `deleted`    | Event | `Id`          | Chart wurde nach Bestätigung gelöscht          |
 
+### Slots
+
+| Slot          | Props              | Inhalt                                        |
+| ------------- | ------------------ | --------------------------------------------- |
+| `row-actions` | `{ chart: Chart }` | eigene Buttons je Zeile, nach den eingebauten |
+
+```vue
+<qd-chart-list @edit="openBuilder">
+  <template #row-actions="{ chart }">
+    <q-btn flat round dense icon="star" aria-label="Favorit" @click="toggleFavorite(chart.id)" />
+  </template>
+</qd-chart-list>
+```
+
+Eigene Viz-Typen (`registerVizType`) erscheinen im Typ-Filter und in der Typspalte mit ihrem
+registrierten Namen, unbekannte Typen mit ihrem rohen `viz_type`.
+
 ### Verhalten
 
 - **Spalten:** Name (mit Beschreibung), Viz-Typ, Dataset, Anzahl Dashboards, geändert, Aktionen.

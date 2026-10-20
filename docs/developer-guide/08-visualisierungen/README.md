@@ -55,10 +55,11 @@ flowchart TB
 ## Registry
 
 ```ts
-import { registerVizType, getVizPlugin } from '@acme/quasar-dashboard'
+import { registerVizType, getVizPlugin, listVizPlugins } from '@acme/quasar-dashboard'
 
 registerVizType(myPlugin) // registriert oder ersetzt (gleicher type)
 getVizPlugin('bar') // → VizPlugin | undefined
+listVizPlugins() // alle registrierten Plugins in Registrierungsreihenfolge
 ```
 
 - Die eingebauten Typen registriert das Plugin bei der Installation (`registerBuiltinVizTypes()`).

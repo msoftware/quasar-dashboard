@@ -50,6 +50,23 @@ Tabs (`qd-tab-preview` …).
 > **Hinweis:** Es gibt nur **einen** Explore-Store (`qd-explore`). Zwei Builder gleichzeitig auf einer
 > Seite teilen sich den Zustand – das ist nicht vorgesehen.
 
+### Slots
+
+| Slot             | Props                                                           | Ort                                          |
+| ---------------- | --------------------------------------------------------------- | -------------------------------------------- |
+| `header-actions` | `{ chart: Chart \| null; params: ChartParams; dirty: boolean }` | Kopfzeile, vor „CSV exportieren“/„Speichern“ |
+
+`chart` ist bei einem neuen, noch nicht gespeicherten Chart `null`; `dirty` zeigt ungespeicherte
+Änderungen.
+
+```vue
+<qd-chart-builder :chart-id="id">
+  <template #header-actions="{ params, dirty }">
+    <q-btn flat icon="bookmark_add" label="Als Vorlage" :disable="dirty" @click="saveTemplate(params)" />
+  </template>
+</qd-chart-builder>
+```
+
 ## Ablauf
 
 1. **Initialisierung:** `init({ chartId | datasetId, vizType })` lädt Chart und Dataset, ergänzt
@@ -117,7 +134,9 @@ aufklappbare Abschnitte (`qd-section-<name>`). Für jedes Control wählt `Contro
 | `conditional_formatting`        | `ConditionalFormattingControl`                | `ConditionalFormattingRule[]`             |
 | `column_formats`                | `ColumnFormatsControl`                        | `Record<metric, format>`                  |
 
-Jedes Control hat `data-testid="qd-control-<name>"`, sein Eingabeelement `qd-input-<name>`. Wie man
+Jedes Control hat `data-testid="qd-control-<name>"` (Rolle `group`, Name = Label), sein
+Eingabeelement `qd-input-<name>`. Hat das Control einen `descriptionKey`, steht der Hilfetext
+darunter (`qd-control-description`, per `aria-describedby` verknüpft). Wie man
 Controls deklariert, beschreibt [Control-Panel](../08-visualisierungen/control-panel.md).
 
 ## Metriken: `MetricControl` und `MetricEditorDialog`

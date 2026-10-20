@@ -105,13 +105,19 @@ host uses vue-router) and closing the tab ask for confirmation.
 - Pinia setup stores `useDatasetStore`, `useChartStore`, `useDashboardStore`, `useExploreStore` and the
   per-dashboard factory `useDashboardViewStore(key)`
 - `qdMessages` (texts), all domain/API/viz types (`Dataset`, `Chart`, `Dashboard`, `QueryContext`, …)
+  and the types of composables, stores and native filters (`RunStatus`, `ChartItemState`, …)
+- `ApiError`, `isApiError`, `isAbortError` and the `DashboardApi` type
+- Slots for own actions: `QdDashboard` (`header-actions`, `menu`, `item-menu`), `QdChartList`
+  (`row-actions`), `QdDashboardList` (`actions`), `QdChartBuilder` (`header-actions`)
 - Custom viz types: `registerVizType(plugin)` with a declarative control panel, `defaults`, `validate`,
-  a pure `buildQuery(params, extra)` and a (lazy) component that receives `{ params, results, width, height }`.
-  `getVizPlugin(type)` returns registered plugins.
+  a pure `buildQuery(params, extra)` and a (lazy) component that receives
+  `{ params, results, width, height, dataset }` (declare all of them as props). Custom type names need
+  no cast (`VizType` is open). `getVizPlugin(type)` / `listVizPlugins()` return registered plugins.
+  Controls may set `descriptionKey` for a help text below the input.
 
 ```ts
 import { defineAsyncComponent } from 'vue'
-import { registerVizType, type VizPlugin } from '@acme/quasar-dashboard'
+import { registerVizType } from '@acme/quasar-dashboard'
 
 registerVizType({
   type: 'gauge',
@@ -122,7 +128,7 @@ registerVizType({
   validate: () => [],
   buildQuery: (p, extra) => [/* QueryObject */],
   component: defineAsyncComponent(() => import('./GaugeChart.vue')),
-} as VizPlugin)
+})
 ```
 
 ## Theming and accessibility

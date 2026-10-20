@@ -14,6 +14,7 @@ als `qdMessages.de` / `qdMessages.en` sowie über die Paket-Exporte
 | `qd.explore`                                                  | Chart-Builder                    | `untitled`, `run`, `stale`, `tabs.*`, `panes.*`, `result.*`, `datasetPanel.*`, `save.*`, `list.*`                                                                                      |
 | `qd.explore.sections`                                         | Titel der Control-Abschnitte     | `query`, `time`, `filters`, `chart`, `appearance`, …                                                                                                                                   |
 | `qd.explore.controls`                                         | **Label je Control-Name**        | `metrics`, `groupby`, `x_axis`, `time_range`, `row_limit`, `donut`, …                                                                                                                  |
+| `qd.explore.descriptions`                                     | **Hilfetext je Control-Name**    | `compare_lag`, `others_threshold`, `series_limit`, …                                                                                                                                   |
 | `qd.explore.options`                                          | Optionen von `select`-Controls   | `top`, `bottom`, `stackNone`, `labelPercent`, …                                                                                                                                        |
 | `qd.explore.colorSchemes`                                     | Namen der Paletten               | `qdDefault`, `blues`, …                                                                                                                                                                |
 | `qd.explore.metric` / `.filter` / `.conditional` / `.orderby` | Editoren                         | `add`, `aggregate`, `customLabel`, `empty`, …                                                                                                                                          |
@@ -41,14 +42,15 @@ als `qdMessages.de` / `qdMessages.en` sowie über die Paket-Exporte
 
 Plugins referenzieren Schlüssel **ohne** das Präfix `qd.`. Die Bibliothek ergänzt es:
 
-| Feld                                 | Beispielwert                   | aufgelöster Schlüssel               |
-| ------------------------------------ | ------------------------------ | ----------------------------------- |
-| `VizPlugin.labelKey`                 | `explore.viz.pie.name`         | `qd.explore.viz.pie.name`           |
-| (Beschreibung, automatisch)          | –                              | `qd.explore.viz.<type>.description` |
-| `ControlPanelSection.titleKey`       | `explore.sections.chart`       | `qd.explore.sections.chart`         |
-| `ControlConfig.labelKey` (via `c()`) | `explore.controls.donut`       | `qd.explore.controls.donut`         |
-| `ControlOption.labelKey`             | `explore.options.labelPercent` | `qd.explore.options.labelPercent`   |
-| `ValidationError.messageKey`         | `validation.minValue`          | `qd.validation.minValue`            |
+| Feld                                 | Beispielwert                        | aufgelöster Schlüssel                  |
+| ------------------------------------ | ----------------------------------- | -------------------------------------- |
+| `VizPlugin.labelKey`                 | `explore.viz.pie.name`              | `qd.explore.viz.pie.name`              |
+| (Beschreibung, automatisch)          | –                                   | `qd.explore.viz.<type>.description`    |
+| `ControlPanelSection.titleKey`       | `explore.sections.chart`            | `qd.explore.sections.chart`            |
+| `ControlConfig.labelKey` (via `c()`) | `explore.controls.donut`            | `qd.explore.controls.donut`            |
+| `ControlConfig.descriptionKey`       | `explore.descriptions.series_limit` | `qd.explore.descriptions.series_limit` |
+| `ControlOption.labelKey`             | `explore.options.labelPercent`      | `qd.explore.options.labelPercent`      |
+| `ValidationError.messageKey`         | `validation.minValue`               | `qd.validation.minValue`               |
 
 ## Texte überschreiben oder ergänzen
 

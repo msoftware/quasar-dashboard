@@ -30,6 +30,8 @@ import type { Chart, Dashboard, QueryContext, BarParams, VizPlugin } from '@acme
 | `DashboardMetadata`                           | `{ refresh_frequency, native_filter_configuration, color_scheme, timed_refresh_immune_slices }`                                                    |
 | `Dashboard`                                   | `{ id, dashboard_title, slug, description, published, css, position_json, json_metadata, charts, changed_on }`                                     |
 | `DashboardListItem`                           | `Dashboard` ohne `position_json`/`json_metadata`                                                                                                   |
+| `DashboardRef`                                | `{ id, slug }` – Payload der Events `open`/`edit` von `QdDashboardList`                                                                            |
+| `ChartItemMenuSlotProps`                      | `{ item: ChartDashboardItem, chart: Chart \| null, editMode }` – Props des Slots `item-menu` von `QdDashboard`                                     |
 
 ## Query (`types/query.ts`)
 
@@ -143,7 +145,8 @@ Konstanten: `DEFAULT_PAGE_SIZE` (25), `MAX_PAGE_SIZE` (100).
 
 | Typ                                                                       | Beschreibung                                                                                                             |
 | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `VizType`                                                                 | `'table' \| 'big_number' \| 'bar' \| 'line' \| 'pie' \| 'scatter' \| 'heatmap' \| 'pivot_table'` (Konstante `VIZ_TYPES`) |
+| `BuiltinVizType`                                                          | `'table' \| 'big_number' \| 'bar' \| 'line' \| 'pie' \| 'scatter' \| 'heatmap' \| 'pivot_table'` (Konstante `VIZ_TYPES`) |
+| `VizType`                                                                 | `BuiltinVizType` oder ein eigener Name (`string`) – eigene Typen ohne Cast, Editoren schlagen die eingebauten vor        |
 | `ChartParams`                                                             | `{ viz_type, datasource: '<id>__table', [control]: unknown }`                                                            |
 | `ExtraFormData`                                                           | `{ filters, time_range?, time_grain?, granularity? }` – Überschreibungen aus nativen Filtern                             |
 | `ValidationError`                                                         | `{ control, messageKey, params? }`                                                                                       |
@@ -178,15 +181,20 @@ Konstanten: `DEFAULT_PAGE_SIZE` (25), `MAX_PAGE_SIZE` (100).
 
 ## Typen aus Stores und Composables
 
-| Typ                                                                              | Herkunft                                                  |
-| -------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| `QuasarDashboardOptions`                                                         | Plugin-Optionen ([Konfiguration](../03-konfiguration.md)) |
-| `ChartDataStatus`, `UseChartDataOptions`                                         | `useChartData`                                            |
-| `UseAutoRefreshOptions`, `UseAutoRefreshReturn`                                  | `useAutoRefresh`                                          |
-| `UseNativeFiltersSource`                                                         | `useNativeFilters`                                        |
-| `RunStatus`, `SaveChartOptions`                                                  | `useExploreStore`                                         |
-| `ChartItemState`, `ChartItemStatus`, `DashboardProperties`, `DashboardViewStore` | `useDashboardViewStore`                                   |
+| Typ                                                                              | Herkunft                                                        |
+| -------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `QuasarDashboardOptions`                                                         | Plugin-Optionen ([Konfiguration](../03-konfiguration.md))       |
+| `ChartDataStatus`, `UseChartDataOptions`                                         | `useChartData`                                                  |
+| `UseAutoRefreshOptions`, `UseAutoRefreshReturn`                                  | `useAutoRefresh`                                                |
+| `UseNativeFiltersSource`                                                         | `useNativeFilters`                                              |
+| `RunStatus`, `SaveChartOptions`                                                  | `useExploreStore`                                               |
+| `ChartItemState`, `ChartItemStatus`, `DashboardProperties`, `DashboardViewStore` | `useDashboardViewStore`                                         |
+| `VisibilitySource`                                                               | `useAutoRefresh` (Option `visibility`)                          |
+| `ChartFilterState`, `FilterValues`, `AppliedNativeFilter`, `RejectReason`        | native Filter (`useNativeFilters`, Filter-Indikator)            |
+| `ApiError`, `ApiErrorKind`, `DashboardApi`, `isApiError`, `isAbortError`         | API-Client ([API-Client](../07-api-client.md#fehlerbehandlung)) |
 
-Aus dem Paket exportiert ist davon nur `QuasarDashboardOptions`. Die übrigen Typen nutzt du über die
-Rückgabewerte, z. B. `ReturnType<typeof useExploreStore>['status']` oder
-`ReturnType<typeof useChartData>`.
+Alle Typen der Tabelle sind aus dem Paket exportiert (ADR-024):
+
+```ts
+import type { ChartItemState, RunStatus, DashboardApi } from '@acme/quasar-dashboard'
+```

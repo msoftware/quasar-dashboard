@@ -126,12 +126,13 @@ Jede Datei mit ihrer Aufgabe. Pfade relativ zu `packages/dashboard/src/`, sofern
 
 ## Tests (`packages/dashboard/test/`)
 
-| Pfad                                 | Inhalt                                                                                    |
-| ------------------------------------ | ----------------------------------------------------------------------------------------- |
-| `setup/node.ts` · `setup/browser.ts` | Test-Setup (MSW, Plugins, Screenshots)                                                    |
-| `unit/*.test.ts`                     | API, Stores, Dashboard-Ansicht, Explore, Filter, Auto-Refresh, Markdown, i18n, Utils, Viz |
-| `browser/*.browser.test.ts`          | Datasets, Viz-Typen, Controls, Dashboard, Listen, Edit-Modus                              |
-| `browser/__screenshots__/`           | Baselines                                                                                 |
+| Pfad                                 | Inhalt                                                                                          |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| `setup/node.ts` · `setup/browser.ts` | Test-Setup (MSW, Plugins, Screenshots)                                                          |
+| `unit/*.test.ts`                     | API, Stores, Dashboard-Ansicht, Explore, Filter, Auto-Refresh, Markdown, i18n, Utils, Viz       |
+| `browser/*.browser.test.ts`          | Datasets, Viz-Typen, Controls, Dashboard, Listen, Edit-Modus                                    |
+| `browser/extensions.browser.test.ts` | Erweiterungspunkte nur über öffentliche Exporte: `ApiError`, eigener Viz-Typ, Hilfetexte, Slots |
+| `browser/__screenshots__/`           | Baselines                                                                                       |
 
 ## Mock-Backend (`packages/mock-backend/src/`)
 

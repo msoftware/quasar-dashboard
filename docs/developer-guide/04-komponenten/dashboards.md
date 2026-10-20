@@ -30,6 +30,20 @@
 
 > Navigiere bevorzugt über den **Slug**, sofern vorhanden: Er ergibt sprechende, stabile URLs.
 
+### Slots
+
+| Slot      | Props                              | Inhalt                                                                |
+| --------- | ---------------------------------- | --------------------------------------------------------------------- |
+| `actions` | `{ dashboard: DashboardListItem }` | eigene Buttons je Dashboard, nach den eingebauten (Karte und Tabelle) |
+
+```vue
+<qd-dashboard-list @open="open">
+  <template #actions="{ dashboard }">
+    <q-btn flat round dense icon="share" aria-label="Teilen" @click="share(dashboard.id)" />
+  </template>
+</qd-dashboard-list>
+```
+
 ### Verhalten
 
 - **Ansicht:** Karten oder Tabelle. Die Wahl wird je Browser in `localStorage`
@@ -111,6 +125,54 @@ Komponente setzen, damit jedes Dashboard eine frische Instanz bekommt.
 | `open-chart`    | `Id`        | Item-Menü „Im Builder öffnen“                              |
 | `leave-request` | –           | Verlassen mit ungespeicherten Änderungen wurde versucht    |
 
+### Slots
+
+Eigene Aktionen ergänzen die eingebauten; diese lassen sich weder entfernen noch umsortieren
+(ADR-024). Menüeinträge sind `<q-item clickable>`; die Bibliothek setzt einen Trenner davor.
+
+| Slot             | Props                                                  | Ort                                                  |
+| ---------------- | ------------------------------------------------------ | ---------------------------------------------------- |
+| `header-actions` | `{ dashboard: Dashboard; editMode: boolean }`          | Kopfzeile, vor dem ⋮-Menü                            |
+| `menu`           | `{ dashboard: Dashboard }`                             | ⋮-Menü der Kopfzeile, nach den eingebauten Einträgen |
+| `item-menu`      | `ChartItemMenuSlotProps` (`{ item, chart, editMode }`) | Menü jedes Chart-Items, nach „Vollbild“              |
+
+```vue
+<script setup lang="ts">
+import type { ChartItemMenuSlotProps, Dashboard } from '@acme/quasar-dashboard'
+
+function exportPdf(d: Dashboard) {
+  /* … */
+}
+function comment({ chart }: ChartItemMenuSlotProps) {
+  /* chart ist null, wenn der Chart gelöscht wurde */
+}
+</script>
+
+<template>
+  <qd-dashboard :dashboard-id="id">
+    <template #header-actions="{ dashboard, editMode }">
+      <q-btn
+        v-if="!editMode"
+        flat
+        icon="picture_as_pdf"
+        label="PDF"
+        @click="exportPdf(dashboard)"
+      />
+    </template>
+    <template #menu="{ dashboard }">
+      <q-item v-close-popup clickable @click="share(dashboard)">
+        <q-item-section>Teilen</q-item-section>
+      </q-item>
+    </template>
+    <template #item-menu="props">
+      <q-item v-close-popup clickable :disable="!props.chart" @click="comment(props)">
+        <q-item-section>Kommentieren</q-item-section>
+      </q-item>
+    </template>
+  </qd-dashboard>
+</template>
+```
+
 ### Ansichtsmodus
 
 - **Kopfzeile:** Titel, Badge „Entwurf“ (unveröffentlicht), „Jetzt aktualisieren“, Auto-Refresh-Menü
@@ -138,6 +200,7 @@ Kopfzeile mit Titel (Titel-Überschreibung oder `slice_name`), Filter-Indikator 
 | Vollbild                     | Chart im Vollbild-Dialog                                     |
 | Titel überschreiben _(Edit)_ | Dialog; leerer Wert entfernt die Überschreibung              |
 | Entfernen _(Edit)_           | Item aus dem Layout entfernen                                |
+| _eigene Einträge_            | Slot `item-menu` von `QdDashboard`                           |
 
 Zustände des Items:
 

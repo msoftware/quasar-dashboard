@@ -90,6 +90,7 @@ import {
 | Helfer                                           | Ergebnis                                                                                                       |
 | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
 | `c(name, type, extra?)`                          | `ControlConfig` mit `labelKey = 'explore.controls.<name>'`                                                     |
+| `controlDescription(name)`                       | Schlüssel `'explore.descriptions.<name>'` für `descriptionKey`                                                 |
 | `opt(value, labelKey?)`                          | `ControlOption`; ohne Schlüssel wird der Wert angezeigt                                                        |
 | `timeSection(grainVisibleWhen?, grainRequired?)` | Abschnitt „Zeit“: `granularity_sqla`, optional `time_grain_sqla`, `time_range`                                 |
 | `filtersSection()`                               | Abschnitt „Filter“ mit `adhoc_filters`                                                                         |
@@ -130,6 +131,25 @@ export const myControlPanel: ControlPanelSection[] = [
 
 > **i18n:** Für jeden Control-Namen muss `qd.explore.controls.<name>` existieren (DE und EN), für eigene
 > Abschnitte der `titleKey`. Siehe [i18n](../10-theming-a11y-i18n.md#eigene-texte-ergänzen).
+
+## Hilfetexte (`descriptionKey`)
+
+Ein Control mit `descriptionKey` zeigt den Text als Hinweis unter der Eingabe. Er ist per
+`aria-describedby` mit der Control-Gruppe verknüpft und wird so auch vorgelesen. Gedacht für
+Einstellungen, deren Wirkung nicht aus dem Label hervorgeht:
+
+```ts
+c('others_threshold', 'number', {
+  min: 0,
+  max: 100,
+  descriptionKey: controlDescription('others_threshold'), // 'explore.descriptions.others_threshold'
+})
+```
+
+Eingebaute Hilfetexte: `compare_lag` (Big Number), `normalize_across` (Heatmap),
+`others_threshold` (Pie), `server_pagination` (Tabelle), `series_limit` (Bar/Line/Scatter). Eigene
+Plugins legen ihre Texte unter `qd.explore.descriptions.<name>` ab (DE und EN) oder verwenden einen
+beliebigen anderen Schlüssel unter `qd.`.
 
 ## Standardwerte
 
