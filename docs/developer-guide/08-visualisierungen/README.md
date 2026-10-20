@@ -36,7 +36,7 @@ flowchart TB
   params --> val[validate → errors, canRun]
   params --> bq[buildQuery params, extra]
   bq --> qc[QueryContext] --> api[POST /chart/data]
-  api --> res[(QueryResult[])]
+  api --> res[("QueryResult[]")]
   res --> comp[component: params, results, width, height, dataset]
   comp --> tp[transformProps → ECharts-Option / View-Model]
 ```

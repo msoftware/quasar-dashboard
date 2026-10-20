@@ -14,6 +14,7 @@ Quasar-App einsetzen, an ein eigenes Backend anbinden oder erweitern möchten. E
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
 | die Bibliothek in meine App einbauen       | [Schnellstart](01-schnellstart.md) → [Konfiguration](03-konfiguration.md) → [Komponenten](04-komponenten/README.md)       |
 | verstehen, wie der Code aufgebaut ist      | [Architektur](02-architektur.md) → [Quellcode-Karte](referenz/quellcode-karte.md)                                         |
+| mich als neues Teammitglied einarbeiten    | [Codeverständnis](16-codeverstaendnis.md) (Einarbeitungsplan in A.4)                                                      |
 | mein eigenes Backend anbinden              | [Backend-Anbindung](11-backend-anbindung.md) → [REST-Referenz](referenz/rest-api.md)                                      |
 | einen eigenen Chart-Typ bauen              | [Visualisierungen](08-visualisierungen/README.md) → [Eigenen Typ erstellen](08-visualisierungen/eigenen-typ-erstellen.md) |
 | eigene Seiten mit Stores/Composables bauen | [Composables](05-composables.md) → [Stores](06-stores.md) → [API-Client](07-api-client.md)                                |
@@ -45,6 +46,7 @@ Quasar-App einsetzen, an ein eigenes Backend anbinden oder erweitern möchten. E
 13. [Testing](13-testing.md) – Unit-, Browser- und E2E-Tests
 14. [Erweitern & Mitwirken](14-erweitern-und-mitwirken.md) – Konventionen und Rezepte
 15. [Fehlerbehebung & FAQ](15-fehlerbehebung-faq.md)
+16. [Codeverständnis](16-codeverstaendnis.md) – Abläufe im Detail, Code-Idiome, Invarianten, Debugging, Einarbeitungsplan
 
 **Referenz**
 
