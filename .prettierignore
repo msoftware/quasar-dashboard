@@ -8,3 +8,8 @@ apps/demo/public/mockServiceWorker.js
 **/__screenshots__/**
 *.png
 SRS.md
+# Gradle output and generated oracle fixtures of backend/
+backend/**/build
+backend/.gradle
+backend/quasar-dashboard-backend/src/test/resources/oracle
+backend/quasar-dashboard-backend-sample-data/src/main/resources/de/jentsch/quasardashboard/sampledata

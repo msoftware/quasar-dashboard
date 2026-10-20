@@ -1,0 +1,7782 @@
+{
+ "now": "2026-06-30T00:00:00.000Z",
+ "cases": [
+  {
+   "name": "total count",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [],
+    "metrics": [
+     "count"
+    ],
+    "filters": []
+   },
+   "expected": {
+    "colnames": [
+     "count"
+    ],
+    "coltypes": [
+     0
+    ],
+    "rowcount": 1,
+    "data": [
+     {
+      "count": 5000
+     }
+    ],
+    "applied_filters": [],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "saved metrics by region",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "region"
+    ],
+    "metrics": [
+     "total_revenue",
+     "count",
+     "avg_order_value"
+    ],
+    "filters": []
+   },
+   "expected": {
+    "colnames": [
+     "region",
+     "total_revenue",
+     "count",
+     "avg_order_value"
+    ],
+    "coltypes": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "rowcount": 4,
+    "data": [
+     {
+      "region": "AMER",
+      "total_revenue": 1440210.04,
+      "count": 1545,
+      "avg_order_value": 932.174783171522
+     },
+     {
+      "region": "APAC",
+      "total_revenue": 1018032.66,
+      "count": 1113,
+      "avg_order_value": 914.674447439353
+     },
+     {
+      "region": "EMEA",
+      "total_revenue": 1528442.5,
+      "count": 1680,
+      "avg_order_value": 909.787202380953
+     },
+     {
+      "region": "LATAM",
+      "total_revenue": 617234.68,
+      "count": 662,
+      "avg_order_value": 932.378670694864
+     }
+    ],
+    "applied_filters": [],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "two dimensions",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "region",
+     "country"
+    ],
+    "metrics": [
+     "count",
+     "total_revenue"
+    ],
+    "filters": []
+   },
+   "expected": {
+    "colnames": [
+     "region",
+     "country",
+     "count",
+     "total_revenue"
+    ],
+    "coltypes": [
+     1,
+     1,
+     0,
+     0
+    ],
+    "rowcount": 15,
+    "data": [
+     {
+      "region": "AMER",
+      "country": "Canada",
+      "count": 756,
+      "total_revenue": 705340.41
+     },
+     {
+      "region": "AMER",
+      "country": "United States",
+      "count": 789,
+      "total_revenue": 734869.63
+     },
+     {
+      "region": "APAC",
+      "country": "Australia",
+      "count": 288,
+      "total_revenue": 255271.01
+     },
+     {
+      "region": "APAC",
+      "country": "India",
+      "count": 258,
+      "total_revenue": 221752.69
+     },
+     {
+      "region": "APAC",
+      "country": "Japan",
+      "count": 282,
+      "total_revenue": 258954.21
+     },
+     {
+      "region": "APAC",
+      "country": "Singapore",
+      "count": 285,
+      "total_revenue": 282054.75
+     },
+     {
+      "region": "EMEA",
+      "country": "France",
+      "count": 333,
+      "total_revenue": 303217.31
+     },
+     {
+      "region": "EMEA",
+      "country": "Germany",
+      "count": 329,
+      "total_revenue": 296598.36
+     },
+     {
+      "region": "EMEA",
+      "country": "Italy",
+      "count": 335,
+      "total_revenue": 322220.44
+     },
+     {
+      "region": "EMEA",
+      "country": "Spain",
+      "count": 328,
+      "total_revenue": 289152.7
+     },
+     {
+      "region": "EMEA",
+      "country": "United Kingdom",
+      "count": 355,
+      "total_revenue": 317253.69
+     },
+     {
+      "region": "LATAM",
+      "country": "Argentina",
+      "count": 158,
+      "total_revenue": 143523.72
+     },
+     {
+      "region": "LATAM",
+      "country": "Brazil",
+      "count": 158,
+      "total_revenue": 147950.06
+     },
+     {
+      "region": "LATAM",
+      "country": "Chile",
+      "count": 165,
+      "total_revenue": 155154.16
+     },
+     {
+      "region": "LATAM",
+      "country": "Mexico",
+      "count": 181,
+      "total_revenue": 170606.74
+     }
+    ],
+    "applied_filters": [],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "every aggregate on numeric columns",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "product_line"
+    ],
+    "metrics": [
+     {
+      "expressionType": "SIMPLE",
+      "aggregate": "COUNT",
+      "column": {
+       "column_name": "quantity"
+      },
+      "label": "COUNT(quantity)",
+      "hasCustomLabel": false,
+      "optionName": "metric_1"
+     },
+     {
+      "expressionType": "SIMPLE",
+      "aggregate": "COUNT_DISTINCT",
+      "column": {
+       "column_name": "country"
+      },
+      "label": "COUNT_DISTINCT(country)",
+      "hasCustomLabel": false,
+      "optionName": "metric_2"
+     },
+     {
+      "expressionType": "SIMPLE",
+      "aggregate": "SUM",
+      "column": {
+       "column_name": "quantity"
+      },
+      "label": "SUM(quantity)",
+      "hasCustomLabel": false,
+      "optionName": "metric_3"
+     },
+     {
+      "expressionType": "SIMPLE",
+      "aggregate": "AVG",
+      "column": {
+       "column_name": "unit_price"
+      },
+      "label": "AVG(unit_price)",
+      "hasCustomLabel": false,
+      "optionName": "metric_4"
+     },
+     {
+      "expressionType": "SIMPLE",
+      "aggregate": "MIN",
+      "column": {
+       "column_name": "revenue"
+      },
+      "label": "MIN(revenue)",
+      "hasCustomLabel": false,
+      "optionName": "metric_5"
+     },
+     {
+      "expressionType": "SIMPLE",
+      "aggregate": "MAX",
+      "column": {
+       "column_name": "revenue"
+      },
+      "label": "MAX(revenue)",
+      "hasCustomLabel": false,
+      "optionName": "metric_6"
+     }
+    ],
+    "filters": []
+   },
+   "expected": {
+    "colnames": [
+     "product_line",
+     "COUNT(quantity)",
+     "COUNT_DISTINCT(country)",
+     "SUM(quantity)",
+     "AVG(unit_price)",
+     "MIN(revenue)",
+     "MAX(revenue)"
+    ],
+    "coltypes": [
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "rowcount": 6,
+    "data": [
+     {
+      "product_line": "Classic Cars",
+      "COUNT(quantity)": 850,
+      "COUNT_DISTINCT(country)": 15,
+      "SUM(quantity)": 8861,
+      "AVG(unit_price)": 119.573788235294,
+      "MIN(revenue)": 102.99,
+      "MAX(revenue)": 2747
+     },
+     {
+      "product_line": "Motorcycles",
+      "COUNT(quantity)": 812,
+      "COUNT_DISTINCT(country)": 15,
+      "SUM(quantity)": 8721,
+      "AVG(unit_price)": 84.9039039408867,
+      "MIN(revenue)": 73.18,
+      "MAX(revenue)": 1947
+     },
+     {
+      "product_line": "Planes",
+      "COUNT(quantity)": 823,
+      "COUNT_DISTINCT(country)": 15,
+      "SUM(quantity)": 8732,
+      "AVG(unit_price)": 94.9230619684082,
+      "MIN(revenue)": 80.88,
+      "MAX(revenue)": 2173.4
+     },
+     {
+      "product_line": "Ships",
+      "COUNT(quantity)": 796,
+      "COUNT_DISTINCT(country)": 15,
+      "SUM(quantity)": 8197,
+      "AVG(unit_price)": 69.8896105527638,
+      "MIN(revenue)": 59.59,
+      "MAX(revenue)": 1577.2
+     },
+     {
+      "product_line": "Trains",
+      "COUNT(quantity)": 843,
+      "COUNT_DISTINCT(country)": 15,
+      "SUM(quantity)": 8707,
+      "AVG(unit_price)": 55.071043890866,
+      "MIN(revenue)": 47.04,
+      "MAX(revenue)": 1262.2
+     },
+     {
+      "product_line": "Trucks and Buses",
+      "COUNT(quantity)": 876,
+      "COUNT_DISTINCT(country)": 15,
+      "SUM(quantity)": 9261,
+      "AVG(unit_price)": 99.8496461187214,
+      "MIN(revenue)": 87.29,
+      "MAX(revenue)": 2299.8
+     }
+    ],
+    "applied_filters": [],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "ad-hoc COUNT(*)",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [],
+    "metrics": [
+     {
+      "expressionType": "SIMPLE",
+      "aggregate": "COUNT",
+      "column": null,
+      "label": "COUNT(*)",
+      "hasCustomLabel": false,
+      "optionName": "metric_7"
+     }
+    ],
+    "filters": []
+   },
+   "expected": {
+    "colnames": [
+     "COUNT(*)"
+    ],
+    "coltypes": [
+     0
+    ],
+    "rowcount": 1,
+    "data": [
+     {
+      "COUNT(*)": 5000
+     }
+    ],
+    "applied_filters": [],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "COUNT and COUNT_DISTINCT ignore NULL",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "region"
+    ],
+    "metrics": [
+     {
+      "expressionType": "SIMPLE",
+      "aggregate": "COUNT",
+      "column": {
+       "column_name": "channel"
+      },
+      "label": "COUNT(channel)",
+      "hasCustomLabel": false,
+      "optionName": "metric_8"
+     },
+     {
+      "expressionType": "SIMPLE",
+      "aggregate": "COUNT_DISTINCT",
+      "column": {
+       "column_name": "channel"
+      },
+      "label": "COUNT_DISTINCT(channel)",
+      "hasCustomLabel": false,
+      "optionName": "metric_9"
+     }
+    ],
+    "filters": []
+   },
+   "expected": {
+    "colnames": [
+     "region",
+     "COUNT(channel)",
+     "COUNT_DISTINCT(channel)"
+    ],
+    "coltypes": [
+     1,
+     0,
+     0
+    ],
+    "rowcount": 4,
+    "data": [
+     {
+      "region": "AMER",
+      "COUNT(channel)": 1533,
+      "COUNT_DISTINCT(channel)": 3
+     },
+     {
+      "region": "APAC",
+      "COUNT(channel)": 1103,
+      "COUNT_DISTINCT(channel)": 3
+     },
+     {
+      "region": "EMEA",
+      "COUNT(channel)": 1661,
+      "COUNT_DISTINCT(channel)": 3
+     },
+     {
+      "region": "LATAM",
+      "COUNT(channel)": 658,
+      "COUNT_DISTINCT(channel)": 3
+     }
+    ],
+    "applied_filters": [],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "custom metric label",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "channel"
+    ],
+    "metrics": [
+     {
+      "expressionType": "SIMPLE",
+      "aggregate": "SUM",
+      "column": {
+       "column_name": "revenue"
+      },
+      "label": "Umsatz \"brutto\"",
+      "hasCustomLabel": true,
+      "optionName": "metric_10"
+     }
+    ],
+    "filters": []
+   },
+   "expected": {
+    "colnames": [
+     "channel",
+     "Umsatz \"brutto\""
+    ],
+    "coltypes": [
+     1,
+     0
+    ],
+    "rowcount": 4,
+    "data": [
+     {
+      "channel": "Online",
+      "Umsatz \"brutto\"": 2306929.41
+     },
+     {
+      "channel": "Partner",
+      "Umsatz \"brutto\"": 623403.77
+     },
+     {
+      "channel": "Retail",
+      "Umsatz \"brutto\"": 1637609.93
+     },
+     {
+      "channel": null,
+      "Umsatz \"brutto\"": 35976.77
+     }
+    ],
+    "applied_filters": [],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "NULL group sorts last",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "channel"
+    ],
+    "metrics": [
+     "count"
+    ],
+    "filters": []
+   },
+   "expected": {
+    "colnames": [
+     "channel",
+     "count"
+    ],
+    "coltypes": [
+     1,
+     0
+    ],
+    "rowcount": 4,
+    "data": [
+     {
+      "channel": "Online",
+      "count": 2505
+     },
+     {
+      "channel": "Partner",
+      "count": 693
+     },
+     {
+      "channel": "Retail",
+      "count": 1757
+     },
+     {
+      "channel": null,
+      "count": 45
+     }
+    ],
+    "applied_filters": [],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "boolean dimension",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "is_returned"
+    ],
+    "metrics": [
+     "count"
+    ],
+    "filters": []
+   },
+   "expected": {
+    "colnames": [
+     "is_returned",
+     "count"
+    ],
+    "coltypes": [
+     3,
+     0
+    ],
+    "rowcount": 2,
+    "data": [
+     {
+      "is_returned": false,
+      "count": 4721
+     },
+     {
+      "is_returned": true,
+      "count": 279
+     }
+    ],
+    "applied_filters": [],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "numeric dimension",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "quantity"
+    ],
+    "metrics": [
+     "count"
+    ],
+    "filters": []
+   },
+   "expected": {
+    "colnames": [
+     "quantity",
+     "count"
+    ],
+    "coltypes": [
+     0,
+     0
+    ],
+    "rowcount": 20,
+    "data": [
+     {
+      "quantity": 1,
+      "count": 233
+     },
+     {
+      "quantity": 2,
+      "count": 269
+     },
+     {
+      "quantity": 3,
+      "count": 226
+     },
+     {
+      "quantity": 4,
+      "count": 237
+     },
+     {
+      "quantity": 5,
+      "count": 253
+     },
+     {
+      "quantity": 6,
+      "count": 258
+     },
+     {
+      "quantity": 7,
+      "count": 256
+     },
+     {
+      "quantity": 8,
+      "count": 254
+     },
+     {
+      "quantity": 9,
+      "count": 262
+     },
+     {
+      "quantity": 10,
+      "count": 257
+     },
+     {
+      "quantity": 11,
+      "count": 239
+     },
+     {
+      "quantity": 12,
+      "count": 279
+     },
+     {
+      "quantity": 13,
+      "count": 264
+     },
+     {
+      "quantity": 14,
+      "count": 269
+     },
+     {
+      "quantity": 15,
+      "count": 248
+     },
+     {
+      "quantity": 16,
+      "count": 212
+     },
+     {
+      "quantity": 17,
+      "count": 233
+     },
+     {
+      "quantity": 18,
+      "count": 248
+     },
+     {
+      "quantity": 19,
+      "count": 255
+     },
+     {
+      "quantity": 20,
+      "count": 248
+     }
+    ],
+    "applied_filters": [],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "distinct values without metrics",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "product_line"
+    ],
+    "metrics": [],
+    "filters": []
+   },
+   "expected": {
+    "colnames": [
+     "product_line"
+    ],
+    "coltypes": [
+     1
+    ],
+    "rowcount": 6,
+    "data": [
+     {
+      "product_line": "Classic Cars"
+     },
+     {
+      "product_line": "Motorcycles"
+     },
+     {
+      "product_line": "Planes"
+     },
+     {
+      "product_line": "Ships"
+     },
+     {
+      "product_line": "Trains"
+     },
+     {
+      "product_line": "Trucks and Buses"
+     }
+    ],
+    "applied_filters": [],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "pivot cells region x channel",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "region",
+     "channel"
+    ],
+    "metrics": [
+     "total_revenue",
+     "avg_order_value"
+    ],
+    "filters": []
+   },
+   "expected": {
+    "colnames": [
+     "region",
+     "channel",
+     "total_revenue",
+     "avg_order_value"
+    ],
+    "coltypes": [
+     1,
+     1,
+     0,
+     0
+    ],
+    "rowcount": 16,
+    "data": [
+     {
+      "region": "AMER",
+      "channel": "Online",
+      "total_revenue": 710864.25,
+      "avg_order_value": 929.234313725491
+     },
+     {
+      "region": "AMER",
+      "channel": "Partner",
+      "total_revenue": 199825.42,
+      "avg_order_value": 925.117685185185
+     },
+     {
+      "region": "AMER",
+      "channel": "Retail",
+      "total_revenue": 520650.769999999,
+      "avg_order_value": 943.207916666665
+     },
+     {
+      "region": "AMER",
+      "channel": null,
+      "total_revenue": 8869.6,
+      "avg_order_value": 739.133333333333
+     },
+     {
+      "region": "APAC",
+      "channel": "Online",
+      "total_revenue": 498872.09,
+      "avg_order_value": 910.35052919708
+     },
+     {
+      "region": "APAC",
+      "channel": "Partner",
+      "total_revenue": 138888.09,
+      "avg_order_value": 879.038544303798
+     },
+     {
+      "region": "APAC",
+      "channel": "Retail",
+      "total_revenue": 373898.24,
+      "avg_order_value": 941.809168765743
+     },
+     {
+      "region": "APAC",
+      "channel": null,
+      "total_revenue": 6374.24,
+      "avg_order_value": 637.424
+     },
+     {
+      "region": "EMEA",
+      "channel": "Online",
+      "total_revenue": 787470.169999999,
+      "avg_order_value": 917.7974009324
+     },
+     {
+      "region": "EMEA",
+      "channel": "Partner",
+      "total_revenue": 194463.67,
+      "avg_order_value": 849.186331877729
+     },
+     {
+      "region": "EMEA",
+      "channel": "Retail",
+      "total_revenue": 530244.39,
+      "avg_order_value": 923.770714285714
+     },
+     {
+      "region": "EMEA",
+      "channel": null,
+      "total_revenue": 16264.27,
+      "avg_order_value": 856.014210526316
+     },
+     {
+      "region": "LATAM",
+      "channel": "Online",
+      "total_revenue": 309722.9,
+      "avg_order_value": 927.314071856288
+     },
+     {
+      "region": "LATAM",
+      "channel": "Partner",
+      "total_revenue": 90226.59,
+      "avg_order_value": 1002.51766666667
+     },
+     {
+      "region": "LATAM",
+      "channel": "Retail",
+      "total_revenue": 212816.53,
+      "avg_order_value": 909.47235042735
+     },
+     {
+      "region": "LATAM",
+      "channel": null,
+      "total_revenue": 4468.66,
+      "avg_order_value": 1117.165
+     }
+    ],
+    "applied_filters": [],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "filter ==",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "country"
+    ],
+    "metrics": [
+     "count"
+    ],
+    "filters": [
+     {
+      "col": "region",
+      "op": "==",
+      "val": "EMEA"
+     }
+    ]
+   },
+   "expected": {
+    "colnames": [
+     "country",
+     "count"
+    ],
+    "coltypes": [
+     1,
+     0
+    ],
+    "rowcount": 5,
+    "data": [
+     {
+      "country": "France",
+      "count": 333
+     },
+     {
+      "country": "Germany",
+      "count": 329
+     },
+     {
+      "country": "Italy",
+      "count": 335
+     },
+     {
+      "country": "Spain",
+      "count": 328
+     },
+     {
+      "country": "United Kingdom",
+      "count": 355
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "region"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "filter != excludes NULL",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [],
+    "metrics": [
+     "count"
+    ],
+    "filters": [
+     {
+      "col": "channel",
+      "op": "!=",
+      "val": "Online"
+     }
+    ]
+   },
+   "expected": {
+    "colnames": [
+     "count"
+    ],
+    "coltypes": [
+     0
+    ],
+    "rowcount": 1,
+    "data": [
+     {
+      "count": 2450
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "channel"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "filter == NULL matches nothing",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [],
+    "metrics": [
+     "count"
+    ],
+    "filters": [
+     {
+      "col": "region",
+      "op": "==",
+      "val": null
+     }
+    ]
+   },
+   "expected": {
+    "colnames": [
+     "count"
+    ],
+    "coltypes": [
+     0
+    ],
+    "rowcount": 1,
+    "data": [
+     {
+      "count": 0
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "region"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "numeric comparisons",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "region"
+    ],
+    "metrics": [
+     "count"
+    ],
+    "filters": [
+     {
+      "col": "revenue",
+      "op": ">",
+      "val": 500
+     },
+     {
+      "col": "revenue",
+      "op": "<=",
+      "val": "1500.5"
+     },
+     {
+      "col": "quantity",
+      "op": ">=",
+      "val": 3
+     },
+     {
+      "col": "quantity",
+      "op": "<",
+      "val": 18
+     }
+    ]
+   },
+   "expected": {
+    "colnames": [
+     "region",
+     "count"
+    ],
+    "coltypes": [
+     1,
+     0
+    ],
+    "rowcount": 4,
+    "data": [
+     {
+      "region": "AMER",
+      "count": 786
+     },
+     {
+      "region": "APAC",
+      "count": 547
+     },
+     {
+      "region": "EMEA",
+      "count": 854
+     },
+     {
+      "region": "LATAM",
+      "count": 327
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "revenue"
+     },
+     {
+      "column": "quantity"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "string comparison",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "country"
+    ],
+    "metrics": [
+     "count"
+    ],
+    "filters": [
+     {
+      "col": "country",
+      "op": ">",
+      "val": "J"
+     }
+    ]
+   },
+   "expected": {
+    "colnames": [
+     "country",
+     "count"
+    ],
+    "coltypes": [
+     1,
+     0
+    ],
+    "rowcount": 6,
+    "data": [
+     {
+      "country": "Japan",
+      "count": 282
+     },
+     {
+      "country": "Mexico",
+      "count": 181
+     },
+     {
+      "country": "Singapore",
+      "count": 285
+     },
+     {
+      "country": "Spain",
+      "count": 328
+     },
+     {
+      "country": "United Kingdom",
+      "count": 355
+     },
+     {
+      "country": "United States",
+      "count": 789
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "country"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "IN and NOT IN",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "country"
+    ],
+    "metrics": [
+     "count"
+    ],
+    "filters": [
+     {
+      "col": "region",
+      "op": "IN",
+      "val": [
+       "EMEA",
+       "AMER"
+      ]
+     },
+     {
+      "col": "country",
+      "op": "NOT IN",
+      "val": [
+       "Germany"
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "colnames": [
+     "country",
+     "count"
+    ],
+    "coltypes": [
+     1,
+     0
+    ],
+    "rowcount": 6,
+    "data": [
+     {
+      "country": "Canada",
+      "count": 756
+     },
+     {
+      "country": "France",
+      "count": 333
+     },
+     {
+      "country": "Italy",
+      "count": 335
+     },
+     {
+      "country": "Spain",
+      "count": 328
+     },
+     {
+      "country": "United Kingdom",
+      "count": 355
+     },
+     {
+      "country": "United States",
+      "count": 789
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "region"
+     },
+     {
+      "column": "country"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "NOT IN excludes NULL",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [],
+    "metrics": [
+     "count"
+    ],
+    "filters": [
+     {
+      "col": "channel",
+      "op": "NOT IN",
+      "val": [
+       "Online",
+       "Retail"
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "colnames": [
+     "count"
+    ],
+    "coltypes": [
+     0
+    ],
+    "rowcount": 1,
+    "data": [
+     {
+      "count": 693
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "channel"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "IN with coerced numbers",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "quantity"
+    ],
+    "metrics": [
+     "count"
+    ],
+    "filters": [
+     {
+      "col": "quantity",
+      "op": "IN",
+      "val": [
+       "5",
+       7,
+       11
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "colnames": [
+     "quantity",
+     "count"
+    ],
+    "coltypes": [
+     0,
+     0
+    ],
+    "rowcount": 3,
+    "data": [
+     {
+      "quantity": 5,
+      "count": 253
+     },
+     {
+      "quantity": 7,
+      "count": 256
+     },
+     {
+      "quantity": 11,
+      "count": 239
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "quantity"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "IN with an empty list",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [],
+    "metrics": [
+     "count"
+    ],
+    "filters": [
+     {
+      "col": "region",
+      "op": "IN",
+      "val": []
+     }
+    ]
+   },
+   "expected": {
+    "colnames": [
+     "count"
+    ],
+    "coltypes": [
+     0
+    ],
+    "rowcount": 1,
+    "data": [
+     {
+      "count": 0
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "region"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "LIKE with % and _",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "country"
+    ],
+    "metrics": [
+     "count"
+    ],
+    "filters": [
+     {
+      "col": "country",
+      "op": "LIKE",
+      "val": "%a_a%"
+     }
+    ]
+   },
+   "expected": {
+    "colnames": [
+     "country",
+     "count"
+    ],
+    "coltypes": [
+     1,
+     0
+    ],
+    "rowcount": 2,
+    "data": [
+     {
+      "country": "Canada",
+      "count": 756
+     },
+     {
+      "country": "Japan",
+      "count": 282
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "country"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "LIKE is case sensitive",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "country"
+    ],
+    "metrics": [
+     "count"
+    ],
+    "filters": [
+     {
+      "col": "country",
+      "op": "LIKE",
+      "val": "c%"
+     }
+    ]
+   },
+   "expected": {
+    "colnames": [
+     "country",
+     "count"
+    ],
+    "coltypes": [
+     1,
+     0
+    ],
+    "rowcount": 0,
+    "data": [],
+    "applied_filters": [
+     {
+      "column": "country"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "NOT LIKE",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "product_line"
+    ],
+    "metrics": [
+     "count"
+    ],
+    "filters": [
+     {
+      "col": "product_line",
+      "op": "NOT LIKE",
+      "val": "%s"
+     }
+    ]
+   },
+   "expected": {
+    "colnames": [
+     "product_line",
+     "count"
+    ],
+    "coltypes": [
+     1,
+     0
+    ],
+    "rowcount": 0,
+    "data": [],
+    "applied_filters": [
+     {
+      "column": "product_line"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "ILIKE",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "country"
+    ],
+    "metrics": [
+     "count"
+    ],
+    "filters": [
+     {
+      "col": "country",
+      "op": "ILIKE",
+      "val": "%AN%"
+     }
+    ]
+   },
+   "expected": {
+    "colnames": [
+     "country",
+     "count"
+    ],
+    "coltypes": [
+     1,
+     0
+    ],
+    "rowcount": 4,
+    "data": [
+     {
+      "country": "Canada",
+      "count": 756
+     },
+     {
+      "country": "France",
+      "count": 333
+     },
+     {
+      "country": "Germany",
+      "count": 329
+     },
+     {
+      "country": "Japan",
+      "count": 282
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "country"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "NOT ILIKE",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "country"
+    ],
+    "metrics": [
+     "count"
+    ],
+    "filters": [
+     {
+      "col": "country",
+      "op": "NOT ILIKE",
+      "val": "u%"
+     }
+    ]
+   },
+   "expected": {
+    "colnames": [
+     "country",
+     "count"
+    ],
+    "coltypes": [
+     1,
+     0
+    ],
+    "rowcount": 13,
+    "data": [
+     {
+      "country": "Argentina",
+      "count": 158
+     },
+     {
+      "country": "Australia",
+      "count": 288
+     },
+     {
+      "country": "Brazil",
+      "count": 158
+     },
+     {
+      "country": "Canada",
+      "count": 756
+     },
+     {
+      "country": "Chile",
+      "count": 165
+     },
+     {
+      "country": "France",
+      "count": 333
+     },
+     {
+      "country": "Germany",
+      "count": 329
+     },
+     {
+      "country": "India",
+      "count": 258
+     },
+     {
+      "country": "Italy",
+      "count": 335
+     },
+     {
+      "country": "Japan",
+      "count": 282
+     },
+     {
+      "country": "Mexico",
+      "count": 181
+     },
+     {
+      "country": "Singapore",
+      "count": 285
+     },
+     {
+      "country": "Spain",
+      "count": 328
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "country"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "IS NULL and IS NOT NULL",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "region"
+    ],
+    "metrics": [
+     "count"
+    ],
+    "filters": [
+     {
+      "col": "channel",
+      "op": "IS NULL"
+     },
+     {
+      "col": "country",
+      "op": "IS NOT NULL"
+     }
+    ]
+   },
+   "expected": {
+    "colnames": [
+     "region",
+     "count"
+    ],
+    "coltypes": [
+     1,
+     0
+    ],
+    "rowcount": 4,
+    "data": [
+     {
+      "region": "AMER",
+      "count": 12
+     },
+     {
+      "region": "APAC",
+      "count": 10
+     },
+     {
+      "region": "EMEA",
+      "count": 19
+     },
+     {
+      "region": "LATAM",
+      "count": 4
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "channel"
+     },
+     {
+      "column": "country"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "IS TRUE",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "region"
+    ],
+    "metrics": [
+     "count",
+     "total_revenue"
+    ],
+    "filters": [
+     {
+      "col": "is_returned",
+      "op": "IS TRUE"
+     }
+    ]
+   },
+   "expected": {
+    "colnames": [
+     "region",
+     "count",
+     "total_revenue"
+    ],
+    "coltypes": [
+     1,
+     0,
+     0
+    ],
+    "rowcount": 4,
+    "data": [
+     {
+      "region": "AMER",
+      "count": 99,
+      "total_revenue": 86866.75
+     },
+     {
+      "region": "APAC",
+      "count": 62,
+      "total_revenue": 53020.12
+     },
+     {
+      "region": "EMEA",
+      "count": 84,
+      "total_revenue": 78893.29
+     },
+     {
+      "region": "LATAM",
+      "count": 34,
+      "total_revenue": 31478.92
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "is_returned"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "IS FALSE",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [],
+    "metrics": [
+     "count"
+    ],
+    "filters": [
+     {
+      "col": "is_returned",
+      "op": "IS FALSE"
+     }
+    ]
+   },
+   "expected": {
+    "colnames": [
+     "count"
+    ],
+    "coltypes": [
+     0
+    ],
+    "rowcount": 1,
+    "data": [
+     {
+      "count": 4721
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "is_returned"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "TEMPORAL_RANGE filter",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "region"
+    ],
+    "metrics": [
+     "count"
+    ],
+    "filters": [
+     {
+      "col": "order_date",
+      "op": "TEMPORAL_RANGE",
+      "val": "2025-01-01 : 2025-04-01"
+     }
+    ]
+   },
+   "expected": {
+    "colnames": [
+     "region",
+     "count"
+    ],
+    "coltypes": [
+     1,
+     0
+    ],
+    "rowcount": 4,
+    "data": [
+     {
+      "region": "AMER",
+      "count": 194
+     },
+     {
+      "region": "APAC",
+      "count": 133
+     },
+     {
+      "region": "EMEA",
+      "count": 206
+     },
+     {
+      "region": "LATAM",
+      "count": 70
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "order_date"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": 1735689600000,
+    "to_dttm": 1743465600000
+   }
+  },
+  {
+   "name": "temporal comparison with a date string",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [],
+    "metrics": [
+     "count"
+    ],
+    "filters": [
+     {
+      "col": "order_date",
+      "op": ">=",
+      "val": "2026-06-01"
+     }
+    ]
+   },
+   "expected": {
+    "colnames": [
+     "count"
+    ],
+    "coltypes": [
+     0
+    ],
+    "rowcount": 1,
+    "data": [
+     {
+      "count": 252
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "order_date"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "extra filters: unknown column rejected, known applied",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "region"
+    ],
+    "metrics": [
+     "count"
+    ],
+    "filters": [
+     {
+      "col": "warehouse",
+      "op": "IN",
+      "val": [
+       "Berlin"
+      ],
+      "isExtra": true
+     },
+     {
+      "col": "channel",
+      "op": "==",
+      "val": "Online",
+      "isExtra": true
+     }
+    ]
+   },
+   "expected": {
+    "colnames": [
+     "region",
+     "count"
+    ],
+    "coltypes": [
+     1,
+     0
+    ],
+    "rowcount": 4,
+    "data": [
+     {
+      "region": "AMER",
+      "count": 765
+     },
+     {
+      "region": "APAC",
+      "count": 548
+     },
+     {
+      "region": "EMEA",
+      "count": 858
+     },
+     {
+      "region": "LATAM",
+      "count": 334
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "channel"
+     }
+    ],
+    "rejected_filters": [
+     {
+      "column": "warehouse",
+      "reason": "not_in_datasource"
+     }
+    ],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "no rows match (grouped)",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "region"
+    ],
+    "metrics": [
+     "count"
+    ],
+    "filters": [
+     {
+      "col": "region",
+      "op": "==",
+      "val": "Nowhere"
+     }
+    ]
+   },
+   "expected": {
+    "colnames": [
+     "region",
+     "count"
+    ],
+    "coltypes": [
+     1,
+     0
+    ],
+    "rowcount": 0,
+    "data": [],
+    "applied_filters": [
+     {
+      "column": "region"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "no rows match (totals)",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [],
+    "metrics": [
+     "count",
+     "total_revenue",
+     {
+      "expressionType": "SIMPLE",
+      "aggregate": "MAX",
+      "column": {
+       "column_name": "quantity"
+      },
+      "label": "MAX(quantity)",
+      "hasCustomLabel": false,
+      "optionName": "metric_11"
+     }
+    ],
+    "filters": [
+     {
+      "col": "region",
+      "op": "==",
+      "val": "Nowhere"
+     }
+    ]
+   },
+   "expected": {
+    "colnames": [
+     "count",
+     "total_revenue",
+     "MAX(quantity)"
+    ],
+    "coltypes": [
+     0,
+     0,
+     0
+    ],
+    "rowcount": 1,
+    "data": [
+     {
+      "count": 0,
+      "total_revenue": null,
+      "MAX(quantity)": null
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "region"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "time range Last day",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [],
+    "metrics": [
+     "count",
+     "total_revenue"
+    ],
+    "filters": [],
+    "granularity": "order_date",
+    "time_range": "Last day"
+   },
+   "expected": {
+    "colnames": [
+     "count",
+     "total_revenue"
+    ],
+    "coltypes": [
+     0,
+     0
+    ],
+    "rowcount": 1,
+    "data": [
+     {
+      "count": 5,
+      "total_revenue": 4563.41
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "order_date"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": 1782691200000,
+    "to_dttm": 1782777600000
+   }
+  },
+  {
+   "name": "time range Last week",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [],
+    "metrics": [
+     "count",
+     "total_revenue"
+    ],
+    "filters": [],
+    "granularity": "order_date",
+    "time_range": "Last week"
+   },
+   "expected": {
+    "colnames": [
+     "count",
+     "total_revenue"
+    ],
+    "coltypes": [
+     0,
+     0
+    ],
+    "rowcount": 1,
+    "data": [
+     {
+      "count": 58,
+      "total_revenue": 59016.77
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "order_date"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": 1782172800000,
+    "to_dttm": 1782777600000
+   }
+  },
+  {
+   "name": "time range Last month",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [],
+    "metrics": [
+     "count",
+     "total_revenue"
+    ],
+    "filters": [],
+    "granularity": "order_date",
+    "time_range": "Last month"
+   },
+   "expected": {
+    "colnames": [
+     "count",
+     "total_revenue"
+    ],
+    "coltypes": [
+     0,
+     0
+    ],
+    "rowcount": 1,
+    "data": [
+     {
+      "count": 272,
+      "total_revenue": 261823.18
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "order_date"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": 1780099200000,
+    "to_dttm": 1782777600000
+   }
+  },
+  {
+   "name": "time range Last quarter",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [],
+    "metrics": [
+     "count",
+     "total_revenue"
+    ],
+    "filters": [],
+    "granularity": "order_date",
+    "time_range": "Last quarter"
+   },
+   "expected": {
+    "colnames": [
+     "count",
+     "total_revenue"
+    ],
+    "coltypes": [
+     0,
+     0
+    ],
+    "rowcount": 1,
+    "data": [
+     {
+      "count": 771,
+      "total_revenue": 734097.39
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "order_date"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": 1774828800000,
+    "to_dttm": 1782777600000
+   }
+  },
+  {
+   "name": "time range Last year",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [],
+    "metrics": [
+     "count",
+     "total_revenue"
+    ],
+    "filters": [],
+    "granularity": "order_date",
+    "time_range": "Last year"
+   },
+   "expected": {
+    "colnames": [
+     "count",
+     "total_revenue"
+    ],
+    "coltypes": [
+     0,
+     0
+    ],
+    "rowcount": 1,
+    "data": [
+     {
+      "count": 2824,
+      "total_revenue": 2614774.56
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "order_date"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": 1751241600000,
+    "to_dttm": 1782777600000
+   }
+  },
+  {
+   "name": "time range Last 3 days",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [],
+    "metrics": [
+     "count",
+     "total_revenue"
+    ],
+    "filters": [],
+    "granularity": "order_date",
+    "time_range": "Last 3 days"
+   },
+   "expected": {
+    "colnames": [
+     "count",
+     "total_revenue"
+    ],
+    "coltypes": [
+     0,
+     0
+    ],
+    "rowcount": 1,
+    "data": [
+     {
+      "count": 22,
+      "total_revenue": 23182.75
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "order_date"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": 1782518400000,
+    "to_dttm": 1782777600000
+   }
+  },
+  {
+   "name": "time range Last 2 weeks",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [],
+    "metrics": [
+     "count",
+     "total_revenue"
+    ],
+    "filters": [],
+    "granularity": "order_date",
+    "time_range": "Last 2 weeks"
+   },
+   "expected": {
+    "colnames": [
+     "count",
+     "total_revenue"
+    ],
+    "coltypes": [
+     0,
+     0
+    ],
+    "rowcount": 1,
+    "data": [
+     {
+      "count": 127,
+      "total_revenue": 122309.12
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "order_date"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": 1781568000000,
+    "to_dttm": 1782777600000
+   }
+  },
+  {
+   "name": "time range explicit",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "region"
+    ],
+    "metrics": [
+     "count"
+    ],
+    "filters": [],
+    "time_range": "2025-01-01 : 2025-07-01"
+   },
+   "expected": {
+    "colnames": [
+     "region",
+     "count"
+    ],
+    "coltypes": [
+     1,
+     0
+    ],
+    "rowcount": 4,
+    "data": [
+     {
+      "region": "AMER",
+      "count": 390
+     },
+     {
+      "region": "APAC",
+      "count": 264
+     },
+     {
+      "region": "EMEA",
+      "count": 396
+     },
+     {
+      "region": "LATAM",
+      "count": 152
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "order_date"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": 1735689600000,
+    "to_dttm": 1751328000000
+   }
+  },
+  {
+   "name": "time range open start",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [],
+    "metrics": [
+     "count"
+    ],
+    "filters": [],
+    "time_range": " : 2024-12-31"
+   },
+   "expected": {
+    "colnames": [
+     "count"
+    ],
+    "coltypes": [
+     0
+    ],
+    "rowcount": 1,
+    "data": [
+     {
+      "count": 976
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "order_date"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": 1735603200000
+   }
+  },
+  {
+   "name": "time range open end with relative start",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [],
+    "metrics": [
+     "count"
+    ],
+    "filters": [],
+    "time_range": "45 days ago : "
+   },
+   "expected": {
+    "colnames": [
+     "count"
+    ],
+    "coltypes": [
+     0
+    ],
+    "rowcount": 1,
+    "data": [
+     {
+      "count": 381
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "order_date"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": 1778889600000,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "time range and TEMPORAL_RANGE intersect",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [],
+    "metrics": [
+     "count"
+    ],
+    "filters": [
+     {
+      "col": "order_date",
+      "op": "TEMPORAL_RANGE",
+      "val": "2026-01-01 : 2026-03-01"
+     }
+    ],
+    "time_range": "Last year"
+   },
+   "expected": {
+    "colnames": [
+     "count"
+    ],
+    "coltypes": [
+     0
+    ],
+    "rowcount": 1,
+    "data": [
+     {
+      "count": 427
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "order_date"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": 1767225600000,
+    "to_dttm": 1772323200000
+   }
+  },
+  {
+   "name": "time grain P1D",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "order_date"
+    ],
+    "metrics": [
+     "count",
+     {
+      "expressionType": "SIMPLE",
+      "aggregate": "SUM",
+      "column": {
+       "column_name": "revenue"
+      },
+      "label": "SUM(revenue)",
+      "hasCustomLabel": false,
+      "optionName": "metric_12"
+     }
+    ],
+    "filters": [],
+    "time_grain": "P1D",
+    "time_range": "2025-12-01 : 2026-06-30",
+    "orderby": [
+     [
+      "order_date",
+      true
+     ]
+    ],
+    "is_timeseries": true
+   },
+   "expected": {
+    "colnames": [
+     "order_date",
+     "count",
+     "SUM(revenue)"
+    ],
+    "coltypes": [
+     2,
+     0,
+     0
+    ],
+    "rowcount": 211,
+    "data": [
+     {
+      "order_date": 1764547200000,
+      "count": 9,
+      "SUM(revenue)": 5617.47
+     },
+     {
+      "order_date": 1764633600000,
+      "count": 8,
+      "SUM(revenue)": 10369.23
+     },
+     {
+      "order_date": 1764720000000,
+      "count": 4,
+      "SUM(revenue)": 4763.16
+     },
+     {
+      "order_date": 1764806400000,
+      "count": 9,
+      "SUM(revenue)": 6468.03
+     },
+     {
+      "order_date": 1764892800000,
+      "count": 7,
+      "SUM(revenue)": 6626.46
+     },
+     {
+      "order_date": 1764979200000,
+      "count": 8,
+      "SUM(revenue)": 8935.99
+     },
+     {
+      "order_date": 1765065600000,
+      "count": 9,
+      "SUM(revenue)": 8268.86
+     },
+     {
+      "order_date": 1765152000000,
+      "count": 6,
+      "SUM(revenue)": 4142.75
+     },
+     {
+      "order_date": 1765238400000,
+      "count": 10,
+      "SUM(revenue)": 9650.25
+     },
+     {
+      "order_date": 1765324800000,
+      "count": 12,
+      "SUM(revenue)": 12962.56
+     },
+     {
+      "order_date": 1765411200000,
+      "count": 9,
+      "SUM(revenue)": 8595.85
+     },
+     {
+      "order_date": 1765497600000,
+      "count": 8,
+      "SUM(revenue)": 7590.13
+     },
+     {
+      "order_date": 1765584000000,
+      "count": 13,
+      "SUM(revenue)": 13218.56
+     },
+     {
+      "order_date": 1765670400000,
+      "count": 6,
+      "SUM(revenue)": 5117.14
+     },
+     {
+      "order_date": 1765756800000,
+      "count": 7,
+      "SUM(revenue)": 5402.94
+     },
+     {
+      "order_date": 1765843200000,
+      "count": 8,
+      "SUM(revenue)": 6086.12
+     },
+     {
+      "order_date": 1765929600000,
+      "count": 11,
+      "SUM(revenue)": 12513.2
+     },
+     {
+      "order_date": 1766016000000,
+      "count": 9,
+      "SUM(revenue)": 4442.21
+     },
+     {
+      "order_date": 1766102400000,
+      "count": 10,
+      "SUM(revenue)": 7843.81
+     },
+     {
+      "order_date": 1766188800000,
+      "count": 10,
+      "SUM(revenue)": 11380.42
+     },
+     {
+      "order_date": 1766275200000,
+      "count": 7,
+      "SUM(revenue)": 8689.9
+     },
+     {
+      "order_date": 1766361600000,
+      "count": 5,
+      "SUM(revenue)": 4920.2
+     },
+     {
+      "order_date": 1766448000000,
+      "count": 6,
+      "SUM(revenue)": 3882.4
+     },
+     {
+      "order_date": 1766534400000,
+      "count": 5,
+      "SUM(revenue)": 4125.73
+     },
+     {
+      "order_date": 1766620800000,
+      "count": 8,
+      "SUM(revenue)": 5986.12
+     },
+     {
+      "order_date": 1766707200000,
+      "count": 9,
+      "SUM(revenue)": 5746.77
+     },
+     {
+      "order_date": 1766793600000,
+      "count": 8,
+      "SUM(revenue)": 5945.44
+     },
+     {
+      "order_date": 1766880000000,
+      "count": 11,
+      "SUM(revenue)": 10199.47
+     },
+     {
+      "order_date": 1766966400000,
+      "count": 1,
+      "SUM(revenue)": 647.35
+     },
+     {
+      "order_date": 1767052800000,
+      "count": 8,
+      "SUM(revenue)": 7195.41
+     },
+     {
+      "order_date": 1767139200000,
+      "count": 10,
+      "SUM(revenue)": 8134.76
+     },
+     {
+      "order_date": 1767225600000,
+      "count": 12,
+      "SUM(revenue)": 11698.65
+     },
+     {
+      "order_date": 1767312000000,
+      "count": 7,
+      "SUM(revenue)": 7729.77
+     },
+     {
+      "order_date": 1767398400000,
+      "count": 5,
+      "SUM(revenue)": 4110.76
+     },
+     {
+      "order_date": 1767484800000,
+      "count": 10,
+      "SUM(revenue)": 6692.32
+     },
+     {
+      "order_date": 1767571200000,
+      "count": 8,
+      "SUM(revenue)": 3694.51
+     },
+     {
+      "order_date": 1767657600000,
+      "count": 4,
+      "SUM(revenue)": 3943.03
+     },
+     {
+      "order_date": 1767744000000,
+      "count": 15,
+      "SUM(revenue)": 15054.31
+     },
+     {
+      "order_date": 1767830400000,
+      "count": 7,
+      "SUM(revenue)": 5651
+     },
+     {
+      "order_date": 1767916800000,
+      "count": 6,
+      "SUM(revenue)": 7707.88
+     },
+     {
+      "order_date": 1768003200000,
+      "count": 5,
+      "SUM(revenue)": 5283.36
+     },
+     {
+      "order_date": 1768089600000,
+      "count": 7,
+      "SUM(revenue)": 6712.79
+     },
+     {
+      "order_date": 1768176000000,
+      "count": 6,
+      "SUM(revenue)": 8547.98
+     },
+     {
+      "order_date": 1768262400000,
+      "count": 2,
+      "SUM(revenue)": 861.7
+     },
+     {
+      "order_date": 1768348800000,
+      "count": 4,
+      "SUM(revenue)": 1896.93
+     },
+     {
+      "order_date": 1768435200000,
+      "count": 13,
+      "SUM(revenue)": 9274.59
+     },
+     {
+      "order_date": 1768521600000,
+      "count": 4,
+      "SUM(revenue)": 5630.38
+     },
+     {
+      "order_date": 1768608000000,
+      "count": 8,
+      "SUM(revenue)": 7406.76
+     },
+     {
+      "order_date": 1768694400000,
+      "count": 5,
+      "SUM(revenue)": 4746.1
+     },
+     {
+      "order_date": 1768780800000,
+      "count": 10,
+      "SUM(revenue)": 9317.86
+     },
+     {
+      "order_date": 1768867200000,
+      "count": 6,
+      "SUM(revenue)": 4188.23
+     },
+     {
+      "order_date": 1768953600000,
+      "count": 9,
+      "SUM(revenue)": 8620.58
+     },
+     {
+      "order_date": 1769040000000,
+      "count": 15,
+      "SUM(revenue)": 15595.36
+     },
+     {
+      "order_date": 1769126400000,
+      "count": 8,
+      "SUM(revenue)": 8672.85
+     },
+     {
+      "order_date": 1769212800000,
+      "count": 7,
+      "SUM(revenue)": 7191.38
+     },
+     {
+      "order_date": 1769299200000,
+      "count": 9,
+      "SUM(revenue)": 8422.8
+     },
+     {
+      "order_date": 1769385600000,
+      "count": 4,
+      "SUM(revenue)": 2566.46
+     },
+     {
+      "order_date": 1769472000000,
+      "count": 5,
+      "SUM(revenue)": 4266.68
+     },
+     {
+      "order_date": 1769558400000,
+      "count": 6,
+      "SUM(revenue)": 7154.93
+     },
+     {
+      "order_date": 1769644800000,
+      "count": 6,
+      "SUM(revenue)": 7332.52
+     },
+     {
+      "order_date": 1769731200000,
+      "count": 10,
+      "SUM(revenue)": 8739.52
+     },
+     {
+      "order_date": 1769817600000,
+      "count": 6,
+      "SUM(revenue)": 5339.78
+     },
+     {
+      "order_date": 1769904000000,
+      "count": 7,
+      "SUM(revenue)": 3216.42
+     },
+     {
+      "order_date": 1769990400000,
+      "count": 5,
+      "SUM(revenue)": 3795.1
+     },
+     {
+      "order_date": 1770076800000,
+      "count": 6,
+      "SUM(revenue)": 4661.35
+     },
+     {
+      "order_date": 1770163200000,
+      "count": 7,
+      "SUM(revenue)": 3506.46
+     },
+     {
+      "order_date": 1770249600000,
+      "count": 8,
+      "SUM(revenue)": 5194
+     },
+     {
+      "order_date": 1770336000000,
+      "count": 6,
+      "SUM(revenue)": 8528.88
+     },
+     {
+      "order_date": 1770422400000,
+      "count": 4,
+      "SUM(revenue)": 4616.04
+     },
+     {
+      "order_date": 1770508800000,
+      "count": 4,
+      "SUM(revenue)": 6387.12
+     },
+     {
+      "order_date": 1770595200000,
+      "count": 5,
+      "SUM(revenue)": 6502.32
+     },
+     {
+      "order_date": 1770681600000,
+      "count": 6,
+      "SUM(revenue)": 7033.9
+     },
+     {
+      "order_date": 1770768000000,
+      "count": 5,
+      "SUM(revenue)": 5683.58
+     },
+     {
+      "order_date": 1770854400000,
+      "count": 7,
+      "SUM(revenue)": 4868.49
+     },
+     {
+      "order_date": 1770940800000,
+      "count": 9,
+      "SUM(revenue)": 5765.41
+     },
+     {
+      "order_date": 1771027200000,
+      "count": 8,
+      "SUM(revenue)": 5413.39
+     },
+     {
+      "order_date": 1771113600000,
+      "count": 3,
+      "SUM(revenue)": 2487.2
+     },
+     {
+      "order_date": 1771200000000,
+      "count": 7,
+      "SUM(revenue)": 4394.38
+     },
+     {
+      "order_date": 1771286400000,
+      "count": 8,
+      "SUM(revenue)": 6144.07
+     },
+     {
+      "order_date": 1771372800000,
+      "count": 7,
+      "SUM(revenue)": 5173.46
+     },
+     {
+      "order_date": 1771459200000,
+      "count": 14,
+      "SUM(revenue)": 14493.54
+     },
+     {
+      "order_date": 1771545600000,
+      "count": 10,
+      "SUM(revenue)": 10406.44
+     },
+     {
+      "order_date": 1771632000000,
+      "count": 11,
+      "SUM(revenue)": 7800.21
+     },
+     {
+      "order_date": 1771718400000,
+      "count": 9,
+      "SUM(revenue)": 9068.72
+     },
+     {
+      "order_date": 1771804800000,
+      "count": 6,
+      "SUM(revenue)": 6318.09
+     },
+     {
+      "order_date": 1771891200000,
+      "count": 6,
+      "SUM(revenue)": 7456
+     },
+     {
+      "order_date": 1771977600000,
+      "count": 9,
+      "SUM(revenue)": 9368.13
+     },
+     {
+      "order_date": 1772064000000,
+      "count": 7,
+      "SUM(revenue)": 7391.28
+     },
+     {
+      "order_date": 1772150400000,
+      "count": 7,
+      "SUM(revenue)": 6028.4
+     },
+     {
+      "order_date": 1772236800000,
+      "count": 7,
+      "SUM(revenue)": 4810.83
+     },
+     {
+      "order_date": 1772323200000,
+      "count": 5,
+      "SUM(revenue)": 3870.75
+     },
+     {
+      "order_date": 1772409600000,
+      "count": 13,
+      "SUM(revenue)": 10614.17
+     },
+     {
+      "order_date": 1772496000000,
+      "count": 14,
+      "SUM(revenue)": 13654
+     },
+     {
+      "order_date": 1772582400000,
+      "count": 4,
+      "SUM(revenue)": 3449.9
+     },
+     {
+      "order_date": 1772668800000,
+      "count": 6,
+      "SUM(revenue)": 4182.04
+     },
+     {
+      "order_date": 1772755200000,
+      "count": 8,
+      "SUM(revenue)": 8709.57
+     },
+     {
+      "order_date": 1772841600000,
+      "count": 6,
+      "SUM(revenue)": 3322.17
+     },
+     {
+      "order_date": 1772928000000,
+      "count": 6,
+      "SUM(revenue)": 6693.58
+     },
+     {
+      "order_date": 1773014400000,
+      "count": 7,
+      "SUM(revenue)": 5076.21
+     },
+     {
+      "order_date": 1773100800000,
+      "count": 10,
+      "SUM(revenue)": 10686.68
+     },
+     {
+      "order_date": 1773187200000,
+      "count": 10,
+      "SUM(revenue)": 9354.74
+     },
+     {
+      "order_date": 1773273600000,
+      "count": 9,
+      "SUM(revenue)": 7538.31
+     },
+     {
+      "order_date": 1773360000000,
+      "count": 6,
+      "SUM(revenue)": 3681.13
+     },
+     {
+      "order_date": 1773446400000,
+      "count": 5,
+      "SUM(revenue)": 3464.17
+     },
+     {
+      "order_date": 1773532800000,
+      "count": 6,
+      "SUM(revenue)": 6378.85
+     },
+     {
+      "order_date": 1773619200000,
+      "count": 7,
+      "SUM(revenue)": 5600.33
+     },
+     {
+      "order_date": 1773705600000,
+      "count": 8,
+      "SUM(revenue)": 10798.18
+     },
+     {
+      "order_date": 1773792000000,
+      "count": 9,
+      "SUM(revenue)": 8112.66
+     },
+     {
+      "order_date": 1773878400000,
+      "count": 11,
+      "SUM(revenue)": 9040.03
+     },
+     {
+      "order_date": 1773964800000,
+      "count": 8,
+      "SUM(revenue)": 6185.12
+     },
+     {
+      "order_date": 1774051200000,
+      "count": 7,
+      "SUM(revenue)": 7242.03
+     },
+     {
+      "order_date": 1774137600000,
+      "count": 8,
+      "SUM(revenue)": 6000.99
+     },
+     {
+      "order_date": 1774224000000,
+      "count": 7,
+      "SUM(revenue)": 4893.2
+     },
+     {
+      "order_date": 1774310400000,
+      "count": 7,
+      "SUM(revenue)": 7497.37
+     },
+     {
+      "order_date": 1774396800000,
+      "count": 6,
+      "SUM(revenue)": 6787.82
+     },
+     {
+      "order_date": 1774483200000,
+      "count": 5,
+      "SUM(revenue)": 6014.66
+     },
+     {
+      "order_date": 1774569600000,
+      "count": 6,
+      "SUM(revenue)": 6091.06
+     },
+     {
+      "order_date": 1774656000000,
+      "count": 5,
+      "SUM(revenue)": 4367.67
+     },
+     {
+      "order_date": 1774742400000,
+      "count": 7,
+      "SUM(revenue)": 6704.25
+     },
+     {
+      "order_date": 1774828800000,
+      "count": 11,
+      "SUM(revenue)": 7496.6
+     },
+     {
+      "order_date": 1774915200000,
+      "count": 10,
+      "SUM(revenue)": 8303.5
+     },
+     {
+      "order_date": 1775001600000,
+      "count": 9,
+      "SUM(revenue)": 6097.27
+     },
+     {
+      "order_date": 1775088000000,
+      "count": 12,
+      "SUM(revenue)": 9428.98
+     },
+     {
+      "order_date": 1775174400000,
+      "count": 6,
+      "SUM(revenue)": 4027.85
+     },
+     {
+      "order_date": 1775260800000,
+      "count": 6,
+      "SUM(revenue)": 6238.71
+     },
+     {
+      "order_date": 1775347200000,
+      "count": 9,
+      "SUM(revenue)": 9227.62
+     },
+     {
+      "order_date": 1775433600000,
+      "count": 17,
+      "SUM(revenue)": 15790.26
+     },
+     {
+      "order_date": 1775520000000,
+      "count": 5,
+      "SUM(revenue)": 5343.22
+     },
+     {
+      "order_date": 1775606400000,
+      "count": 7,
+      "SUM(revenue)": 7789.79
+     },
+     {
+      "order_date": 1775692800000,
+      "count": 8,
+      "SUM(revenue)": 8440.21
+     },
+     {
+      "order_date": 1775779200000,
+      "count": 8,
+      "SUM(revenue)": 7898.28
+     },
+     {
+      "order_date": 1775865600000,
+      "count": 6,
+      "SUM(revenue)": 8155.31
+     },
+     {
+      "order_date": 1775952000000,
+      "count": 11,
+      "SUM(revenue)": 13203.63
+     },
+     {
+      "order_date": 1776038400000,
+      "count": 10,
+      "SUM(revenue)": 9776.15
+     },
+     {
+      "order_date": 1776124800000,
+      "count": 15,
+      "SUM(revenue)": 13453.57
+     },
+     {
+      "order_date": 1776211200000,
+      "count": 9,
+      "SUM(revenue)": 6302.78
+     },
+     {
+      "order_date": 1776297600000,
+      "count": 3,
+      "SUM(revenue)": 1620.3
+     },
+     {
+      "order_date": 1776384000000,
+      "count": 6,
+      "SUM(revenue)": 3686.52
+     },
+     {
+      "order_date": 1776470400000,
+      "count": 9,
+      "SUM(revenue)": 9670.34
+     },
+     {
+      "order_date": 1776556800000,
+      "count": 9,
+      "SUM(revenue)": 7674.46
+     },
+     {
+      "order_date": 1776643200000,
+      "count": 10,
+      "SUM(revenue)": 11440.12
+     },
+     {
+      "order_date": 1776729600000,
+      "count": 6,
+      "SUM(revenue)": 4185.26
+     },
+     {
+      "order_date": 1776816000000,
+      "count": 12,
+      "SUM(revenue)": 11368.69
+     },
+     {
+      "order_date": 1776902400000,
+      "count": 5,
+      "SUM(revenue)": 5683.08
+     },
+     {
+      "order_date": 1776988800000,
+      "count": 9,
+      "SUM(revenue)": 11138.63
+     },
+     {
+      "order_date": 1777075200000,
+      "count": 11,
+      "SUM(revenue)": 9810.27
+     },
+     {
+      "order_date": 1777161600000,
+      "count": 7,
+      "SUM(revenue)": 10214.7
+     },
+     {
+      "order_date": 1777248000000,
+      "count": 3,
+      "SUM(revenue)": 4554.93
+     },
+     {
+      "order_date": 1777334400000,
+      "count": 14,
+      "SUM(revenue)": 10655.31
+     },
+     {
+      "order_date": 1777420800000,
+      "count": 6,
+      "SUM(revenue)": 6832.09
+     },
+     {
+      "order_date": 1777507200000,
+      "count": 9,
+      "SUM(revenue)": 10283.77
+     },
+     {
+      "order_date": 1777593600000,
+      "count": 9,
+      "SUM(revenue)": 6682.54
+     },
+     {
+      "order_date": 1777680000000,
+      "count": 10,
+      "SUM(revenue)": 10319.67
+     },
+     {
+      "order_date": 1777766400000,
+      "count": 8,
+      "SUM(revenue)": 8422.84
+     },
+     {
+      "order_date": 1777852800000,
+      "count": 12,
+      "SUM(revenue)": 10203.08
+     },
+     {
+      "order_date": 1777939200000,
+      "count": 8,
+      "SUM(revenue)": 5561.45
+     },
+     {
+      "order_date": 1778025600000,
+      "count": 10,
+      "SUM(revenue)": 9754.05
+     },
+     {
+      "order_date": 1778112000000,
+      "count": 5,
+      "SUM(revenue)": 3528.94
+     },
+     {
+      "order_date": 1778198400000,
+      "count": 1,
+      "SUM(revenue)": 895.39
+     },
+     {
+      "order_date": 1778284800000,
+      "count": 5,
+      "SUM(revenue)": 3891.83
+     },
+     {
+      "order_date": 1778371200000,
+      "count": 8,
+      "SUM(revenue)": 7436.08
+     },
+     {
+      "order_date": 1778457600000,
+      "count": 5,
+      "SUM(revenue)": 3799.21
+     },
+     {
+      "order_date": 1778544000000,
+      "count": 11,
+      "SUM(revenue)": 11184.38
+     },
+     {
+      "order_date": 1778630400000,
+      "count": 6,
+      "SUM(revenue)": 7895.93
+     },
+     {
+      "order_date": 1778716800000,
+      "count": 7,
+      "SUM(revenue)": 8692.19
+     },
+     {
+      "order_date": 1778803200000,
+      "count": 7,
+      "SUM(revenue)": 6365.61
+     },
+     {
+      "order_date": 1778889600000,
+      "count": 3,
+      "SUM(revenue)": 2152.41
+     },
+     {
+      "order_date": 1778976000000,
+      "count": 9,
+      "SUM(revenue)": 6281.87
+     },
+     {
+      "order_date": 1779062400000,
+      "count": 7,
+      "SUM(revenue)": 7273.29
+     },
+     {
+      "order_date": 1779148800000,
+      "count": 7,
+      "SUM(revenue)": 6430.63
+     },
+     {
+      "order_date": 1779235200000,
+      "count": 8,
+      "SUM(revenue)": 5334.68
+     },
+     {
+      "order_date": 1779321600000,
+      "count": 4,
+      "SUM(revenue)": 3260.32
+     },
+     {
+      "order_date": 1779408000000,
+      "count": 9,
+      "SUM(revenue)": 11959.55
+     },
+     {
+      "order_date": 1779494400000,
+      "count": 7,
+      "SUM(revenue)": 5829.18
+     },
+     {
+      "order_date": 1779580800000,
+      "count": 7,
+      "SUM(revenue)": 5642.09
+     },
+     {
+      "order_date": 1779667200000,
+      "count": 9,
+      "SUM(revenue)": 10931.93
+     },
+     {
+      "order_date": 1779753600000,
+      "count": 6,
+      "SUM(revenue)": 6820.16
+     },
+     {
+      "order_date": 1779840000000,
+      "count": 10,
+      "SUM(revenue)": 8312.19
+     },
+     {
+      "order_date": 1779926400000,
+      "count": 12,
+      "SUM(revenue)": 12347.61
+     },
+     {
+      "order_date": 1780012800000,
+      "count": 11,
+      "SUM(revenue)": 9272.91
+     },
+     {
+      "order_date": 1780099200000,
+      "count": 4,
+      "SUM(revenue)": 2585.02
+     },
+     {
+      "order_date": 1780185600000,
+      "count": 16,
+      "SUM(revenue)": 12182.55
+     },
+     {
+      "order_date": 1780272000000,
+      "count": 7,
+      "SUM(revenue)": 9955.58
+     },
+     {
+      "order_date": 1780358400000,
+      "count": 5,
+      "SUM(revenue)": 5063.16
+     },
+     {
+      "order_date": 1780444800000,
+      "count": 9,
+      "SUM(revenue)": 9350.99
+     },
+     {
+      "order_date": 1780531200000,
+      "count": 5,
+      "SUM(revenue)": 5038.41
+     },
+     {
+      "order_date": 1780617600000,
+      "count": 8,
+      "SUM(revenue)": 8662.11
+     },
+     {
+      "order_date": 1780704000000,
+      "count": 7,
+      "SUM(revenue)": 4350.57
+     },
+     {
+      "order_date": 1780790400000,
+      "count": 12,
+      "SUM(revenue)": 10555.67
+     },
+     {
+      "order_date": 1780876800000,
+      "count": 8,
+      "SUM(revenue)": 9594.91
+     },
+     {
+      "order_date": 1780963200000,
+      "count": 10,
+      "SUM(revenue)": 9741.95
+     },
+     {
+      "order_date": 1781049600000,
+      "count": 7,
+      "SUM(revenue)": 6436.63
+     },
+     {
+      "order_date": 1781136000000,
+      "count": 7,
+      "SUM(revenue)": 9385.8
+     },
+     {
+      "order_date": 1781222400000,
+      "count": 9,
+      "SUM(revenue)": 9280.74
+     },
+     {
+      "order_date": 1781308800000,
+      "count": 10,
+      "SUM(revenue)": 10808.76
+     },
+     {
+      "order_date": 1781395200000,
+      "count": 13,
+      "SUM(revenue)": 8659.32
+     },
+     {
+      "order_date": 1781481600000,
+      "count": 8,
+      "SUM(revenue)": 7861.89
+     },
+     {
+      "order_date": 1781568000000,
+      "count": 15,
+      "SUM(revenue)": 14727.02
+     },
+     {
+      "order_date": 1781654400000,
+      "count": 8,
+      "SUM(revenue)": 3661.21
+     },
+     {
+      "order_date": 1781740800000,
+      "count": 8,
+      "SUM(revenue)": 7358.22
+     },
+     {
+      "order_date": 1781827200000,
+      "count": 7,
+      "SUM(revenue)": 6435.49
+     },
+     {
+      "order_date": 1781913600000,
+      "count": 13,
+      "SUM(revenue)": 9709.01
+     },
+     {
+      "order_date": 1782000000000,
+      "count": 6,
+      "SUM(revenue)": 8358.85
+     },
+     {
+      "order_date": 1782086400000,
+      "count": 12,
+      "SUM(revenue)": 13042.55
+     },
+     {
+      "order_date": 1782172800000,
+      "count": 6,
+      "SUM(revenue)": 4930.87
+     },
+     {
+      "order_date": 1782259200000,
+      "count": 12,
+      "SUM(revenue)": 11005.05
+     },
+     {
+      "order_date": 1782345600000,
+      "count": 5,
+      "SUM(revenue)": 5401.47
+     },
+     {
+      "order_date": 1782432000000,
+      "count": 13,
+      "SUM(revenue)": 14496.63
+     },
+     {
+      "order_date": 1782518400000,
+      "count": 9,
+      "SUM(revenue)": 7675.98
+     },
+     {
+      "order_date": 1782604800000,
+      "count": 8,
+      "SUM(revenue)": 10943.36
+     },
+     {
+      "order_date": 1782691200000,
+      "count": 5,
+      "SUM(revenue)": 4563.41
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "order_date"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": 1764547200000,
+    "to_dttm": 1782777600000
+   }
+  },
+  {
+   "name": "time grain P1W",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "order_date"
+    ],
+    "metrics": [
+     "count",
+     {
+      "expressionType": "SIMPLE",
+      "aggregate": "SUM",
+      "column": {
+       "column_name": "revenue"
+      },
+      "label": "SUM(revenue)",
+      "hasCustomLabel": false,
+      "optionName": "metric_13"
+     }
+    ],
+    "filters": [],
+    "time_grain": "P1W",
+    "time_range": "2025-12-01 : 2026-06-30",
+    "orderby": [
+     [
+      "order_date",
+      true
+     ]
+    ],
+    "is_timeseries": true
+   },
+   "expected": {
+    "colnames": [
+     "order_date",
+     "count",
+     "SUM(revenue)"
+    ],
+    "coltypes": [
+     2,
+     0,
+     0
+    ],
+    "rowcount": 31,
+    "data": [
+     {
+      "order_date": 1764547200000,
+      "count": 54,
+      "SUM(revenue)": 51049.2
+     },
+     {
+      "order_date": 1765152000000,
+      "count": 64,
+      "SUM(revenue)": 61277.24
+     },
+     {
+      "order_date": 1765756800000,
+      "count": 62,
+      "SUM(revenue)": 56358.6
+     },
+     {
+      "order_date": 1766361600000,
+      "count": 52,
+      "SUM(revenue)": 40806.13
+     },
+     {
+      "order_date": 1766966400000,
+      "count": 53,
+      "SUM(revenue)": 46209.02
+     },
+     {
+      "order_date": 1767571200000,
+      "count": 52,
+      "SUM(revenue)": 48046.88
+     },
+     {
+      "order_date": 1768176000000,
+      "count": 42,
+      "SUM(revenue)": 38364.44
+     },
+     {
+      "order_date": 1768780800000,
+      "count": 64,
+      "SUM(revenue)": 62009.06
+     },
+     {
+      "order_date": 1769385600000,
+      "count": 44,
+      "SUM(revenue)": 38616.31
+     },
+     {
+      "order_date": 1769990400000,
+      "count": 40,
+      "SUM(revenue)": 36688.95
+     },
+     {
+      "order_date": 1770595200000,
+      "count": 43,
+      "SUM(revenue)": 37754.29
+     },
+     {
+      "order_date": 1771200000000,
+      "count": 66,
+      "SUM(revenue)": 57480.82
+     },
+     {
+      "order_date": 1771804800000,
+      "count": 47,
+      "SUM(revenue)": 45243.48
+     },
+     {
+      "order_date": 1772409600000,
+      "count": 57,
+      "SUM(revenue)": 50625.43
+     },
+     {
+      "order_date": 1773014400000,
+      "count": 53,
+      "SUM(revenue)": 46180.09
+     },
+     {
+      "order_date": 1773619200000,
+      "count": 58,
+      "SUM(revenue)": 52979.34
+     },
+     {
+      "order_date": 1774224000000,
+      "count": 43,
+      "SUM(revenue)": 42356.03
+     },
+     {
+      "order_date": 1774828800000,
+      "count": 63,
+      "SUM(revenue)": 50820.53
+     },
+     {
+      "order_date": 1775433600000,
+      "count": 62,
+      "SUM(revenue)": 66620.7
+     },
+     {
+      "order_date": 1776038400000,
+      "count": 61,
+      "SUM(revenue)": 52184.12
+     },
+     {
+      "order_date": 1776643200000,
+      "count": 60,
+      "SUM(revenue)": 63840.75
+     },
+     {
+      "order_date": 1777248000000,
+      "count": 59,
+      "SUM(revenue)": 57751.15
+     },
+     {
+      "order_date": 1777852800000,
+      "count": 49,
+      "SUM(revenue)": 41270.82
+     },
+     {
+      "order_date": 1778457600000,
+      "count": 48,
+      "SUM(revenue)": 46371.6
+     },
+     {
+      "order_date": 1779062400000,
+      "count": 49,
+      "SUM(revenue)": 45729.74
+     },
+     {
+      "order_date": 1779667200000,
+      "count": 68,
+      "SUM(revenue)": 62452.37
+     },
+     {
+      "order_date": 1780272000000,
+      "count": 53,
+      "SUM(revenue)": 52976.49
+     },
+     {
+      "order_date": 1780876800000,
+      "count": 64,
+      "SUM(revenue)": 63908.11
+     },
+     {
+      "order_date": 1781481600000,
+      "count": 65,
+      "SUM(revenue)": 58111.69
+     },
+     {
+      "order_date": 1782086400000,
+      "count": 65,
+      "SUM(revenue)": 67495.91
+     },
+     {
+      "order_date": 1782691200000,
+      "count": 5,
+      "SUM(revenue)": 4563.41
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "order_date"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": 1764547200000,
+    "to_dttm": 1782777600000
+   }
+  },
+  {
+   "name": "time grain P1M",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "order_date"
+    ],
+    "metrics": [
+     "count",
+     {
+      "expressionType": "SIMPLE",
+      "aggregate": "SUM",
+      "column": {
+       "column_name": "revenue"
+      },
+      "label": "SUM(revenue)",
+      "hasCustomLabel": false,
+      "optionName": "metric_14"
+     }
+    ],
+    "filters": [],
+    "time_grain": "P1M",
+    "time_range": "2025-12-01 : 2026-06-30",
+    "orderby": [
+     [
+      "order_date",
+      true
+     ]
+    ],
+    "is_timeseries": true
+   },
+   "expected": {
+    "colnames": [
+     "order_date",
+     "count",
+     "SUM(revenue)"
+    ],
+    "coltypes": [
+     2,
+     0,
+     0
+    ],
+    "rowcount": 7,
+    "data": [
+     {
+      "order_date": 1764547200000,
+      "count": 251,
+      "SUM(revenue)": 225468.69
+     },
+     {
+      "order_date": 1767225600000,
+      "count": 229,
+      "SUM(revenue)": 214051.77
+     },
+     {
+      "order_date": 1769904000000,
+      "count": 198,
+      "SUM(revenue)": 176513.21
+     },
+     {
+      "order_date": 1772323200000,
+      "count": 237,
+      "SUM(revenue)": 211811.74
+     },
+     {
+      "order_date": 1775001600000,
+      "count": 257,
+      "SUM(revenue)": 249992.1
+     },
+     {
+      "order_date": 1777593600000,
+      "count": 241,
+      "SUM(revenue)": 221249.58
+     },
+     {
+      "order_date": 1780272000000,
+      "count": 252,
+      "SUM(revenue)": 247055.61
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "order_date"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": 1764547200000,
+    "to_dttm": 1782777600000
+   }
+  },
+  {
+   "name": "time grain P3M",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "order_date"
+    ],
+    "metrics": [
+     "count",
+     {
+      "expressionType": "SIMPLE",
+      "aggregate": "SUM",
+      "column": {
+       "column_name": "revenue"
+      },
+      "label": "SUM(revenue)",
+      "hasCustomLabel": false,
+      "optionName": "metric_15"
+     }
+    ],
+    "filters": [],
+    "time_grain": "P3M",
+    "time_range": "2025-12-01 : 2026-06-30",
+    "orderby": [
+     [
+      "order_date",
+      true
+     ]
+    ],
+    "is_timeseries": true
+   },
+   "expected": {
+    "colnames": [
+     "order_date",
+     "count",
+     "SUM(revenue)"
+    ],
+    "coltypes": [
+     2,
+     0,
+     0
+    ],
+    "rowcount": 3,
+    "data": [
+     {
+      "order_date": 1759276800000,
+      "count": 251,
+      "SUM(revenue)": 225468.69
+     },
+     {
+      "order_date": 1767225600000,
+      "count": 664,
+      "SUM(revenue)": 602376.72
+     },
+     {
+      "order_date": 1775001600000,
+      "count": 750,
+      "SUM(revenue)": 718297.29
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "order_date"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": 1764547200000,
+    "to_dttm": 1782777600000
+   }
+  },
+  {
+   "name": "time grain P1Y",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "order_date"
+    ],
+    "metrics": [
+     "count",
+     {
+      "expressionType": "SIMPLE",
+      "aggregate": "SUM",
+      "column": {
+       "column_name": "revenue"
+      },
+      "label": "SUM(revenue)",
+      "hasCustomLabel": false,
+      "optionName": "metric_16"
+     }
+    ],
+    "filters": [],
+    "time_grain": "P1Y",
+    "time_range": "2025-12-01 : 2026-06-30",
+    "orderby": [
+     [
+      "order_date",
+      true
+     ]
+    ],
+    "is_timeseries": true
+   },
+   "expected": {
+    "colnames": [
+     "order_date",
+     "count",
+     "SUM(revenue)"
+    ],
+    "coltypes": [
+     2,
+     0,
+     0
+    ],
+    "rowcount": 2,
+    "data": [
+     {
+      "order_date": 1735689600000,
+      "count": 251,
+      "SUM(revenue)": 225468.69
+     },
+     {
+      "order_date": 1767225600000,
+      "count": 1414,
+      "SUM(revenue)": 1320674.01
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "order_date"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": 1764547200000,
+    "to_dttm": 1782777600000
+   }
+  },
+  {
+   "name": "time grain PT1S",
+   "dataset": 2,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "ts"
+    ],
+    "metrics": [
+     "total_visits"
+    ],
+    "filters": [],
+    "time_grain": "PT1S",
+    "time_range": "2026-06-29 : 2026-06-30",
+    "orderby": [
+     [
+      "ts",
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "colnames": [
+     "ts",
+     "total_visits"
+    ],
+    "coltypes": [
+     2,
+     0
+    ],
+    "rowcount": 24,
+    "data": [
+     {
+      "ts": 1782691200000,
+      "total_visits": 155
+     },
+     {
+      "ts": 1782694800000,
+      "total_visits": 169
+     },
+     {
+      "ts": 1782698400000,
+      "total_visits": 169
+     },
+     {
+      "ts": 1782702000000,
+      "total_visits": 164
+     },
+     {
+      "ts": 1782705600000,
+      "total_visits": 151
+     },
+     {
+      "ts": 1782709200000,
+      "total_visits": 167
+     },
+     {
+      "ts": 1782712800000,
+      "total_visits": 159
+     },
+     {
+      "ts": 1782716400000,
+      "total_visits": 278
+     },
+     {
+      "ts": 1782720000000,
+      "total_visits": 406
+     },
+     {
+      "ts": 1782723600000,
+      "total_visits": 528
+     },
+     {
+      "ts": 1782727200000,
+      "total_visits": 573
+     },
+     {
+      "ts": 1782730800000,
+      "total_visits": 602
+     },
+     {
+      "ts": 1782734400000,
+      "total_visits": 628
+     },
+     {
+      "ts": 1782738000000,
+      "total_visits": 663
+     },
+     {
+      "ts": 1782741600000,
+      "total_visits": 562
+     },
+     {
+      "ts": 1782745200000,
+      "total_visits": 521
+     },
+     {
+      "ts": 1782748800000,
+      "total_visits": 392
+     },
+     {
+      "ts": 1782752400000,
+      "total_visits": 293
+     },
+     {
+      "ts": 1782756000000,
+      "total_visits": 159
+     },
+     {
+      "ts": 1782759600000,
+      "total_visits": 164
+     },
+     {
+      "ts": 1782763200000,
+      "total_visits": 156
+     },
+     {
+      "ts": 1782766800000,
+      "total_visits": 168
+     },
+     {
+      "ts": 1782770400000,
+      "total_visits": 176
+     },
+     {
+      "ts": 1782774000000,
+      "total_visits": 169
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "ts"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": 1782691200000,
+    "to_dttm": 1782777600000
+   }
+  },
+  {
+   "name": "time grain PT1M",
+   "dataset": 2,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "ts"
+    ],
+    "metrics": [
+     "total_visits"
+    ],
+    "filters": [],
+    "time_grain": "PT1M",
+    "time_range": "2026-06-29 : 2026-06-30",
+    "orderby": [
+     [
+      "ts",
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "colnames": [
+     "ts",
+     "total_visits"
+    ],
+    "coltypes": [
+     2,
+     0
+    ],
+    "rowcount": 24,
+    "data": [
+     {
+      "ts": 1782691200000,
+      "total_visits": 155
+     },
+     {
+      "ts": 1782694800000,
+      "total_visits": 169
+     },
+     {
+      "ts": 1782698400000,
+      "total_visits": 169
+     },
+     {
+      "ts": 1782702000000,
+      "total_visits": 164
+     },
+     {
+      "ts": 1782705600000,
+      "total_visits": 151
+     },
+     {
+      "ts": 1782709200000,
+      "total_visits": 167
+     },
+     {
+      "ts": 1782712800000,
+      "total_visits": 159
+     },
+     {
+      "ts": 1782716400000,
+      "total_visits": 278
+     },
+     {
+      "ts": 1782720000000,
+      "total_visits": 406
+     },
+     {
+      "ts": 1782723600000,
+      "total_visits": 528
+     },
+     {
+      "ts": 1782727200000,
+      "total_visits": 573
+     },
+     {
+      "ts": 1782730800000,
+      "total_visits": 602
+     },
+     {
+      "ts": 1782734400000,
+      "total_visits": 628
+     },
+     {
+      "ts": 1782738000000,
+      "total_visits": 663
+     },
+     {
+      "ts": 1782741600000,
+      "total_visits": 562
+     },
+     {
+      "ts": 1782745200000,
+      "total_visits": 521
+     },
+     {
+      "ts": 1782748800000,
+      "total_visits": 392
+     },
+     {
+      "ts": 1782752400000,
+      "total_visits": 293
+     },
+     {
+      "ts": 1782756000000,
+      "total_visits": 159
+     },
+     {
+      "ts": 1782759600000,
+      "total_visits": 164
+     },
+     {
+      "ts": 1782763200000,
+      "total_visits": 156
+     },
+     {
+      "ts": 1782766800000,
+      "total_visits": 168
+     },
+     {
+      "ts": 1782770400000,
+      "total_visits": 176
+     },
+     {
+      "ts": 1782774000000,
+      "total_visits": 169
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "ts"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": 1782691200000,
+    "to_dttm": 1782777600000
+   }
+  },
+  {
+   "name": "time grain PT5M",
+   "dataset": 2,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "ts"
+    ],
+    "metrics": [
+     "total_visits"
+    ],
+    "filters": [],
+    "time_grain": "PT5M",
+    "time_range": "2026-06-29 : 2026-06-30",
+    "orderby": [
+     [
+      "ts",
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "colnames": [
+     "ts",
+     "total_visits"
+    ],
+    "coltypes": [
+     2,
+     0
+    ],
+    "rowcount": 24,
+    "data": [
+     {
+      "ts": 1782691200000,
+      "total_visits": 155
+     },
+     {
+      "ts": 1782694800000,
+      "total_visits": 169
+     },
+     {
+      "ts": 1782698400000,
+      "total_visits": 169
+     },
+     {
+      "ts": 1782702000000,
+      "total_visits": 164
+     },
+     {
+      "ts": 1782705600000,
+      "total_visits": 151
+     },
+     {
+      "ts": 1782709200000,
+      "total_visits": 167
+     },
+     {
+      "ts": 1782712800000,
+      "total_visits": 159
+     },
+     {
+      "ts": 1782716400000,
+      "total_visits": 278
+     },
+     {
+      "ts": 1782720000000,
+      "total_visits": 406
+     },
+     {
+      "ts": 1782723600000,
+      "total_visits": 528
+     },
+     {
+      "ts": 1782727200000,
+      "total_visits": 573
+     },
+     {
+      "ts": 1782730800000,
+      "total_visits": 602
+     },
+     {
+      "ts": 1782734400000,
+      "total_visits": 628
+     },
+     {
+      "ts": 1782738000000,
+      "total_visits": 663
+     },
+     {
+      "ts": 1782741600000,
+      "total_visits": 562
+     },
+     {
+      "ts": 1782745200000,
+      "total_visits": 521
+     },
+     {
+      "ts": 1782748800000,
+      "total_visits": 392
+     },
+     {
+      "ts": 1782752400000,
+      "total_visits": 293
+     },
+     {
+      "ts": 1782756000000,
+      "total_visits": 159
+     },
+     {
+      "ts": 1782759600000,
+      "total_visits": 164
+     },
+     {
+      "ts": 1782763200000,
+      "total_visits": 156
+     },
+     {
+      "ts": 1782766800000,
+      "total_visits": 168
+     },
+     {
+      "ts": 1782770400000,
+      "total_visits": 176
+     },
+     {
+      "ts": 1782774000000,
+      "total_visits": 169
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "ts"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": 1782691200000,
+    "to_dttm": 1782777600000
+   }
+  },
+  {
+   "name": "time grain PT15M",
+   "dataset": 2,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "ts"
+    ],
+    "metrics": [
+     "total_visits"
+    ],
+    "filters": [],
+    "time_grain": "PT15M",
+    "time_range": "2026-06-29 : 2026-06-30",
+    "orderby": [
+     [
+      "ts",
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "colnames": [
+     "ts",
+     "total_visits"
+    ],
+    "coltypes": [
+     2,
+     0
+    ],
+    "rowcount": 24,
+    "data": [
+     {
+      "ts": 1782691200000,
+      "total_visits": 155
+     },
+     {
+      "ts": 1782694800000,
+      "total_visits": 169
+     },
+     {
+      "ts": 1782698400000,
+      "total_visits": 169
+     },
+     {
+      "ts": 1782702000000,
+      "total_visits": 164
+     },
+     {
+      "ts": 1782705600000,
+      "total_visits": 151
+     },
+     {
+      "ts": 1782709200000,
+      "total_visits": 167
+     },
+     {
+      "ts": 1782712800000,
+      "total_visits": 159
+     },
+     {
+      "ts": 1782716400000,
+      "total_visits": 278
+     },
+     {
+      "ts": 1782720000000,
+      "total_visits": 406
+     },
+     {
+      "ts": 1782723600000,
+      "total_visits": 528
+     },
+     {
+      "ts": 1782727200000,
+      "total_visits": 573
+     },
+     {
+      "ts": 1782730800000,
+      "total_visits": 602
+     },
+     {
+      "ts": 1782734400000,
+      "total_visits": 628
+     },
+     {
+      "ts": 1782738000000,
+      "total_visits": 663
+     },
+     {
+      "ts": 1782741600000,
+      "total_visits": 562
+     },
+     {
+      "ts": 1782745200000,
+      "total_visits": 521
+     },
+     {
+      "ts": 1782748800000,
+      "total_visits": 392
+     },
+     {
+      "ts": 1782752400000,
+      "total_visits": 293
+     },
+     {
+      "ts": 1782756000000,
+      "total_visits": 159
+     },
+     {
+      "ts": 1782759600000,
+      "total_visits": 164
+     },
+     {
+      "ts": 1782763200000,
+      "total_visits": 156
+     },
+     {
+      "ts": 1782766800000,
+      "total_visits": 168
+     },
+     {
+      "ts": 1782770400000,
+      "total_visits": 176
+     },
+     {
+      "ts": 1782774000000,
+      "total_visits": 169
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "ts"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": 1782691200000,
+    "to_dttm": 1782777600000
+   }
+  },
+  {
+   "name": "time grain PT30M",
+   "dataset": 2,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "ts"
+    ],
+    "metrics": [
+     "total_visits"
+    ],
+    "filters": [],
+    "time_grain": "PT30M",
+    "time_range": "2026-06-29 : 2026-06-30",
+    "orderby": [
+     [
+      "ts",
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "colnames": [
+     "ts",
+     "total_visits"
+    ],
+    "coltypes": [
+     2,
+     0
+    ],
+    "rowcount": 24,
+    "data": [
+     {
+      "ts": 1782691200000,
+      "total_visits": 155
+     },
+     {
+      "ts": 1782694800000,
+      "total_visits": 169
+     },
+     {
+      "ts": 1782698400000,
+      "total_visits": 169
+     },
+     {
+      "ts": 1782702000000,
+      "total_visits": 164
+     },
+     {
+      "ts": 1782705600000,
+      "total_visits": 151
+     },
+     {
+      "ts": 1782709200000,
+      "total_visits": 167
+     },
+     {
+      "ts": 1782712800000,
+      "total_visits": 159
+     },
+     {
+      "ts": 1782716400000,
+      "total_visits": 278
+     },
+     {
+      "ts": 1782720000000,
+      "total_visits": 406
+     },
+     {
+      "ts": 1782723600000,
+      "total_visits": 528
+     },
+     {
+      "ts": 1782727200000,
+      "total_visits": 573
+     },
+     {
+      "ts": 1782730800000,
+      "total_visits": 602
+     },
+     {
+      "ts": 1782734400000,
+      "total_visits": 628
+     },
+     {
+      "ts": 1782738000000,
+      "total_visits": 663
+     },
+     {
+      "ts": 1782741600000,
+      "total_visits": 562
+     },
+     {
+      "ts": 1782745200000,
+      "total_visits": 521
+     },
+     {
+      "ts": 1782748800000,
+      "total_visits": 392
+     },
+     {
+      "ts": 1782752400000,
+      "total_visits": 293
+     },
+     {
+      "ts": 1782756000000,
+      "total_visits": 159
+     },
+     {
+      "ts": 1782759600000,
+      "total_visits": 164
+     },
+     {
+      "ts": 1782763200000,
+      "total_visits": 156
+     },
+     {
+      "ts": 1782766800000,
+      "total_visits": 168
+     },
+     {
+      "ts": 1782770400000,
+      "total_visits": 176
+     },
+     {
+      "ts": 1782774000000,
+      "total_visits": 169
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "ts"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": 1782691200000,
+    "to_dttm": 1782777600000
+   }
+  },
+  {
+   "name": "time grain PT1H",
+   "dataset": 2,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "ts"
+    ],
+    "metrics": [
+     "total_visits"
+    ],
+    "filters": [],
+    "time_grain": "PT1H",
+    "time_range": "2026-06-29 : 2026-06-30",
+    "orderby": [
+     [
+      "ts",
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "colnames": [
+     "ts",
+     "total_visits"
+    ],
+    "coltypes": [
+     2,
+     0
+    ],
+    "rowcount": 24,
+    "data": [
+     {
+      "ts": 1782691200000,
+      "total_visits": 155
+     },
+     {
+      "ts": 1782694800000,
+      "total_visits": 169
+     },
+     {
+      "ts": 1782698400000,
+      "total_visits": 169
+     },
+     {
+      "ts": 1782702000000,
+      "total_visits": 164
+     },
+     {
+      "ts": 1782705600000,
+      "total_visits": 151
+     },
+     {
+      "ts": 1782709200000,
+      "total_visits": 167
+     },
+     {
+      "ts": 1782712800000,
+      "total_visits": 159
+     },
+     {
+      "ts": 1782716400000,
+      "total_visits": 278
+     },
+     {
+      "ts": 1782720000000,
+      "total_visits": 406
+     },
+     {
+      "ts": 1782723600000,
+      "total_visits": 528
+     },
+     {
+      "ts": 1782727200000,
+      "total_visits": 573
+     },
+     {
+      "ts": 1782730800000,
+      "total_visits": 602
+     },
+     {
+      "ts": 1782734400000,
+      "total_visits": 628
+     },
+     {
+      "ts": 1782738000000,
+      "total_visits": 663
+     },
+     {
+      "ts": 1782741600000,
+      "total_visits": 562
+     },
+     {
+      "ts": 1782745200000,
+      "total_visits": 521
+     },
+     {
+      "ts": 1782748800000,
+      "total_visits": 392
+     },
+     {
+      "ts": 1782752400000,
+      "total_visits": 293
+     },
+     {
+      "ts": 1782756000000,
+      "total_visits": 159
+     },
+     {
+      "ts": 1782759600000,
+      "total_visits": 164
+     },
+     {
+      "ts": 1782763200000,
+      "total_visits": 156
+     },
+     {
+      "ts": 1782766800000,
+      "total_visits": 168
+     },
+     {
+      "ts": 1782770400000,
+      "total_visits": 176
+     },
+     {
+      "ts": 1782774000000,
+      "total_visits": 169
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "ts"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": 1782691200000,
+    "to_dttm": 1782777600000
+   }
+  },
+  {
+   "name": "time grain with series",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "unordered",
+   "query": {
+    "columns": [
+     "order_date",
+     "region"
+    ],
+    "metrics": [
+     {
+      "expressionType": "SIMPLE",
+      "aggregate": "SUM",
+      "column": {
+       "column_name": "revenue"
+      },
+      "label": "SUM(revenue)",
+      "hasCustomLabel": false,
+      "optionName": "metric_17"
+     }
+    ],
+    "filters": [],
+    "time_grain": "P1M",
+    "time_range": "2026-01-01 : 2026-06-30",
+    "orderby": [
+     [
+      "order_date",
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "colnames": [
+     "order_date",
+     "region",
+     "SUM(revenue)"
+    ],
+    "coltypes": [
+     2,
+     1,
+     0
+    ],
+    "rowcount": 24,
+    "data": [
+     {
+      "order_date": 1767225600000,
+      "region": "AMER",
+      "SUM(revenue)": 75563.25
+     },
+     {
+      "order_date": 1767225600000,
+      "region": "LATAM",
+      "SUM(revenue)": 24852.32
+     },
+     {
+      "order_date": 1767225600000,
+      "region": "EMEA",
+      "SUM(revenue)": 76141.06
+     },
+     {
+      "order_date": 1767225600000,
+      "region": "APAC",
+      "SUM(revenue)": 37495.14
+     },
+     {
+      "order_date": 1769904000000,
+      "region": "EMEA",
+      "SUM(revenue)": 65893.44
+     },
+     {
+      "order_date": 1769904000000,
+      "region": "LATAM",
+      "SUM(revenue)": 20213.35
+     },
+     {
+      "order_date": 1769904000000,
+      "region": "APAC",
+      "SUM(revenue)": 43553.65
+     },
+     {
+      "order_date": 1769904000000,
+      "region": "AMER",
+      "SUM(revenue)": 46852.77
+     },
+     {
+      "order_date": 1772323200000,
+      "region": "APAC",
+      "SUM(revenue)": 55068.73
+     },
+     {
+      "order_date": 1772323200000,
+      "region": "EMEA",
+      "SUM(revenue)": 60665.32
+     },
+     {
+      "order_date": 1772323200000,
+      "region": "AMER",
+      "SUM(revenue)": 66458.22
+     },
+     {
+      "order_date": 1772323200000,
+      "region": "LATAM",
+      "SUM(revenue)": 29619.47
+     },
+     {
+      "order_date": 1775001600000,
+      "region": "APAC",
+      "SUM(revenue)": 62599.72
+     },
+     {
+      "order_date": 1775001600000,
+      "region": "EMEA",
+      "SUM(revenue)": 70843.02
+     },
+     {
+      "order_date": 1775001600000,
+      "region": "LATAM",
+      "SUM(revenue)": 20732.74
+     },
+     {
+      "order_date": 1775001600000,
+      "region": "AMER",
+      "SUM(revenue)": 95816.62
+     },
+     {
+      "order_date": 1777593600000,
+      "region": "AMER",
+      "SUM(revenue)": 71391.36
+     },
+     {
+      "order_date": 1777593600000,
+      "region": "EMEA",
+      "SUM(revenue)": 82383.04
+     },
+     {
+      "order_date": 1777593600000,
+      "region": "LATAM",
+      "SUM(revenue)": 29147.68
+     },
+     {
+      "order_date": 1777593600000,
+      "region": "APAC",
+      "SUM(revenue)": 38327.5
+     },
+     {
+      "order_date": 1780272000000,
+      "region": "APAC",
+      "SUM(revenue)": 61482.08
+     },
+     {
+      "order_date": 1780272000000,
+      "region": "LATAM",
+      "SUM(revenue)": 29682.57
+     },
+     {
+      "order_date": 1780272000000,
+      "region": "AMER",
+      "SUM(revenue)": 85826.24
+     },
+     {
+      "order_date": 1780272000000,
+      "region": "EMEA",
+      "SUM(revenue)": 70064.72
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "order_date"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": 1767225600000,
+    "to_dttm": 1782777600000
+   }
+  },
+  {
+   "name": "time grain on a DATE column",
+   "dataset": 3,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "hire_date"
+    ],
+    "metrics": [
+     "headcount"
+    ],
+    "filters": [],
+    "time_grain": "P1Y"
+   },
+   "expected": {
+    "colnames": [
+     "hire_date",
+     "headcount"
+    ],
+    "coltypes": [
+     2,
+     0
+    ],
+    "rowcount": 12,
+    "data": [
+     {
+      "hire_date": 1420070400000,
+      "headcount": 29
+     },
+     {
+      "hire_date": 1451606400000,
+      "headcount": 23
+     },
+     {
+      "hire_date": 1483228800000,
+      "headcount": 30
+     },
+     {
+      "hire_date": 1514764800000,
+      "headcount": 27
+     },
+     {
+      "hire_date": 1546300800000,
+      "headcount": 23
+     },
+     {
+      "hire_date": 1577836800000,
+      "headcount": 26
+     },
+     {
+      "hire_date": 1609459200000,
+      "headcount": 23
+     },
+     {
+      "hire_date": 1640995200000,
+      "headcount": 26
+     },
+     {
+      "hire_date": 1672531200000,
+      "headcount": 29
+     },
+     {
+      "hire_date": 1704067200000,
+      "headcount": 23
+     },
+     {
+      "hire_date": 1735689600000,
+      "headcount": 28
+     },
+     {
+      "hire_date": 1767225600000,
+      "headcount": 13
+     }
+    ],
+    "applied_filters": [],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "time grain on minutes of the hour data",
+   "dataset": 2,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "ts",
+     "device"
+    ],
+    "metrics": [
+     "total_visits"
+    ],
+    "filters": [],
+    "time_grain": "P1D",
+    "time_range": "Last week"
+   },
+   "expected": {
+    "colnames": [
+     "ts",
+     "device",
+     "total_visits"
+    ],
+    "coltypes": [
+     2,
+     1,
+     0
+    ],
+    "rowcount": 21,
+    "data": [
+     {
+      "ts": 1782172800000,
+      "device": "desktop",
+      "total_visits": 3724
+     },
+     {
+      "ts": 1782172800000,
+      "device": "mobile",
+      "total_visits": 3009
+     },
+     {
+      "ts": 1782172800000,
+      "device": "tablet",
+      "total_visits": 748
+     },
+     {
+      "ts": 1782259200000,
+      "device": "desktop",
+      "total_visits": 3654
+     },
+     {
+      "ts": 1782259200000,
+      "device": "mobile",
+      "total_visits": 2983
+     },
+     {
+      "ts": 1782259200000,
+      "device": "tablet",
+      "total_visits": 740
+     },
+     {
+      "ts": 1782345600000,
+      "device": "desktop",
+      "total_visits": 3669
+     },
+     {
+      "ts": 1782345600000,
+      "device": "mobile",
+      "total_visits": 3047
+     },
+     {
+      "ts": 1782345600000,
+      "device": "tablet",
+      "total_visits": 752
+     },
+     {
+      "ts": 1782432000000,
+      "device": "desktop",
+      "total_visits": 3698
+     },
+     {
+      "ts": 1782432000000,
+      "device": "mobile",
+      "total_visits": 2956
+     },
+     {
+      "ts": 1782432000000,
+      "device": "tablet",
+      "total_visits": 747
+     },
+     {
+      "ts": 1782518400000,
+      "device": "desktop",
+      "total_visits": 2598
+     },
+     {
+      "ts": 1782518400000,
+      "device": "mobile",
+      "total_visits": 2144
+     },
+     {
+      "ts": 1782518400000,
+      "device": "tablet",
+      "total_visits": 512
+     },
+     {
+      "ts": 1782604800000,
+      "device": "desktop",
+      "total_visits": 2602
+     },
+     {
+      "ts": 1782604800000,
+      "device": "mobile",
+      "total_visits": 2119
+     },
+     {
+      "ts": 1782604800000,
+      "device": "tablet",
+      "total_visits": 529
+     },
+     {
+      "ts": 1782691200000,
+      "device": "desktop",
+      "total_visits": 3794
+     },
+     {
+      "ts": 1782691200000,
+      "device": "mobile",
+      "total_visits": 3005
+     },
+     {
+      "ts": 1782691200000,
+      "device": "tablet",
+      "total_visits": 773
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "ts"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": 1782172800000,
+    "to_dttm": 1782777600000
+   }
+  },
+  {
+   "name": "series limit by first metric",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "order_date",
+     "country"
+    ],
+    "metrics": [
+     "total_revenue"
+    ],
+    "filters": [],
+    "time_grain": "P3M",
+    "series_limit": 3
+   },
+   "expected": {
+    "colnames": [
+     "order_date",
+     "country",
+     "total_revenue"
+    ],
+    "coltypes": [
+     2,
+     1,
+     0
+    ],
+    "rowcount": 25,
+    "data": [
+     {
+      "order_date": 1711929600000,
+      "country": "Canada",
+      "total_revenue": 190.04
+     },
+     {
+      "order_date": 1719792000000,
+      "country": "Canada",
+      "total_revenue": 58571.42
+     },
+     {
+      "order_date": 1719792000000,
+      "country": "Italy",
+      "total_revenue": 32232.96
+     },
+     {
+      "order_date": 1719792000000,
+      "country": "United States",
+      "total_revenue": 49884.47
+     },
+     {
+      "order_date": 1727740800000,
+      "country": "Canada",
+      "total_revenue": 79823.2
+     },
+     {
+      "order_date": 1727740800000,
+      "country": "Italy",
+      "total_revenue": 24939.38
+     },
+     {
+      "order_date": 1727740800000,
+      "country": "United States",
+      "total_revenue": 64552.64
+     },
+     {
+      "order_date": 1735689600000,
+      "country": "Canada",
+      "total_revenue": 84762.74
+     },
+     {
+      "order_date": 1735689600000,
+      "country": "Italy",
+      "total_revenue": 34273.61
+     },
+     {
+      "order_date": 1735689600000,
+      "country": "United States",
+      "total_revenue": 92072.41
+     },
+     {
+      "order_date": 1743465600000,
+      "country": "Canada",
+      "total_revenue": 87901.91
+     },
+     {
+      "order_date": 1743465600000,
+      "country": "Italy",
+      "total_revenue": 36117.55
+     },
+     {
+      "order_date": 1743465600000,
+      "country": "United States",
+      "total_revenue": 102680.11
+     },
+     {
+      "order_date": 1751328000000,
+      "country": "Canada",
+      "total_revenue": 92685.35
+     },
+     {
+      "order_date": 1751328000000,
+      "country": "Italy",
+      "total_revenue": 47354.94
+     },
+     {
+      "order_date": 1751328000000,
+      "country": "United States",
+      "total_revenue": 98537.14
+     },
+     {
+      "order_date": 1759276800000,
+      "country": "Canada",
+      "total_revenue": 93389.85
+     },
+     {
+      "order_date": 1759276800000,
+      "country": "Italy",
+      "total_revenue": 48271.95
+     },
+     {
+      "order_date": 1759276800000,
+      "country": "United States",
+      "total_revenue": 93250.3
+     },
+     {
+      "order_date": 1767225600000,
+      "country": "Canada",
+      "total_revenue": 79297.43
+     },
+     {
+      "order_date": 1767225600000,
+      "country": "Italy",
+      "total_revenue": 40784.03
+     },
+     {
+      "order_date": 1767225600000,
+      "country": "United States",
+      "total_revenue": 109576.81
+     },
+     {
+      "order_date": 1775001600000,
+      "country": "Canada",
+      "total_revenue": 128718.47
+     },
+     {
+      "order_date": 1775001600000,
+      "country": "Italy",
+      "total_revenue": 58246.02
+     },
+     {
+      "order_date": 1775001600000,
+      "country": "United States",
+      "total_revenue": 124315.75
+     }
+    ],
+    "applied_filters": [],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "series limit by another metric",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "order_date",
+     "country"
+    ],
+    "metrics": [
+     "total_revenue"
+    ],
+    "filters": [],
+    "time_grain": "P1Y",
+    "series_limit": 2,
+    "series_limit_metric": {
+     "expressionType": "SIMPLE",
+     "aggregate": "SUM",
+     "column": {
+      "column_name": "quantity"
+     },
+     "label": "SUM(quantity)",
+     "hasCustomLabel": false,
+     "optionName": "metric_18"
+    }
+   },
+   "expected": {
+    "colnames": [
+     "order_date",
+     "country",
+     "total_revenue"
+    ],
+    "coltypes": [
+     2,
+     1,
+     0
+    ],
+    "rowcount": 6,
+    "data": [
+     {
+      "order_date": 1704067200000,
+      "country": "Canada",
+      "total_revenue": 138584.66
+     },
+     {
+      "order_date": 1704067200000,
+      "country": "United States",
+      "total_revenue": 114437.11
+     },
+     {
+      "order_date": 1735689600000,
+      "country": "Canada",
+      "total_revenue": 358739.85
+     },
+     {
+      "order_date": 1735689600000,
+      "country": "United States",
+      "total_revenue": 386539.96
+     },
+     {
+      "order_date": 1767225600000,
+      "country": "Canada",
+      "total_revenue": 208015.9
+     },
+     {
+      "order_date": 1767225600000,
+      "country": "United States",
+      "total_revenue": 233892.56
+     }
+    ],
+    "applied_filters": [],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "series limit keeps the NULL series",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "region",
+     "channel"
+    ],
+    "metrics": [
+     "count"
+    ],
+    "filters": [
+     {
+      "col": "region",
+      "op": "==",
+      "val": "EMEA"
+     }
+    ],
+    "series_limit": 4,
+    "series_limit_metric": {
+     "expressionType": "SIMPLE",
+     "aggregate": "COUNT_DISTINCT",
+     "column": {
+      "column_name": "country"
+     },
+     "label": "COUNT_DISTINCT(country)",
+     "hasCustomLabel": false,
+     "optionName": "metric_19"
+    }
+   },
+   "expected": {
+    "colnames": [
+     "region",
+     "channel",
+     "count"
+    ],
+    "coltypes": [
+     1,
+     1,
+     0
+    ],
+    "rowcount": 4,
+    "data": [
+     {
+      "region": "EMEA",
+      "channel": "Online",
+      "count": 858
+     },
+     {
+      "region": "EMEA",
+      "channel": "Partner",
+      "count": 229
+     },
+     {
+      "region": "EMEA",
+      "channel": "Retail",
+      "count": 574
+     },
+     {
+      "region": "EMEA",
+      "channel": null,
+      "count": 19
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "region"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "series limit ignored for one column",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "region"
+    ],
+    "metrics": [
+     "count"
+    ],
+    "filters": [],
+    "series_limit": 1
+   },
+   "expected": {
+    "colnames": [
+     "region",
+     "count"
+    ],
+    "coltypes": [
+     1,
+     0
+    ],
+    "rowcount": 4,
+    "data": [
+     {
+      "region": "AMER",
+      "count": 1545
+     },
+     {
+      "region": "APAC",
+      "count": 1113
+     },
+     {
+      "region": "EMEA",
+      "count": 1680
+     },
+     {
+      "region": "LATAM",
+      "count": 662
+     }
+    ],
+    "applied_filters": [],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "series limit on visits per device",
+   "dataset": 2,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "ts",
+     "page"
+    ],
+    "metrics": [
+     "total_visits"
+    ],
+    "filters": [],
+    "time_grain": "P1D",
+    "time_range": "Last week",
+    "series_limit": 2,
+    "orderby": [
+     [
+      "ts",
+      true
+     ],
+     [
+      "total_visits",
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "colnames": [
+     "ts",
+     "page",
+     "total_visits"
+    ],
+    "coltypes": [
+     2,
+     1,
+     0
+    ],
+    "rowcount": 14,
+    "data": [
+     {
+      "ts": 1782172800000,
+      "page": "/home",
+      "total_visits": 2792
+     },
+     {
+      "ts": 1782172800000,
+      "page": "/products",
+      "total_visits": 1918
+     },
+     {
+      "ts": 1782259200000,
+      "page": "/home",
+      "total_visits": 2734
+     },
+     {
+      "ts": 1782259200000,
+      "page": "/products",
+      "total_visits": 1839
+     },
+     {
+      "ts": 1782345600000,
+      "page": "/home",
+      "total_visits": 2757
+     },
+     {
+      "ts": 1782345600000,
+      "page": "/products",
+      "total_visits": 1900
+     },
+     {
+      "ts": 1782432000000,
+      "page": "/home",
+      "total_visits": 2747
+     },
+     {
+      "ts": 1782432000000,
+      "page": "/products",
+      "total_visits": 1888
+     },
+     {
+      "ts": 1782518400000,
+      "page": "/home",
+      "total_visits": 1962
+     },
+     {
+      "ts": 1782518400000,
+      "page": "/products",
+      "total_visits": 1340
+     },
+     {
+      "ts": 1782604800000,
+      "page": "/home",
+      "total_visits": 1966
+     },
+     {
+      "ts": 1782604800000,
+      "page": "/products",
+      "total_visits": 1308
+     },
+     {
+      "ts": 1782691200000,
+      "page": "/home",
+      "total_visits": 2822
+     },
+     {
+      "ts": 1782691200000,
+      "page": "/products",
+      "total_visits": 1906
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "ts"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": 1782172800000,
+    "to_dttm": 1782777600000
+   }
+  },
+  {
+   "name": "order by metric descending with limit",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "country"
+    ],
+    "metrics": [
+     "total_revenue"
+    ],
+    "filters": [],
+    "orderby": [
+     [
+      "total_revenue",
+      false
+     ]
+    ],
+    "row_limit": 5
+   },
+   "expected": {
+    "colnames": [
+     "country",
+     "total_revenue"
+    ],
+    "coltypes": [
+     1,
+     0
+    ],
+    "rowcount": 5,
+    "data": [
+     {
+      "country": "United States",
+      "total_revenue": 734869.63
+     },
+     {
+      "country": "Canada",
+      "total_revenue": 705340.41
+     },
+     {
+      "country": "Italy",
+      "total_revenue": 322220.44
+     },
+     {
+      "country": "United Kingdom",
+      "total_revenue": 317253.69
+     },
+     {
+      "country": "France",
+      "total_revenue": 303217.31
+     }
+    ],
+    "applied_filters": [],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "order by a hidden saved metric",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "unordered",
+   "query": {
+    "columns": [
+     "region"
+    ],
+    "metrics": [
+     "total_revenue"
+    ],
+    "filters": [],
+    "orderby": [
+     [
+      "count",
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "colnames": [
+     "region",
+     "total_revenue"
+    ],
+    "coltypes": [
+     1,
+     0
+    ],
+    "rowcount": 4,
+    "data": [
+     {
+      "region": "LATAM",
+      "total_revenue": 617234.68
+     },
+     {
+      "region": "APAC",
+      "total_revenue": 1018032.66
+     },
+     {
+      "region": "AMER",
+      "total_revenue": 1440210.04
+     },
+     {
+      "region": "EMEA",
+      "total_revenue": 1528442.5
+     }
+    ],
+    "applied_filters": [],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "order by a hidden ad-hoc metric",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "unordered",
+   "query": {
+    "columns": [
+     "product_line"
+    ],
+    "metrics": [
+     "count"
+    ],
+    "filters": [],
+    "orderby": [
+     [
+      {
+       "expressionType": "SIMPLE",
+       "aggregate": "SUM",
+       "column": {
+        "column_name": "quantity"
+       },
+       "label": "SUM(quantity)",
+       "hasCustomLabel": false,
+       "optionName": "metric_20"
+      },
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "colnames": [
+     "product_line",
+     "count"
+    ],
+    "coltypes": [
+     1,
+     0
+    ],
+    "rowcount": 6,
+    "data": [
+     {
+      "product_line": "Trucks and Buses",
+      "count": 876
+     },
+     {
+      "product_line": "Classic Cars",
+      "count": 850
+     },
+     {
+      "product_line": "Planes",
+      "count": 823
+     },
+     {
+      "product_line": "Motorcycles",
+      "count": 812
+     },
+     {
+      "product_line": "Trains",
+      "count": 843
+     },
+     {
+      "product_line": "Ships",
+      "count": 796
+     }
+    ],
+    "applied_filters": [],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "order by a selected ad-hoc metric object",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "product_line"
+    ],
+    "metrics": [
+     {
+      "expressionType": "SIMPLE",
+      "aggregate": "AVG",
+      "column": {
+       "column_name": "unit_price"
+      },
+      "label": "AVG(unit_price)",
+      "hasCustomLabel": false,
+      "optionName": "metric_21"
+     }
+    ],
+    "filters": [],
+    "orderby": [
+     [
+      {
+       "expressionType": "SIMPLE",
+       "aggregate": "AVG",
+       "column": {
+        "column_name": "unit_price"
+       },
+       "label": "AVG(unit_price)",
+       "hasCustomLabel": false,
+       "optionName": "metric_22"
+      },
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "colnames": [
+     "product_line",
+     "AVG(unit_price)"
+    ],
+    "coltypes": [
+     1,
+     0
+    ],
+    "rowcount": 6,
+    "data": [
+     {
+      "product_line": "Trains",
+      "AVG(unit_price)": 55.071043890866
+     },
+     {
+      "product_line": "Ships",
+      "AVG(unit_price)": 69.8896105527638
+     },
+     {
+      "product_line": "Motorcycles",
+      "AVG(unit_price)": 84.9039039408867
+     },
+     {
+      "product_line": "Planes",
+      "AVG(unit_price)": 94.9230619684082
+     },
+     {
+      "product_line": "Trucks and Buses",
+      "AVG(unit_price)": 99.8496461187214
+     },
+     {
+      "product_line": "Classic Cars",
+      "AVG(unit_price)": 119.573788235294
+     }
+    ],
+    "applied_filters": [],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "order by column descending",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "region"
+    ],
+    "metrics": [
+     "count"
+    ],
+    "filters": [],
+    "orderby": [
+     [
+      "region",
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "colnames": [
+     "region",
+     "count"
+    ],
+    "coltypes": [
+     1,
+     0
+    ],
+    "rowcount": 4,
+    "data": [
+     {
+      "region": "LATAM",
+      "count": 662
+     },
+     {
+      "region": "EMEA",
+      "count": 1680
+     },
+     {
+      "region": "APAC",
+      "count": 1113
+     },
+     {
+      "region": "AMER",
+      "count": 1545
+     }
+    ],
+    "applied_filters": [],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "order by several keys",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "region",
+     "channel"
+    ],
+    "metrics": [
+     "total_revenue"
+    ],
+    "filters": [],
+    "orderby": [
+     [
+      "region",
+      true
+     ],
+     [
+      "total_revenue",
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "colnames": [
+     "region",
+     "channel",
+     "total_revenue"
+    ],
+    "coltypes": [
+     1,
+     1,
+     0
+    ],
+    "rowcount": 16,
+    "data": [
+     {
+      "region": "AMER",
+      "channel": "Online",
+      "total_revenue": 710864.25
+     },
+     {
+      "region": "AMER",
+      "channel": "Retail",
+      "total_revenue": 520650.769999999
+     },
+     {
+      "region": "AMER",
+      "channel": "Partner",
+      "total_revenue": 199825.42
+     },
+     {
+      "region": "AMER",
+      "channel": null,
+      "total_revenue": 8869.6
+     },
+     {
+      "region": "APAC",
+      "channel": "Online",
+      "total_revenue": 498872.09
+     },
+     {
+      "region": "APAC",
+      "channel": "Retail",
+      "total_revenue": 373898.24
+     },
+     {
+      "region": "APAC",
+      "channel": "Partner",
+      "total_revenue": 138888.09
+     },
+     {
+      "region": "APAC",
+      "channel": null,
+      "total_revenue": 6374.24
+     },
+     {
+      "region": "EMEA",
+      "channel": "Online",
+      "total_revenue": 787470.169999999
+     },
+     {
+      "region": "EMEA",
+      "channel": "Retail",
+      "total_revenue": 530244.39
+     },
+     {
+      "region": "EMEA",
+      "channel": "Partner",
+      "total_revenue": 194463.67
+     },
+     {
+      "region": "EMEA",
+      "channel": null,
+      "total_revenue": 16264.27
+     },
+     {
+      "region": "LATAM",
+      "channel": "Online",
+      "total_revenue": 309722.9
+     },
+     {
+      "region": "LATAM",
+      "channel": "Retail",
+      "total_revenue": 212816.53
+     },
+     {
+      "region": "LATAM",
+      "channel": "Partner",
+      "total_revenue": 90226.59
+     },
+     {
+      "region": "LATAM",
+      "channel": null,
+      "total_revenue": 4468.66
+     }
+    ],
+    "applied_filters": [],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "offset and limit on aggregated rows",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "country"
+    ],
+    "metrics": [
+     "total_revenue"
+    ],
+    "filters": [],
+    "orderby": [
+     [
+      "total_revenue",
+      false
+     ]
+    ],
+    "row_offset": 3,
+    "row_limit": 4
+   },
+   "expected": {
+    "colnames": [
+     "country",
+     "total_revenue"
+    ],
+    "coltypes": [
+     1,
+     0
+    ],
+    "rowcount": 4,
+    "data": [
+     {
+      "country": "United Kingdom",
+      "total_revenue": 317253.69
+     },
+     {
+      "country": "France",
+      "total_revenue": 303217.31
+     },
+     {
+      "country": "Germany",
+      "total_revenue": 296598.36
+     },
+     {
+      "country": "Spain",
+      "total_revenue": 289152.7
+     }
+    ],
+    "applied_filters": [],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "row limit 0",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "region"
+    ],
+    "metrics": [
+     "count"
+    ],
+    "filters": [],
+    "row_limit": 0
+   },
+   "expected": {
+    "colnames": [
+     "region",
+     "count"
+    ],
+    "coltypes": [
+     1,
+     0
+    ],
+    "rowcount": 0,
+    "data": [],
+    "applied_filters": [],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "raw rows with filter, order and paging",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "order_id",
+     "order_date",
+     "country",
+     "revenue",
+     "is_returned"
+    ],
+    "metrics": null,
+    "filters": [
+     {
+      "col": "region",
+      "op": "==",
+      "val": "LATAM"
+     }
+    ],
+    "orderby": [
+     [
+      "order_id",
+      true
+     ]
+    ],
+    "row_offset": 10,
+    "row_limit": 20
+   },
+   "expected": {
+    "colnames": [
+     "order_id",
+     "order_date",
+     "country",
+     "revenue",
+     "is_returned"
+    ],
+    "coltypes": [
+     0,
+     2,
+     1,
+     0,
+     3
+    ],
+    "rowcount": 20,
+    "data": [
+     {
+      "order_id": 100055,
+      "order_date": 1721319960000,
+      "country": "Mexico",
+      "revenue": 184.66,
+      "is_returned": false
+     },
+     {
+      "order_id": 100056,
+      "order_date": 1721334540000,
+      "country": "Brazil",
+      "revenue": 1411.34,
+      "is_returned": false
+     },
+     {
+      "order_id": 100082,
+      "order_date": 1722032220000,
+      "country": "Mexico",
+      "revenue": 1134.6,
+      "is_returned": false
+     },
+     {
+      "order_id": 100087,
+      "order_date": 1722070320000,
+      "country": "Mexico",
+      "revenue": 317.85,
+      "is_returned": false
+     },
+     {
+      "order_id": 100096,
+      "order_date": 1722233520000,
+      "country": "Chile",
+      "revenue": 674.88,
+      "is_returned": false
+     },
+     {
+      "order_id": 100116,
+      "order_date": 1722612600000,
+      "country": "Chile",
+      "revenue": 1041.08,
+      "is_returned": false
+     },
+     {
+      "order_id": 100119,
+      "order_date": 1722644460000,
+      "country": "Brazil",
+      "revenue": 620.8,
+      "is_returned": false
+     },
+     {
+      "order_id": 100130,
+      "order_date": 1722858660000,
+      "country": "Brazil",
+      "revenue": 445.56,
+      "is_returned": false
+     },
+     {
+      "order_id": 100131,
+      "order_date": 1722863280000,
+      "country": "Argentina",
+      "revenue": 2109.38,
+      "is_returned": false
+     },
+     {
+      "order_id": 100132,
+      "order_date": 1722874080000,
+      "country": "Brazil",
+      "revenue": 940.83,
+      "is_returned": false
+     },
+     {
+      "order_id": 100137,
+      "order_date": 1722971940000,
+      "country": "Mexico",
+      "revenue": 1432.86,
+      "is_returned": false
+     },
+     {
+      "order_id": 100139,
+      "order_date": 1722991560000,
+      "country": "Brazil",
+      "revenue": 925.2,
+      "is_returned": true
+     },
+     {
+      "order_id": 100143,
+      "order_date": 1723063200000,
+      "country": "Argentina",
+      "revenue": 284.73,
+      "is_returned": false
+     },
+     {
+      "order_id": 100146,
+      "order_date": 1723160580000,
+      "country": "Chile",
+      "revenue": 1954.2,
+      "is_returned": false
+     },
+     {
+      "order_id": 100155,
+      "order_date": 1723313280000,
+      "country": "Mexico",
+      "revenue": 308.48,
+      "is_returned": false
+     },
+     {
+      "order_id": 100172,
+      "order_date": 1723757820000,
+      "country": "Brazil",
+      "revenue": 1107.15,
+      "is_returned": false
+     },
+     {
+      "order_id": 100180,
+      "order_date": 1723837500000,
+      "country": "Brazil",
+      "revenue": 81.31,
+      "is_returned": false
+     },
+     {
+      "order_id": 100197,
+      "order_date": 1724089260000,
+      "country": "Brazil",
+      "revenue": 1952.82,
+      "is_returned": false
+     },
+     {
+      "order_id": 100200,
+      "order_date": 1724112120000,
+      "country": "Brazil",
+      "revenue": 262.5,
+      "is_returned": false
+     },
+     {
+      "order_id": 100205,
+      "order_date": 1724148120000,
+      "country": "Chile",
+      "revenue": 1727.31,
+      "is_returned": false
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "region"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "raw rows ordered by two keys",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "order_id",
+     "revenue",
+     "channel"
+    ],
+    "metrics": null,
+    "filters": [],
+    "orderby": [
+     [
+      "revenue",
+      false
+     ],
+     [
+      "order_id",
+      true
+     ]
+    ],
+    "row_limit": 15
+   },
+   "expected": {
+    "colnames": [
+     "order_id",
+     "revenue",
+     "channel"
+    ],
+    "coltypes": [
+     0,
+     0,
+     1
+    ],
+    "rowcount": 15,
+    "data": [
+     {
+      "order_id": 102627,
+      "revenue": 2747,
+      "channel": "Online"
+     },
+     {
+      "order_id": 101641,
+      "revenue": 2731.4,
+      "channel": "Retail"
+     },
+     {
+      "order_id": 104790,
+      "revenue": 2720.2,
+      "channel": "Partner"
+     },
+     {
+      "order_id": 104827,
+      "revenue": 2707,
+      "channel": "Online"
+     },
+     {
+      "order_id": 102519,
+      "revenue": 2702.4,
+      "channel": null
+     },
+     {
+      "order_id": 104063,
+      "revenue": 2687.8,
+      "channel": "Online"
+     },
+     {
+      "order_id": 104720,
+      "revenue": 2664.4,
+      "channel": "Retail"
+     },
+     {
+      "order_id": 103856,
+      "revenue": 2646.2,
+      "channel": "Retail"
+     },
+     {
+      "order_id": 102479,
+      "revenue": 2630.6,
+      "channel": "Partner"
+     },
+     {
+      "order_id": 100182,
+      "revenue": 2618.39,
+      "channel": "Retail"
+     },
+     {
+      "order_id": 102818,
+      "revenue": 2590.2,
+      "channel": "Partner"
+     },
+     {
+      "order_id": 103345,
+      "revenue": 2545.24,
+      "channel": "Partner"
+     },
+     {
+      "order_id": 100585,
+      "revenue": 2530.04,
+      "channel": "Retail"
+     },
+     {
+      "order_id": 100798,
+      "revenue": 2516.2,
+      "channel": "Retail"
+     },
+     {
+      "order_id": 100866,
+      "revenue": 2513.7,
+      "channel": "Online"
+     }
+    ],
+    "applied_filters": [],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "raw rows of all columns",
+   "dataset": 4,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [],
+    "metrics": null,
+    "filters": [
+     {
+      "col": "warehouse",
+      "op": "==",
+      "val": "Berlin"
+     },
+     {
+      "col": "stock",
+      "op": "<",
+      "val": 60
+     }
+    ],
+    "orderby": [
+     [
+      "sku",
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "colnames": [
+     "sku",
+     "product_line",
+     "warehouse",
+     "stock",
+     "reorder_level",
+     "unit_cost",
+     "last_restock"
+    ],
+    "coltypes": [
+     1,
+     1,
+     1,
+     0,
+     0,
+     0,
+     2
+    ],
+    "rowcount": 7,
+    "data": [
+     {
+      "sku": "SKU-0003",
+      "product_line": "Classic Cars",
+      "warehouse": "Berlin",
+      "stock": 54,
+      "reorder_level": 37,
+      "unit_cost": 67.6,
+      "last_restock": 1780412400000
+     },
+     {
+      "sku": "SKU-0021",
+      "product_line": "Planes",
+      "warehouse": "Berlin",
+      "stock": 12,
+      "reorder_level": 46,
+      "unit_cost": 50.78,
+      "last_restock": 1781298000000
+     },
+     {
+      "sku": "SKU-0028",
+      "product_line": "Planes",
+      "warehouse": "Berlin",
+      "stock": 37,
+      "reorder_level": 77,
+      "unit_cost": 50.75,
+      "last_restock": 1780059600000
+     },
+     {
+      "sku": "SKU-0030",
+      "product_line": "Planes",
+      "warehouse": "Berlin",
+      "stock": 54,
+      "reorder_level": 65,
+      "unit_cost": 53.29,
+      "last_restock": 1780610400000
+     },
+     {
+      "sku": "SKU-0037",
+      "product_line": "Ships",
+      "warehouse": "Berlin",
+      "stock": 37,
+      "reorder_level": 53,
+      "unit_cost": 37.98,
+      "last_restock": 1782511200000
+     },
+     {
+      "sku": "SKU-0046",
+      "product_line": "Trains",
+      "warehouse": "Berlin",
+      "stock": 56,
+      "reorder_level": 71,
+      "unit_cost": 32.23,
+      "last_restock": 1781564400000
+     },
+     {
+      "sku": "SKU-0050",
+      "product_line": "Trains",
+      "warehouse": "Berlin",
+      "stock": 57,
+      "reorder_level": 56,
+      "unit_cost": 28.89,
+      "last_restock": 1779098400000
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "warehouse"
+     },
+     {
+      "column": "stock"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "samples report the total row count",
+   "dataset": 1,
+   "resultType": "samples",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "region"
+    ],
+    "metrics": [
+     "count"
+    ],
+    "filters": [
+     {
+      "col": "region",
+      "op": "==",
+      "val": "AMER"
+     }
+    ],
+    "orderby": [
+     [
+      "order_id",
+      true
+     ]
+    ],
+    "row_limit": 5
+   },
+   "expected": {
+    "colnames": [
+     "order_id",
+     "order_date",
+     "region",
+     "country",
+     "product_line",
+     "channel",
+     "quantity",
+     "unit_price",
+     "revenue",
+     "is_returned"
+    ],
+    "coltypes": [
+     0,
+     2,
+     1,
+     1,
+     1,
+     1,
+     0,
+     0,
+     0,
+     3
+    ],
+    "rowcount": 1545,
+    "data": [
+     {
+      "order_id": 100002,
+      "order_date": 1719739920000,
+      "region": "AMER",
+      "country": "Canada",
+      "product_line": "Trains",
+      "channel": "Partner",
+      "quantity": 4,
+      "unit_price": 47.51,
+      "revenue": 190.04,
+      "is_returned": false
+     },
+     {
+      "order_id": 100003,
+      "order_date": 1719817020000,
+      "region": "AMER",
+      "country": "United States",
+      "product_line": "Planes",
+      "channel": "Partner",
+      "quantity": 1,
+      "unit_price": 84.04,
+      "revenue": 84.04,
+      "is_returned": false
+     },
+     {
+      "order_id": 100006,
+      "order_date": 1719928260000,
+      "region": "AMER",
+      "country": "Canada",
+      "product_line": "Trains",
+      "channel": "Retail",
+      "quantity": 8,
+      "unit_price": 51.47,
+      "revenue": 411.76,
+      "is_returned": false
+     },
+     {
+      "order_id": 100008,
+      "order_date": 1719977040000,
+      "region": "AMER",
+      "country": "Canada",
+      "product_line": "Planes",
+      "channel": "Partner",
+      "quantity": 17,
+      "unit_price": 97.1,
+      "revenue": 1650.7,
+      "is_returned": false
+     },
+     {
+      "order_id": 100009,
+      "order_date": 1719977640000,
+      "region": "AMER",
+      "country": "Canada",
+      "product_line": "Ships",
+      "channel": "Retail",
+      "quantity": 1,
+      "unit_price": 70.81,
+      "revenue": 70.81,
+      "is_returned": false
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "region"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "query result type",
+   "dataset": 1,
+   "resultType": "query",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "region"
+    ],
+    "metrics": [
+     "count"
+    ],
+    "filters": [],
+    "time_range": "Last week"
+   },
+   "expected": {
+    "colnames": [
+     "region",
+     "count"
+    ],
+    "coltypes": [
+     1,
+     0
+    ],
+    "rowcount": 0,
+    "data": [],
+    "applied_filters": [
+     {
+      "column": "order_date"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": 1782172800000,
+    "to_dttm": 1782777600000
+   }
+  },
+  {
+   "name": "average of doubles",
+   "dataset": 2,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "page"
+    ],
+    "metrics": [
+     "avg_bounce_rate",
+     "total_visits"
+    ],
+    "filters": []
+   },
+   "expected": {
+    "colnames": [
+     "page",
+     "avg_bounce_rate",
+     "total_visits"
+    ],
+    "coltypes": [
+     1,
+     0,
+     0
+    ],
+    "rowcount": 5,
+    "data": [
+     {
+      "page": "/blog",
+      "avg_bounce_rate": 0.580327777777777,
+      "total_visits": 115384
+     },
+     {
+      "page": "/contact",
+      "avg_bounce_rate": 0.250360648148148,
+      "total_visits": 29042
+     },
+     {
+      "page": "/home",
+      "avg_bounce_rate": 0.350928703703703,
+      "total_visits": 230545
+     },
+     {
+      "page": "/pricing",
+      "avg_bounce_rate": 0.299417746913581,
+      "total_visits": 86699
+     },
+     {
+      "page": "/products",
+      "avg_bounce_rate": 0.419849382716049,
+      "total_visits": 153645
+     }
+    ],
+    "applied_filters": [],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "heatmap department x level",
+   "dataset": 3,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "department",
+     "level"
+    ],
+    "metrics": [
+     "avg_salary",
+     "headcount"
+    ],
+    "filters": []
+   },
+   "expected": {
+    "colnames": [
+     "department",
+     "level",
+     "avg_salary",
+     "headcount"
+    ],
+    "coltypes": [
+     1,
+     1,
+     0,
+     0
+    ],
+    "rowcount": 24,
+    "data": [
+     {
+      "department": "Engineering",
+      "level": "Junior",
+      "avg_salary": 52230.8,
+      "headcount": 15
+     },
+     {
+      "department": "Engineering",
+      "level": "Lead",
+      "avg_salary": 109947.777777778,
+      "headcount": 9
+     },
+     {
+      "department": "Engineering",
+      "level": "Mid",
+      "avg_salary": 69826.3076923077,
+      "headcount": 13
+     },
+     {
+      "department": "Engineering",
+      "level": "Senior",
+      "avg_salary": 91849.4615384615,
+      "headcount": 13
+     },
+     {
+      "department": "Finance",
+      "level": "Junior",
+      "avg_salary": 44280.3333333333,
+      "headcount": 9
+     },
+     {
+      "department": "Finance",
+      "level": "Lead",
+      "avg_salary": 97079.5714285714,
+      "headcount": 7
+     },
+     {
+      "department": "Finance",
+      "level": "Mid",
+      "avg_salary": 59052.2,
+      "headcount": 15
+     },
+     {
+      "department": "Finance",
+      "level": "Senior",
+      "avg_salary": 77373.1818181818,
+      "headcount": 11
+     },
+     {
+      "department": "HR",
+      "level": "Junior",
+      "avg_salary": 36593,
+      "headcount": 20
+     },
+     {
+      "department": "HR",
+      "level": "Lead",
+      "avg_salary": 78239.25,
+      "headcount": 8
+     },
+     {
+      "department": "HR",
+      "level": "Mid",
+      "avg_salary": 48796.8421052632,
+      "headcount": 19
+     },
+     {
+      "department": "HR",
+      "level": "Senior",
+      "avg_salary": 62026.4,
+      "headcount": 15
+     },
+     {
+      "department": "Marketing",
+      "level": "Junior",
+      "avg_salary": 38967.8,
+      "headcount": 10
+     },
+     {
+      "department": "Marketing",
+      "level": "Lead",
+      "avg_salary": 85089.6,
+      "headcount": 5
+     },
+     {
+      "department": "Marketing",
+      "level": "Mid",
+      "avg_salary": 51594.7619047619,
+      "headcount": 21
+     },
+     {
+      "department": "Marketing",
+      "level": "Senior",
+      "avg_salary": 68272.7,
+      "headcount": 10
+     },
+     {
+      "department": "Sales",
+      "level": "Junior",
+      "avg_salary": 41932.5714285714,
+      "headcount": 14
+     },
+     {
+      "department": "Sales",
+      "level": "Lead",
+      "avg_salary": 89155.6666666667,
+      "headcount": 6
+     },
+     {
+      "department": "Sales",
+      "level": "Mid",
+      "avg_salary": 55732.2666666667,
+      "headcount": 15
+     },
+     {
+      "department": "Sales",
+      "level": "Senior",
+      "avg_salary": 70958.5,
+      "headcount": 12
+     },
+     {
+      "department": "Support",
+      "level": "Junior",
+      "avg_salary": 31653,
+      "headcount": 19
+     },
+     {
+      "department": "Support",
+      "level": "Lead",
+      "avg_salary": 72204.75,
+      "headcount": 4
+     },
+     {
+      "department": "Support",
+      "level": "Mid",
+      "avg_salary": 42516.3,
+      "headcount": 20
+     },
+     {
+      "department": "Support",
+      "level": "Senior",
+      "avg_salary": 53961,
+      "headcount": 10
+     }
+    ],
+    "applied_filters": [],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "boolean filter on employees",
+   "dataset": 3,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "department"
+    ],
+    "metrics": [
+     "headcount"
+    ],
+    "filters": [
+     {
+      "col": "remote",
+      "op": "IS TRUE"
+     }
+    ]
+   },
+   "expected": {
+    "colnames": [
+     "department",
+     "headcount"
+    ],
+    "coltypes": [
+     1,
+     0
+    ],
+    "rowcount": 6,
+    "data": [
+     {
+      "department": "Engineering",
+      "headcount": 27
+     },
+     {
+      "department": "Finance",
+      "headcount": 17
+     },
+     {
+      "department": "HR",
+      "headcount": 20
+     },
+     {
+      "department": "Marketing",
+      "headcount": 22
+     },
+     {
+      "department": "Sales",
+      "headcount": 25
+     },
+     {
+      "department": "Support",
+      "headcount": 22
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "remote"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "time range on a DATE column",
+   "dataset": 3,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "level"
+    ],
+    "metrics": [
+     "headcount"
+    ],
+    "filters": [],
+    "time_range": "Last year"
+   },
+   "expected": {
+    "colnames": [
+     "level",
+     "headcount"
+    ],
+    "coltypes": [
+     1,
+     0
+    ],
+    "rowcount": 4,
+    "data": [
+     {
+      "level": "Junior",
+      "headcount": 5
+     },
+     {
+      "level": "Lead",
+      "headcount": 2
+     },
+     {
+      "level": "Mid",
+      "headcount": 12
+     },
+     {
+      "level": "Senior",
+      "headcount": 5
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "hire_date"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": 1751241600000,
+    "to_dttm": 1782777600000
+   }
+  },
+  {
+   "name": "DATE comparison",
+   "dataset": 3,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [],
+    "metrics": [
+     "headcount",
+     {
+      "expressionType": "SIMPLE",
+      "aggregate": "MIN",
+      "column": {
+       "column_name": "salary"
+      },
+      "label": "MIN(salary)",
+      "hasCustomLabel": false,
+      "optionName": "metric_23"
+     }
+    ],
+    "filters": [
+     {
+      "col": "hire_date",
+      "op": "<",
+      "val": "2016-01-01"
+     }
+    ]
+   },
+   "expected": {
+    "colnames": [
+     "headcount",
+     "MIN(salary)"
+    ],
+    "coltypes": [
+     0,
+     0
+    ],
+    "rowcount": 1,
+    "data": [
+     {
+      "headcount": 29,
+      "MIN(salary)": 31010
+     }
+    ],
+    "applied_filters": [
+     {
+      "column": "hire_date"
+     }
+    ],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "inventory by warehouse and product line",
+   "dataset": 4,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "warehouse",
+     "product_line"
+    ],
+    "metrics": [
+     "total_stock"
+    ],
+    "filters": []
+   },
+   "expected": {
+    "colnames": [
+     "warehouse",
+     "product_line",
+     "total_stock"
+    ],
+    "coltypes": [
+     1,
+     1,
+     0
+    ],
+    "rowcount": 24,
+    "data": [
+     {
+      "warehouse": "Berlin",
+      "product_line": "Classic Cars",
+      "total_stock": 2988
+     },
+     {
+      "warehouse": "Berlin",
+      "product_line": "Motorcycles",
+      "total_stock": 3042
+     },
+     {
+      "warehouse": "Berlin",
+      "product_line": "Planes",
+      "total_stock": 2181
+     },
+     {
+      "warehouse": "Berlin",
+      "product_line": "Ships",
+      "total_stock": 2224
+     },
+     {
+      "warehouse": "Berlin",
+      "product_line": "Trains",
+      "total_stock": 2335
+     },
+     {
+      "warehouse": "Berlin",
+      "product_line": "Trucks and Buses",
+      "total_stock": 2474
+     },
+     {
+      "warehouse": "Chicago",
+      "product_line": "Classic Cars",
+      "total_stock": 2316
+     },
+     {
+      "warehouse": "Chicago",
+      "product_line": "Motorcycles",
+      "total_stock": 2753
+     },
+     {
+      "warehouse": "Chicago",
+      "product_line": "Planes",
+      "total_stock": 2793
+     },
+     {
+      "warehouse": "Chicago",
+      "product_line": "Ships",
+      "total_stock": 2123
+     },
+     {
+      "warehouse": "Chicago",
+      "product_line": "Trains",
+      "total_stock": 2901
+     },
+     {
+      "warehouse": "Chicago",
+      "product_line": "Trucks and Buses",
+      "total_stock": 2307
+     },
+     {
+      "warehouse": "Rotterdam",
+      "product_line": "Classic Cars",
+      "total_stock": 3004
+     },
+     {
+      "warehouse": "Rotterdam",
+      "product_line": "Motorcycles",
+      "total_stock": 3042
+     },
+     {
+      "warehouse": "Rotterdam",
+      "product_line": "Planes",
+      "total_stock": 3550
+     },
+     {
+      "warehouse": "Rotterdam",
+      "product_line": "Ships",
+      "total_stock": 3032
+     },
+     {
+      "warehouse": "Rotterdam",
+      "product_line": "Trains",
+      "total_stock": 2940
+     },
+     {
+      "warehouse": "Rotterdam",
+      "product_line": "Trucks and Buses",
+      "total_stock": 2466
+     },
+     {
+      "warehouse": "Singapore",
+      "product_line": "Classic Cars",
+      "total_stock": 2434
+     },
+     {
+      "warehouse": "Singapore",
+      "product_line": "Motorcycles",
+      "total_stock": 2652
+     },
+     {
+      "warehouse": "Singapore",
+      "product_line": "Planes",
+      "total_stock": 2562
+     },
+     {
+      "warehouse": "Singapore",
+      "product_line": "Ships",
+      "total_stock": 2739
+     },
+     {
+      "warehouse": "Singapore",
+      "product_line": "Trains",
+      "total_stock": 2947
+     },
+     {
+      "warehouse": "Singapore",
+      "product_line": "Trucks and Buses",
+      "total_stock": 3259
+     }
+    ],
+    "applied_filters": [],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "inventory min max avg",
+   "dataset": 4,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "product_line"
+    ],
+    "metrics": [
+     {
+      "expressionType": "SIMPLE",
+      "aggregate": "MIN",
+      "column": {
+       "column_name": "unit_cost"
+      },
+      "label": "MIN(unit_cost)",
+      "hasCustomLabel": false,
+      "optionName": "metric_24"
+     },
+     {
+      "expressionType": "SIMPLE",
+      "aggregate": "MAX",
+      "column": {
+       "column_name": "unit_cost"
+      },
+      "label": "MAX(unit_cost)",
+      "hasCustomLabel": false,
+      "optionName": "metric_25"
+     },
+     {
+      "expressionType": "SIMPLE",
+      "aggregate": "AVG",
+      "column": {
+       "column_name": "unit_cost"
+      },
+      "label": "AVG(unit_cost)",
+      "hasCustomLabel": false,
+      "optionName": "metric_26"
+     }
+    ],
+    "filters": []
+   },
+   "expected": {
+    "colnames": [
+     "product_line",
+     "MIN(unit_cost)",
+     "MAX(unit_cost)",
+     "AVG(unit_cost)"
+    ],
+    "coltypes": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "rowcount": 6,
+    "data": [
+     {
+      "product_line": "Classic Cars",
+      "MIN(unit_cost)": 59.47,
+      "MAX(unit_cost)": 72.57,
+      "AVG(unit_cost)": 65.43275
+     },
+     {
+      "product_line": "Motorcycles",
+      "MIN(unit_cost)": 42.31,
+      "MAX(unit_cost)": 51.16,
+      "AVG(unit_cost)": 46.2205
+     },
+     {
+      "product_line": "Planes",
+      "MIN(unit_cost)": 47.36,
+      "MAX(unit_cost)": 57.44,
+      "AVG(unit_cost)": 52.56925
+     },
+     {
+      "product_line": "Ships",
+      "MIN(unit_cost)": 34.97,
+      "MAX(unit_cost)": 42.04,
+      "AVG(unit_cost)": 38.65275
+     },
+     {
+      "product_line": "Trains",
+      "MIN(unit_cost)": 27.63,
+      "MAX(unit_cost)": 33.24,
+      "AVG(unit_cost)": 30.33575
+     },
+     {
+      "product_line": "Trucks and Buses",
+      "MIN(unit_cost)": 49.89,
+      "MAX(unit_cost)": 60.36,
+      "AVG(unit_cost)": 55.417
+     }
+    ],
+    "applied_filters": [],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
+   "name": "inventory restocks per week",
+   "dataset": 4,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "last_restock"
+    ],
+    "metrics": [
+     {
+      "expressionType": "SIMPLE",
+      "aggregate": "COUNT",
+      "column": null,
+      "label": "COUNT(*)",
+      "hasCustomLabel": false,
+      "optionName": "metric_27"
+     }
+    ],
+    "filters": [],
+    "time_grain": "P1W"
+   },
+   "expected": {
+    "colnames": [
+     "last_restock",
+     "COUNT(*)"
+    ],
+    "coltypes": [
+     2,
+     0
+    ],
+    "rowcount": 10,
+    "data": [
+     {
+      "last_restock": 1777248000000,
+      "COUNT(*)": 15
+     },
+     {
+      "last_restock": 1777852800000,
+      "COUNT(*)": 20
+     },
+     {
+      "last_restock": 1778457600000,
+      "COUNT(*)": 27
+     },
+     {
+      "last_restock": 1779062400000,
+      "COUNT(*)": 21
+     },
+     {
+      "last_restock": 1779667200000,
+      "COUNT(*)": 22
+     },
+     {
+      "last_restock": 1780272000000,
+      "COUNT(*)": 38
+     },
+     {
+      "last_restock": 1780876800000,
+      "COUNT(*)": 34
+     },
+     {
+      "last_restock": 1781481600000,
+      "COUNT(*)": 27
+     },
+     {
+      "last_restock": 1782086400000,
+      "COUNT(*)": 32
+     },
+     {
+      "last_restock": 1782691200000,
+      "COUNT(*)": 4
+     }
+    ],
+    "applied_filters": [],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  }
+ ]
+}

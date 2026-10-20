@@ -1,0 +1,1892 @@
+{
+  "now": "2026-06-30T00:00:00.000Z",
+  "databases": [
+    {
+      "id": 1,
+      "database_name": "analytics",
+      "backend": "postgresql"
+    },
+    {
+      "id": 2,
+      "database_name": "warehouse",
+      "backend": "duckdb"
+    }
+  ],
+  "datasets": [
+    {
+      "id": 1,
+      "table_name": "sales",
+      "schema": "public",
+      "database": {
+        "id": 1,
+        "database_name": "analytics"
+      },
+      "description": "Orders of the last two years (one row per order line).",
+      "main_dttm_col": "order_date",
+      "columns": [
+        {
+          "id": 1,
+          "column_name": "order_id",
+          "verbose_name": null,
+          "type": "BIGINT",
+          "type_generic": 0,
+          "is_dttm": false,
+          "groupby": false,
+          "filterable": true,
+          "description": null
+        },
+        {
+          "id": 2,
+          "column_name": "order_date",
+          "verbose_name": null,
+          "type": "TIMESTAMP",
+          "type_generic": 2,
+          "is_dttm": true,
+          "groupby": true,
+          "filterable": true,
+          "description": null
+        },
+        {
+          "id": 3,
+          "column_name": "region",
+          "verbose_name": null,
+          "type": "VARCHAR",
+          "type_generic": 1,
+          "is_dttm": false,
+          "groupby": true,
+          "filterable": true,
+          "description": null
+        },
+        {
+          "id": 4,
+          "column_name": "country",
+          "verbose_name": null,
+          "type": "VARCHAR",
+          "type_generic": 1,
+          "is_dttm": false,
+          "groupby": true,
+          "filterable": true,
+          "description": null
+        },
+        {
+          "id": 5,
+          "column_name": "product_line",
+          "verbose_name": null,
+          "type": "VARCHAR",
+          "type_generic": 1,
+          "is_dttm": false,
+          "groupby": true,
+          "filterable": true,
+          "description": null
+        },
+        {
+          "id": 6,
+          "column_name": "channel",
+          "verbose_name": null,
+          "type": "VARCHAR",
+          "type_generic": 1,
+          "is_dttm": false,
+          "groupby": true,
+          "filterable": true,
+          "description": null
+        },
+        {
+          "id": 7,
+          "column_name": "quantity",
+          "verbose_name": null,
+          "type": "INTEGER",
+          "type_generic": 0,
+          "is_dttm": false,
+          "groupby": true,
+          "filterable": true,
+          "description": null
+        },
+        {
+          "id": 8,
+          "column_name": "unit_price",
+          "verbose_name": null,
+          "type": "NUMERIC(10,2)",
+          "type_generic": 0,
+          "is_dttm": false,
+          "groupby": true,
+          "filterable": true,
+          "description": null
+        },
+        {
+          "id": 9,
+          "column_name": "revenue",
+          "verbose_name": null,
+          "type": "NUMERIC(12,2)",
+          "type_generic": 0,
+          "is_dttm": false,
+          "groupby": true,
+          "filterable": true,
+          "description": null
+        },
+        {
+          "id": 10,
+          "column_name": "is_returned",
+          "verbose_name": null,
+          "type": "BOOLEAN",
+          "type_generic": 3,
+          "is_dttm": false,
+          "groupby": true,
+          "filterable": true,
+          "description": null
+        }
+      ],
+      "metrics": [
+        {
+          "id": 1,
+          "metric_name": "count",
+          "verbose_name": "Count",
+          "expression": "COUNT(*)",
+          "d3format": ",d",
+          "description": null
+        },
+        {
+          "id": 2,
+          "metric_name": "total_revenue",
+          "verbose_name": "Total revenue",
+          "expression": "SUM(revenue)",
+          "d3format": "€,.2f",
+          "description": null
+        },
+        {
+          "id": 3,
+          "metric_name": "avg_order_value",
+          "verbose_name": "Avg. order value",
+          "expression": "AVG(revenue)",
+          "d3format": "€,.2f",
+          "description": null
+        }
+      ],
+      "changed_on": "2026-06-29T12:00:00.000Z"
+    },
+    {
+      "id": 2,
+      "table_name": "web_traffic",
+      "schema": "public",
+      "database": {
+        "id": 1,
+        "database_name": "analytics"
+      },
+      "description": "Hourly visits per page and device (90 days).",
+      "main_dttm_col": "ts",
+      "columns": [
+        {
+          "id": 11,
+          "column_name": "ts",
+          "verbose_name": null,
+          "type": "TIMESTAMP",
+          "type_generic": 2,
+          "is_dttm": true,
+          "groupby": true,
+          "filterable": true,
+          "description": null
+        },
+        {
+          "id": 12,
+          "column_name": "page",
+          "verbose_name": null,
+          "type": "VARCHAR",
+          "type_generic": 1,
+          "is_dttm": false,
+          "groupby": true,
+          "filterable": true,
+          "description": null
+        },
+        {
+          "id": 13,
+          "column_name": "device",
+          "verbose_name": null,
+          "type": "VARCHAR",
+          "type_generic": 1,
+          "is_dttm": false,
+          "groupby": true,
+          "filterable": true,
+          "description": null
+        },
+        {
+          "id": 14,
+          "column_name": "visits",
+          "verbose_name": null,
+          "type": "INTEGER",
+          "type_generic": 0,
+          "is_dttm": false,
+          "groupby": true,
+          "filterable": true,
+          "description": null
+        },
+        {
+          "id": 15,
+          "column_name": "bounce_rate",
+          "verbose_name": null,
+          "type": "DOUBLE PRECISION",
+          "type_generic": 0,
+          "is_dttm": false,
+          "groupby": true,
+          "filterable": true,
+          "description": null
+        }
+      ],
+      "metrics": [
+        {
+          "id": 4,
+          "metric_name": "total_visits",
+          "verbose_name": "Total visits",
+          "expression": "SUM(visits)",
+          "d3format": ",d",
+          "description": null
+        },
+        {
+          "id": 5,
+          "metric_name": "avg_bounce_rate",
+          "verbose_name": "Avg. bounce rate",
+          "expression": "AVG(bounce_rate)",
+          "d3format": ".1%",
+          "description": null
+        }
+      ],
+      "changed_on": "2026-06-29T12:00:00.000Z"
+    },
+    {
+      "id": 3,
+      "table_name": "employees",
+      "schema": "hr",
+      "database": {
+        "id": 1,
+        "database_name": "analytics"
+      },
+      "description": "Employee master data.",
+      "main_dttm_col": "hire_date",
+      "columns": [
+        {
+          "id": 16,
+          "column_name": "employee_id",
+          "verbose_name": null,
+          "type": "BIGINT",
+          "type_generic": 0,
+          "is_dttm": false,
+          "groupby": false,
+          "filterable": true,
+          "description": null
+        },
+        {
+          "id": 17,
+          "column_name": "department",
+          "verbose_name": null,
+          "type": "VARCHAR",
+          "type_generic": 1,
+          "is_dttm": false,
+          "groupby": true,
+          "filterable": true,
+          "description": null
+        },
+        {
+          "id": 18,
+          "column_name": "level",
+          "verbose_name": null,
+          "type": "VARCHAR",
+          "type_generic": 1,
+          "is_dttm": false,
+          "groupby": true,
+          "filterable": true,
+          "description": null
+        },
+        {
+          "id": 19,
+          "column_name": "salary",
+          "verbose_name": null,
+          "type": "NUMERIC(10,2)",
+          "type_generic": 0,
+          "is_dttm": false,
+          "groupby": true,
+          "filterable": true,
+          "description": null
+        },
+        {
+          "id": 20,
+          "column_name": "hire_date",
+          "verbose_name": null,
+          "type": "DATE",
+          "type_generic": 2,
+          "is_dttm": true,
+          "groupby": true,
+          "filterable": true,
+          "description": null
+        },
+        {
+          "id": 21,
+          "column_name": "remote",
+          "verbose_name": null,
+          "type": "BOOLEAN",
+          "type_generic": 3,
+          "is_dttm": false,
+          "groupby": true,
+          "filterable": true,
+          "description": null
+        }
+      ],
+      "metrics": [
+        {
+          "id": 6,
+          "metric_name": "headcount",
+          "verbose_name": "Headcount",
+          "expression": "COUNT(*)",
+          "d3format": ",d",
+          "description": null
+        },
+        {
+          "id": 7,
+          "metric_name": "avg_salary",
+          "verbose_name": "Avg. salary",
+          "expression": "AVG(salary)",
+          "d3format": "€,.0f",
+          "description": null
+        }
+      ],
+      "changed_on": "2026-06-29T12:00:00.000Z"
+    },
+    {
+      "id": 4,
+      "table_name": "inventory",
+      "schema": "main",
+      "database": {
+        "id": 2,
+        "database_name": "warehouse"
+      },
+      "description": "Stock per SKU and warehouse.",
+      "main_dttm_col": "last_restock",
+      "columns": [
+        {
+          "id": 22,
+          "column_name": "sku",
+          "verbose_name": null,
+          "type": "VARCHAR",
+          "type_generic": 1,
+          "is_dttm": false,
+          "groupby": true,
+          "filterable": true,
+          "description": null
+        },
+        {
+          "id": 23,
+          "column_name": "product_line",
+          "verbose_name": null,
+          "type": "VARCHAR",
+          "type_generic": 1,
+          "is_dttm": false,
+          "groupby": true,
+          "filterable": true,
+          "description": null
+        },
+        {
+          "id": 24,
+          "column_name": "warehouse",
+          "verbose_name": null,
+          "type": "VARCHAR",
+          "type_generic": 1,
+          "is_dttm": false,
+          "groupby": true,
+          "filterable": true,
+          "description": null
+        },
+        {
+          "id": 25,
+          "column_name": "stock",
+          "verbose_name": null,
+          "type": "INTEGER",
+          "type_generic": 0,
+          "is_dttm": false,
+          "groupby": true,
+          "filterable": true,
+          "description": null
+        },
+        {
+          "id": 26,
+          "column_name": "reorder_level",
+          "verbose_name": null,
+          "type": "INTEGER",
+          "type_generic": 0,
+          "is_dttm": false,
+          "groupby": true,
+          "filterable": true,
+          "description": null
+        },
+        {
+          "id": 27,
+          "column_name": "unit_cost",
+          "verbose_name": null,
+          "type": "DECIMAL(10,2)",
+          "type_generic": 0,
+          "is_dttm": false,
+          "groupby": true,
+          "filterable": true,
+          "description": null
+        },
+        {
+          "id": 28,
+          "column_name": "last_restock",
+          "verbose_name": null,
+          "type": "TIMESTAMP",
+          "type_generic": 2,
+          "is_dttm": true,
+          "groupby": true,
+          "filterable": true,
+          "description": null
+        }
+      ],
+      "metrics": [
+        {
+          "id": 8,
+          "metric_name": "total_stock",
+          "verbose_name": "Total stock",
+          "expression": "SUM(stock)",
+          "d3format": ",d",
+          "description": null
+        }
+      ],
+      "changed_on": "2026-06-29T12:00:00.000Z"
+    }
+  ],
+  "charts": [
+    {
+      "id": 1,
+      "slice_name": "Revenue by Region",
+      "description": "Total revenue per sales region.",
+      "viz_type": "bar",
+      "datasource_id": 1,
+      "datasource_type": "table",
+      "params": {
+        "viz_type": "bar",
+        "datasource": "1__table",
+        "adhoc_filters": [],
+        "granularity_sqla": "order_date",
+        "time_range": "No filter",
+        "time_grain_sqla": null,
+        "row_limit": 10000,
+        "show_title": true,
+        "color_scheme": "qdDefault",
+        "number_format": "SMART_NUMBER",
+        "date_format": "smart_date",
+        "show_legend": true,
+        "legend_position": "top",
+        "series": null,
+        "orderby": [
+          [
+            "total_revenue",
+            false
+          ]
+        ],
+        "series_limit": 0,
+        "series_limit_metric": null,
+        "x_axis_title": "",
+        "y_axis_title": "",
+        "zoom": false,
+        "x_axis": "region",
+        "metrics": [
+          "total_revenue"
+        ],
+        "orientation": "vertical",
+        "stack": "none",
+        "show_value": false
+      },
+      "query_context": {
+        "datasource": {
+          "id": 1,
+          "type": "table"
+        },
+        "queries": [
+          {
+            "columns": [
+              "region"
+            ],
+            "metrics": [
+              "total_revenue"
+            ],
+            "filters": [],
+            "granularity": "order_date",
+            "time_range": "No filter",
+            "time_grain": null,
+            "orderby": [
+              [
+                "total_revenue",
+                false
+              ]
+            ],
+            "row_limit": 10000
+          }
+        ],
+        "result_format": "json",
+        "result_type": "full",
+        "form_data": {
+          "viz_type": "bar",
+          "datasource": "1__table",
+          "adhoc_filters": [],
+          "granularity_sqla": "order_date",
+          "time_range": "No filter",
+          "time_grain_sqla": null,
+          "row_limit": 10000,
+          "show_title": true,
+          "color_scheme": "qdDefault",
+          "number_format": "SMART_NUMBER",
+          "date_format": "smart_date",
+          "show_legend": true,
+          "legend_position": "top",
+          "series": null,
+          "orderby": [
+            [
+              "total_revenue",
+              false
+            ]
+          ],
+          "series_limit": 0,
+          "series_limit_metric": null,
+          "x_axis_title": "",
+          "y_axis_title": "",
+          "zoom": false,
+          "x_axis": "region",
+          "metrics": [
+            "total_revenue"
+          ],
+          "orientation": "vertical",
+          "stack": "none",
+          "show_value": false
+        }
+      },
+      "cache_timeout": null,
+      "changed_on": "2026-06-29T12:00:00.000Z",
+      "dashboards": []
+    },
+    {
+      "id": 2,
+      "slice_name": "Monthly Revenue by Region",
+      "description": "Revenue trend per month, one line per region.",
+      "viz_type": "line",
+      "datasource_id": 1,
+      "datasource_type": "table",
+      "params": {
+        "viz_type": "line",
+        "datasource": "1__table",
+        "adhoc_filters": [],
+        "granularity_sqla": "order_date",
+        "time_range": "No filter",
+        "time_grain_sqla": "P1M",
+        "row_limit": 10000,
+        "show_title": true,
+        "color_scheme": "qdDefault",
+        "number_format": "SMART_NUMBER",
+        "date_format": "smart_date",
+        "show_legend": true,
+        "legend_position": "top",
+        "series": "region",
+        "orderby": [],
+        "series_limit": 0,
+        "series_limit_metric": null,
+        "x_axis_title": "",
+        "y_axis_title": "",
+        "zoom": false,
+        "x_axis": "order_date",
+        "metrics": [
+          {
+            "expressionType": "SIMPLE",
+            "aggregate": "SUM",
+            "column": {
+              "column_name": "revenue"
+            },
+            "label": "SUM(revenue)",
+            "hasCustomLabel": false,
+            "optionName": "metric_sum_revenue"
+          }
+        ],
+        "series_type": "smooth",
+        "area": false,
+        "stack": "none",
+        "markers": true,
+        "null_handling": "gap"
+      },
+      "query_context": {
+        "datasource": {
+          "id": 1,
+          "type": "table"
+        },
+        "queries": [
+          {
+            "columns": [
+              "order_date",
+              "region"
+            ],
+            "metrics": [
+              {
+                "expressionType": "SIMPLE",
+                "aggregate": "SUM",
+                "column": {
+                  "column_name": "revenue"
+                },
+                "label": "SUM(revenue)",
+                "hasCustomLabel": false,
+                "optionName": "metric_sum_revenue"
+              }
+            ],
+            "filters": [],
+            "granularity": "order_date",
+            "time_range": "No filter",
+            "time_grain": "P1M",
+            "orderby": [
+              [
+                "order_date",
+                true
+              ]
+            ],
+            "row_limit": 10000,
+            "is_timeseries": true
+          }
+        ],
+        "result_format": "json",
+        "result_type": "full",
+        "form_data": {
+          "viz_type": "line",
+          "datasource": "1__table",
+          "adhoc_filters": [],
+          "granularity_sqla": "order_date",
+          "time_range": "No filter",
+          "time_grain_sqla": "P1M",
+          "row_limit": 10000,
+          "show_title": true,
+          "color_scheme": "qdDefault",
+          "number_format": "SMART_NUMBER",
+          "date_format": "smart_date",
+          "show_legend": true,
+          "legend_position": "top",
+          "series": "region",
+          "orderby": [],
+          "series_limit": 0,
+          "series_limit_metric": null,
+          "x_axis_title": "",
+          "y_axis_title": "",
+          "zoom": false,
+          "x_axis": "order_date",
+          "metrics": [
+            {
+              "expressionType": "SIMPLE",
+              "aggregate": "SUM",
+              "column": {
+                "column_name": "revenue"
+              },
+              "label": "SUM(revenue)",
+              "hasCustomLabel": false,
+              "optionName": "metric_sum_revenue"
+            }
+          ],
+          "series_type": "smooth",
+          "area": false,
+          "stack": "none",
+          "markers": true,
+          "null_handling": "gap"
+        }
+      },
+      "cache_timeout": null,
+      "changed_on": "2026-06-29T12:00:00.000Z",
+      "dashboards": []
+    },
+    {
+      "id": 3,
+      "slice_name": "Revenue Share by Product Line",
+      "description": null,
+      "viz_type": "pie",
+      "datasource_id": 1,
+      "datasource_type": "table",
+      "params": {
+        "viz_type": "pie",
+        "datasource": "1__table",
+        "adhoc_filters": [],
+        "granularity_sqla": "order_date",
+        "time_range": "No filter",
+        "time_grain_sqla": null,
+        "row_limit": 25,
+        "show_title": true,
+        "color_scheme": "qdDefault",
+        "number_format": "SMART_NUMBER",
+        "date_format": "smart_date",
+        "show_legend": true,
+        "legend_position": "right",
+        "groupby": "product_line",
+        "metric": "total_revenue",
+        "sort_desc": true,
+        "donut": true,
+        "inner_radius": 40,
+        "label_type": "name_percent",
+        "rose_type": "none",
+        "others_threshold": 0
+      },
+      "query_context": {
+        "datasource": {
+          "id": 1,
+          "type": "table"
+        },
+        "queries": [
+          {
+            "columns": [
+              "product_line"
+            ],
+            "metrics": [
+              "total_revenue"
+            ],
+            "filters": [],
+            "granularity": "order_date",
+            "time_range": "No filter",
+            "time_grain": null,
+            "orderby": [
+              [
+                "total_revenue",
+                false
+              ]
+            ],
+            "row_limit": 25
+          }
+        ],
+        "result_format": "json",
+        "result_type": "full",
+        "form_data": {
+          "viz_type": "pie",
+          "datasource": "1__table",
+          "adhoc_filters": [],
+          "granularity_sqla": "order_date",
+          "time_range": "No filter",
+          "time_grain_sqla": null,
+          "row_limit": 25,
+          "show_title": true,
+          "color_scheme": "qdDefault",
+          "number_format": "SMART_NUMBER",
+          "date_format": "smart_date",
+          "show_legend": true,
+          "legend_position": "right",
+          "groupby": "product_line",
+          "metric": "total_revenue",
+          "sort_desc": true,
+          "donut": true,
+          "inner_radius": 40,
+          "label_type": "name_percent",
+          "rose_type": "none",
+          "others_threshold": 0
+        }
+      },
+      "cache_timeout": null,
+      "changed_on": "2026-06-29T12:00:00.000Z",
+      "dashboards": []
+    },
+    {
+      "id": 4,
+      "slice_name": "Total Revenue",
+      "description": "Monthly revenue with change vs. previous month.",
+      "viz_type": "big_number",
+      "datasource_id": 1,
+      "datasource_type": "table",
+      "params": {
+        "viz_type": "big_number",
+        "datasource": "1__table",
+        "adhoc_filters": [],
+        "granularity_sqla": "order_date",
+        "time_range": "No filter",
+        "time_grain_sqla": "P1M",
+        "row_limit": 10000,
+        "show_title": true,
+        "color_scheme": "qdDefault",
+        "number_format": "€,.2f",
+        "date_format": "smart_date",
+        "show_legend": true,
+        "legend_position": "top",
+        "metric": "total_revenue",
+        "show_trend": true,
+        "compare_lag": 1,
+        "subheader": "",
+        "show_sparkline": true,
+        "increase_is_good": true
+      },
+      "query_context": {
+        "datasource": {
+          "id": 1,
+          "type": "table"
+        },
+        "queries": [
+          {
+            "columns": [
+              "order_date"
+            ],
+            "metrics": [
+              "total_revenue"
+            ],
+            "filters": [],
+            "granularity": "order_date",
+            "time_range": "No filter",
+            "time_grain": "P1M",
+            "orderby": [
+              [
+                "order_date",
+                true
+              ]
+            ],
+            "row_limit": 10000,
+            "is_timeseries": true
+          }
+        ],
+        "result_format": "json",
+        "result_type": "full",
+        "form_data": {
+          "viz_type": "big_number",
+          "datasource": "1__table",
+          "adhoc_filters": [],
+          "granularity_sqla": "order_date",
+          "time_range": "No filter",
+          "time_grain_sqla": "P1M",
+          "row_limit": 10000,
+          "show_title": true,
+          "color_scheme": "qdDefault",
+          "number_format": "€,.2f",
+          "date_format": "smart_date",
+          "show_legend": true,
+          "legend_position": "top",
+          "metric": "total_revenue",
+          "show_trend": true,
+          "compare_lag": 1,
+          "subheader": "",
+          "show_sparkline": true,
+          "increase_is_good": true
+        }
+      },
+      "cache_timeout": null,
+      "changed_on": "2026-06-29T12:00:00.000Z",
+      "dashboards": []
+    },
+    {
+      "id": 5,
+      "slice_name": "Revenue by Country",
+      "description": "Aggregated orders per country.",
+      "viz_type": "table",
+      "datasource_id": 1,
+      "datasource_type": "table",
+      "params": {
+        "viz_type": "table",
+        "datasource": "1__table",
+        "adhoc_filters": [],
+        "granularity_sqla": "order_date",
+        "time_range": "No filter",
+        "time_grain_sqla": null,
+        "row_limit": 1000,
+        "show_title": true,
+        "color_scheme": "qdDefault",
+        "number_format": "SMART_NUMBER",
+        "date_format": "smart_date",
+        "show_legend": true,
+        "legend_position": "top",
+        "query_mode": "aggregate",
+        "groupby": [
+          "region",
+          "country"
+        ],
+        "metrics": [
+          "count",
+          "total_revenue"
+        ],
+        "all_columns": [],
+        "orderby": [
+          [
+            "total_revenue",
+            false
+          ]
+        ],
+        "server_pagination": false,
+        "page_length": 10,
+        "column_width": null,
+        "column_formats": {},
+        "conditional_formatting": [
+          {
+            "column": "total_revenue",
+            "operator": ">",
+            "value": 400000,
+            "color": "#2e7d32"
+          }
+        ],
+        "show_totals": true
+      },
+      "query_context": {
+        "datasource": {
+          "id": 1,
+          "type": "table"
+        },
+        "queries": [
+          {
+            "columns": [
+              "region",
+              "country"
+            ],
+            "metrics": [
+              "count",
+              "total_revenue"
+            ],
+            "filters": [],
+            "granularity": "order_date",
+            "time_range": "No filter",
+            "time_grain": null,
+            "orderby": [
+              [
+                "total_revenue",
+                false
+              ]
+            ],
+            "row_limit": 1000
+          },
+          {
+            "columns": [],
+            "metrics": [
+              "count",
+              "total_revenue"
+            ],
+            "filters": [],
+            "granularity": "order_date",
+            "time_range": "No filter",
+            "time_grain": null,
+            "row_limit": 1
+          }
+        ],
+        "result_format": "json",
+        "result_type": "full",
+        "form_data": {
+          "viz_type": "table",
+          "datasource": "1__table",
+          "adhoc_filters": [],
+          "granularity_sqla": "order_date",
+          "time_range": "No filter",
+          "time_grain_sqla": null,
+          "row_limit": 1000,
+          "show_title": true,
+          "color_scheme": "qdDefault",
+          "number_format": "SMART_NUMBER",
+          "date_format": "smart_date",
+          "show_legend": true,
+          "legend_position": "top",
+          "query_mode": "aggregate",
+          "groupby": [
+            "region",
+            "country"
+          ],
+          "metrics": [
+            "count",
+            "total_revenue"
+          ],
+          "all_columns": [],
+          "orderby": [
+            [
+              "total_revenue",
+              false
+            ]
+          ],
+          "server_pagination": false,
+          "page_length": 10,
+          "column_width": null,
+          "column_formats": {},
+          "conditional_formatting": [
+            {
+              "column": "total_revenue",
+              "operator": ">",
+              "value": 400000,
+              "color": "#2e7d32"
+            }
+          ],
+          "show_totals": true
+        }
+      },
+      "cache_timeout": null,
+      "changed_on": "2026-06-29T12:00:00.000Z",
+      "dashboards": []
+    },
+    {
+      "id": 6,
+      "slice_name": "Quantity vs. Revenue per Country",
+      "description": null,
+      "viz_type": "scatter",
+      "datasource_id": 1,
+      "datasource_type": "table",
+      "params": {
+        "viz_type": "scatter",
+        "datasource": "1__table",
+        "adhoc_filters": [],
+        "granularity_sqla": "order_date",
+        "time_range": "No filter",
+        "time_grain_sqla": null,
+        "row_limit": 10000,
+        "show_title": true,
+        "color_scheme": "qdDefault",
+        "number_format": "SMART_NUMBER",
+        "date_format": "smart_date",
+        "show_legend": true,
+        "legend_position": "top",
+        "x_metric": {
+          "expressionType": "SIMPLE",
+          "aggregate": "SUM",
+          "column": {
+            "column_name": "quantity"
+          },
+          "label": "SUM(quantity)",
+          "hasCustomLabel": false,
+          "optionName": "metric_sum_quantity"
+        },
+        "y_metric": {
+          "expressionType": "SIMPLE",
+          "aggregate": "SUM",
+          "column": {
+            "column_name": "revenue"
+          },
+          "label": "SUM(revenue)",
+          "hasCustomLabel": false,
+          "optionName": "metric_sum_revenue"
+        },
+        "size_metric": "count",
+        "entity": "country",
+        "series": "region",
+        "log_x": false,
+        "log_y": false,
+        "min_symbol_size": 8,
+        "max_symbol_size": 40,
+        "x_axis_title": "",
+        "y_axis_title": ""
+      },
+      "query_context": {
+        "datasource": {
+          "id": 1,
+          "type": "table"
+        },
+        "queries": [
+          {
+            "columns": [
+              "country",
+              "region"
+            ],
+            "metrics": [
+              {
+                "expressionType": "SIMPLE",
+                "aggregate": "SUM",
+                "column": {
+                  "column_name": "quantity"
+                },
+                "label": "SUM(quantity)",
+                "hasCustomLabel": false,
+                "optionName": "metric_sum_quantity"
+              },
+              {
+                "expressionType": "SIMPLE",
+                "aggregate": "SUM",
+                "column": {
+                  "column_name": "revenue"
+                },
+                "label": "SUM(revenue)",
+                "hasCustomLabel": false,
+                "optionName": "metric_sum_revenue"
+              },
+              "count"
+            ],
+            "filters": [],
+            "granularity": "order_date",
+            "time_range": "No filter",
+            "time_grain": null,
+            "row_limit": 10000
+          }
+        ],
+        "result_format": "json",
+        "result_type": "full",
+        "form_data": {
+          "viz_type": "scatter",
+          "datasource": "1__table",
+          "adhoc_filters": [],
+          "granularity_sqla": "order_date",
+          "time_range": "No filter",
+          "time_grain_sqla": null,
+          "row_limit": 10000,
+          "show_title": true,
+          "color_scheme": "qdDefault",
+          "number_format": "SMART_NUMBER",
+          "date_format": "smart_date",
+          "show_legend": true,
+          "legend_position": "top",
+          "x_metric": {
+            "expressionType": "SIMPLE",
+            "aggregate": "SUM",
+            "column": {
+              "column_name": "quantity"
+            },
+            "label": "SUM(quantity)",
+            "hasCustomLabel": false,
+            "optionName": "metric_sum_quantity"
+          },
+          "y_metric": {
+            "expressionType": "SIMPLE",
+            "aggregate": "SUM",
+            "column": {
+              "column_name": "revenue"
+            },
+            "label": "SUM(revenue)",
+            "hasCustomLabel": false,
+            "optionName": "metric_sum_revenue"
+          },
+          "size_metric": "count",
+          "entity": "country",
+          "series": "region",
+          "log_x": false,
+          "log_y": false,
+          "min_symbol_size": 8,
+          "max_symbol_size": 40,
+          "x_axis_title": "",
+          "y_axis_title": ""
+        }
+      },
+      "cache_timeout": null,
+      "changed_on": "2026-06-29T12:00:00.000Z",
+      "dashboards": []
+    },
+    {
+      "id": 7,
+      "slice_name": "Revenue Heatmap: Region × Product Line",
+      "description": null,
+      "viz_type": "heatmap",
+      "datasource_id": 1,
+      "datasource_type": "table",
+      "params": {
+        "viz_type": "heatmap",
+        "datasource": "1__table",
+        "adhoc_filters": [],
+        "granularity_sqla": "order_date",
+        "time_range": "No filter",
+        "time_grain_sqla": null,
+        "row_limit": 10000,
+        "show_title": true,
+        "color_scheme": "qdDefault",
+        "number_format": "SMART_NUMBER",
+        "date_format": "smart_date",
+        "show_legend": true,
+        "legend_position": "bottom",
+        "x_axis": "product_line",
+        "y_axis": "region",
+        "metric": "total_revenue",
+        "linear_color_scheme": "blues",
+        "normalize_across": "heatmap",
+        "show_values": false
+      },
+      "query_context": {
+        "datasource": {
+          "id": 1,
+          "type": "table"
+        },
+        "queries": [
+          {
+            "columns": [
+              "product_line",
+              "region"
+            ],
+            "metrics": [
+              "total_revenue"
+            ],
+            "filters": [],
+            "granularity": "order_date",
+            "time_range": "No filter",
+            "time_grain": null,
+            "row_limit": 10000
+          }
+        ],
+        "result_format": "json",
+        "result_type": "full",
+        "form_data": {
+          "viz_type": "heatmap",
+          "datasource": "1__table",
+          "adhoc_filters": [],
+          "granularity_sqla": "order_date",
+          "time_range": "No filter",
+          "time_grain_sqla": null,
+          "row_limit": 10000,
+          "show_title": true,
+          "color_scheme": "qdDefault",
+          "number_format": "SMART_NUMBER",
+          "date_format": "smart_date",
+          "show_legend": true,
+          "legend_position": "bottom",
+          "x_axis": "product_line",
+          "y_axis": "region",
+          "metric": "total_revenue",
+          "linear_color_scheme": "blues",
+          "normalize_across": "heatmap",
+          "show_values": false
+        }
+      },
+      "cache_timeout": null,
+      "changed_on": "2026-06-29T12:00:00.000Z",
+      "dashboards": []
+    },
+    {
+      "id": 8,
+      "slice_name": "Revenue Pivot: Region × Channel",
+      "description": null,
+      "viz_type": "pivot_table",
+      "datasource_id": 1,
+      "datasource_type": "table",
+      "params": {
+        "viz_type": "pivot_table",
+        "datasource": "1__table",
+        "adhoc_filters": [],
+        "granularity_sqla": "order_date",
+        "time_range": "No filter",
+        "time_grain_sqla": null,
+        "row_limit": 10000,
+        "show_title": true,
+        "color_scheme": "qdDefault",
+        "number_format": "€,.0f",
+        "date_format": "smart_date",
+        "show_legend": true,
+        "legend_position": "top",
+        "groupbyRows": [
+          "region"
+        ],
+        "groupbyColumns": [
+          "channel"
+        ],
+        "metrics": [
+          "total_revenue"
+        ],
+        "metrics_layout": "COLUMNS",
+        "row_totals": true,
+        "col_totals": true,
+        "row_subtotals": false,
+        "col_subtotals": false,
+        "heatmap_cells": false
+      },
+      "query_context": {
+        "datasource": {
+          "id": 1,
+          "type": "table"
+        },
+        "queries": [
+          {
+            "columns": [
+              "region",
+              "channel"
+            ],
+            "metrics": [
+              "total_revenue"
+            ],
+            "filters": [],
+            "granularity": "order_date",
+            "time_range": "No filter",
+            "time_grain": null,
+            "row_limit": 10000
+          },
+          {
+            "columns": [
+              "region"
+            ],
+            "metrics": [
+              "total_revenue"
+            ],
+            "filters": [],
+            "granularity": "order_date",
+            "time_range": "No filter",
+            "time_grain": null,
+            "row_limit": 10000
+          },
+          {
+            "columns": [
+              "channel"
+            ],
+            "metrics": [
+              "total_revenue"
+            ],
+            "filters": [],
+            "granularity": "order_date",
+            "time_range": "No filter",
+            "time_grain": null,
+            "row_limit": 10000
+          },
+          {
+            "columns": [],
+            "metrics": [
+              "total_revenue"
+            ],
+            "filters": [],
+            "granularity": "order_date",
+            "time_range": "No filter",
+            "time_grain": null,
+            "row_limit": 10000
+          }
+        ],
+        "result_format": "json",
+        "result_type": "full",
+        "form_data": {
+          "viz_type": "pivot_table",
+          "datasource": "1__table",
+          "adhoc_filters": [],
+          "granularity_sqla": "order_date",
+          "time_range": "No filter",
+          "time_grain_sqla": null,
+          "row_limit": 10000,
+          "show_title": true,
+          "color_scheme": "qdDefault",
+          "number_format": "€,.0f",
+          "date_format": "smart_date",
+          "show_legend": true,
+          "legend_position": "top",
+          "groupbyRows": [
+            "region"
+          ],
+          "groupbyColumns": [
+            "channel"
+          ],
+          "metrics": [
+            "total_revenue"
+          ],
+          "metrics_layout": "COLUMNS",
+          "row_totals": true,
+          "col_totals": true,
+          "row_subtotals": false,
+          "col_subtotals": false,
+          "heatmap_cells": false
+        }
+      },
+      "cache_timeout": null,
+      "changed_on": "2026-06-29T12:00:00.000Z",
+      "dashboards": []
+    },
+    {
+      "id": 9,
+      "slice_name": "Daily Visits by Device",
+      "description": null,
+      "viz_type": "line",
+      "datasource_id": 2,
+      "datasource_type": "table",
+      "params": {
+        "viz_type": "line",
+        "datasource": "2__table",
+        "adhoc_filters": [],
+        "granularity_sqla": "ts",
+        "time_range": "No filter",
+        "time_grain_sqla": "P1D",
+        "row_limit": 10000,
+        "show_title": true,
+        "color_scheme": "qdDefault",
+        "number_format": "SMART_NUMBER",
+        "date_format": "smart_date",
+        "show_legend": true,
+        "legend_position": "top",
+        "series": "device",
+        "orderby": [],
+        "series_limit": 0,
+        "series_limit_metric": null,
+        "x_axis_title": "",
+        "y_axis_title": "",
+        "zoom": true,
+        "x_axis": "ts",
+        "metrics": [
+          "total_visits"
+        ],
+        "series_type": "line",
+        "area": true,
+        "stack": "stack",
+        "markers": false,
+        "null_handling": "zero"
+      },
+      "query_context": {
+        "datasource": {
+          "id": 2,
+          "type": "table"
+        },
+        "queries": [
+          {
+            "columns": [
+              "ts",
+              "device"
+            ],
+            "metrics": [
+              "total_visits"
+            ],
+            "filters": [],
+            "granularity": "ts",
+            "time_range": "No filter",
+            "time_grain": "P1D",
+            "orderby": [
+              [
+                "ts",
+                true
+              ]
+            ],
+            "row_limit": 10000,
+            "is_timeseries": true
+          }
+        ],
+        "result_format": "json",
+        "result_type": "full",
+        "form_data": {
+          "viz_type": "line",
+          "datasource": "2__table",
+          "adhoc_filters": [],
+          "granularity_sqla": "ts",
+          "time_range": "No filter",
+          "time_grain_sqla": "P1D",
+          "row_limit": 10000,
+          "show_title": true,
+          "color_scheme": "qdDefault",
+          "number_format": "SMART_NUMBER",
+          "date_format": "smart_date",
+          "show_legend": true,
+          "legend_position": "top",
+          "series": "device",
+          "orderby": [],
+          "series_limit": 0,
+          "series_limit_metric": null,
+          "x_axis_title": "",
+          "y_axis_title": "",
+          "zoom": true,
+          "x_axis": "ts",
+          "metrics": [
+            "total_visits"
+          ],
+          "series_type": "line",
+          "area": true,
+          "stack": "stack",
+          "markers": false,
+          "null_handling": "zero"
+        }
+      },
+      "cache_timeout": null,
+      "changed_on": "2026-06-29T12:00:00.000Z",
+      "dashboards": []
+    },
+    {
+      "id": 10,
+      "slice_name": "Bounce Rate by Page",
+      "description": null,
+      "viz_type": "bar",
+      "datasource_id": 2,
+      "datasource_type": "table",
+      "params": {
+        "viz_type": "bar",
+        "datasource": "2__table",
+        "adhoc_filters": [],
+        "granularity_sqla": "ts",
+        "time_range": "No filter",
+        "time_grain_sqla": null,
+        "row_limit": 10000,
+        "show_title": true,
+        "color_scheme": "qdDefault",
+        "number_format": ".1%",
+        "date_format": "smart_date",
+        "show_legend": false,
+        "legend_position": "top",
+        "series": null,
+        "orderby": [
+          [
+            "avg_bounce_rate",
+            false
+          ]
+        ],
+        "series_limit": 0,
+        "series_limit_metric": null,
+        "x_axis_title": "",
+        "y_axis_title": "",
+        "zoom": false,
+        "x_axis": "page",
+        "metrics": [
+          "avg_bounce_rate"
+        ],
+        "orientation": "horizontal",
+        "stack": "none",
+        "show_value": true
+      },
+      "query_context": {
+        "datasource": {
+          "id": 2,
+          "type": "table"
+        },
+        "queries": [
+          {
+            "columns": [
+              "page"
+            ],
+            "metrics": [
+              "avg_bounce_rate"
+            ],
+            "filters": [],
+            "granularity": "ts",
+            "time_range": "No filter",
+            "time_grain": null,
+            "orderby": [
+              [
+                "avg_bounce_rate",
+                false
+              ]
+            ],
+            "row_limit": 10000
+          }
+        ],
+        "result_format": "json",
+        "result_type": "full",
+        "form_data": {
+          "viz_type": "bar",
+          "datasource": "2__table",
+          "adhoc_filters": [],
+          "granularity_sqla": "ts",
+          "time_range": "No filter",
+          "time_grain_sqla": null,
+          "row_limit": 10000,
+          "show_title": true,
+          "color_scheme": "qdDefault",
+          "number_format": ".1%",
+          "date_format": "smart_date",
+          "show_legend": false,
+          "legend_position": "top",
+          "series": null,
+          "orderby": [
+            [
+              "avg_bounce_rate",
+              false
+            ]
+          ],
+          "series_limit": 0,
+          "series_limit_metric": null,
+          "x_axis_title": "",
+          "y_axis_title": "",
+          "zoom": false,
+          "x_axis": "page",
+          "metrics": [
+            "avg_bounce_rate"
+          ],
+          "orientation": "horizontal",
+          "stack": "none",
+          "show_value": true
+        }
+      },
+      "cache_timeout": null,
+      "changed_on": "2026-06-29T12:00:00.000Z",
+      "dashboards": []
+    }
+  ],
+  "dashboards": [
+    {
+      "id": 1,
+      "dashboard_title": "Sales Overview",
+      "slug": "sales-overview",
+      "description": "Revenue and orders across regions, products and channels.",
+      "published": true,
+      "css": null,
+      "position_json": {
+        "version": 1,
+        "columns": 12,
+        "rowHeight": 50,
+        "items": [
+          {
+            "id": "md-intro",
+            "type": "markdown",
+            "markdown": "## Sales Overview\n\nRevenue, orders and product mix of the **last two years**. Use the filters on the left to narrow down regions and time.",
+            "background": "card"
+          },
+          {
+            "id": "chart-4",
+            "type": "chart",
+            "chartId": 4
+          },
+          {
+            "id": "chart-1",
+            "type": "chart",
+            "chartId": 1
+          },
+          {
+            "id": "chart-2",
+            "type": "chart",
+            "chartId": 2
+          },
+          {
+            "id": "chart-3",
+            "type": "chart",
+            "chartId": 3
+          },
+          {
+            "id": "chart-6",
+            "type": "chart",
+            "chartId": 6
+          },
+          {
+            "id": "chart-7",
+            "type": "chart",
+            "chartId": 7
+          },
+          {
+            "id": "chart-8",
+            "type": "chart",
+            "chartId": 8
+          },
+          {
+            "id": "chart-5",
+            "type": "chart",
+            "chartId": 5
+          },
+          {
+            "id": "md-notes",
+            "type": "markdown",
+            "markdown": "### Notes\n\n- Revenue = quantity × unit price\n- Returns are included\n- Data source: [analytics.sales](https://example.com/sales)",
+            "background": "card"
+          }
+        ],
+        "layout": [
+          {
+            "i": "md-intro",
+            "x": 0,
+            "y": 0,
+            "w": 8,
+            "h": 4,
+            "minW": 2,
+            "minH": 2
+          },
+          {
+            "i": "chart-4",
+            "x": 8,
+            "y": 0,
+            "w": 4,
+            "h": 4,
+            "minW": 2,
+            "minH": 2
+          },
+          {
+            "i": "chart-1",
+            "x": 0,
+            "y": 4,
+            "w": 6,
+            "h": 8,
+            "minW": 2,
+            "minH": 2
+          },
+          {
+            "i": "chart-2",
+            "x": 6,
+            "y": 4,
+            "w": 6,
+            "h": 8,
+            "minW": 2,
+            "minH": 2
+          },
+          {
+            "i": "chart-3",
+            "x": 0,
+            "y": 12,
+            "w": 4,
+            "h": 8,
+            "minW": 2,
+            "minH": 2
+          },
+          {
+            "i": "chart-6",
+            "x": 4,
+            "y": 12,
+            "w": 8,
+            "h": 8,
+            "minW": 2,
+            "minH": 2
+          },
+          {
+            "i": "chart-7",
+            "x": 0,
+            "y": 20,
+            "w": 6,
+            "h": 8,
+            "minW": 2,
+            "minH": 2
+          },
+          {
+            "i": "chart-8",
+            "x": 6,
+            "y": 20,
+            "w": 6,
+            "h": 8,
+            "minW": 2,
+            "minH": 2
+          },
+          {
+            "i": "chart-5",
+            "x": 0,
+            "y": 28,
+            "w": 8,
+            "h": 8,
+            "minW": 2,
+            "minH": 2
+          },
+          {
+            "i": "md-notes",
+            "x": 8,
+            "y": 28,
+            "w": 4,
+            "h": 8,
+            "minW": 2,
+            "minH": 2
+          }
+        ]
+      },
+      "json_metadata": {
+        "refresh_frequency": 0,
+        "native_filter_configuration": [
+          {
+            "id": "NATIVE_FILTER-region",
+            "name": "Region",
+            "filterType": "filter_select",
+            "targets": [
+              {
+                "datasetId": 1,
+                "column": {
+                  "name": "region"
+                }
+              }
+            ],
+            "controlValues": {
+              "multiSelect": true,
+              "enableEmptyFilter": false,
+              "defaultToFirstItem": false,
+              "sortAscending": true
+            },
+            "defaultDataMask": {
+              "filterState": {
+                "value": null
+              }
+            },
+            "cascadeParentIds": [],
+            "scope": {
+              "rootPath": [
+                "ROOT_ID"
+              ],
+              "excluded": []
+            }
+          },
+          {
+            "id": "NATIVE_FILTER-time",
+            "name": "Zeitraum",
+            "filterType": "filter_time",
+            "targets": [
+              {
+                "datasetId": 1
+              }
+            ],
+            "controlValues": {},
+            "defaultDataMask": {
+              "filterState": {
+                "value": "No filter"
+              }
+            },
+            "cascadeParentIds": [],
+            "scope": {
+              "rootPath": [
+                "ROOT_ID"
+              ],
+              "excluded": []
+            }
+          },
+          {
+            "id": "NATIVE_FILTER-timegrain",
+            "name": "Time Grain",
+            "filterType": "filter_timegrain",
+            "targets": [
+              {
+                "datasetId": 1
+              }
+            ],
+            "controlValues": {},
+            "defaultDataMask": {
+              "filterState": {
+                "value": null
+              }
+            },
+            "cascadeParentIds": [],
+            "scope": {
+              "rootPath": [
+                "ROOT_ID"
+              ],
+              "excluded": []
+            }
+          }
+        ],
+        "color_scheme": null,
+        "timed_refresh_immune_slices": []
+      },
+      "charts": [],
+      "changed_on": "2026-06-29T12:00:00.000Z"
+    },
+    {
+      "id": 2,
+      "dashboard_title": "Web Traffic",
+      "slug": "web-traffic",
+      "description": "Visits and bounce rates, refreshed every 30 seconds.",
+      "published": true,
+      "css": null,
+      "position_json": {
+        "version": 1,
+        "columns": 12,
+        "rowHeight": 50,
+        "items": [
+          {
+            "id": "chart-9",
+            "type": "chart",
+            "chartId": 9
+          },
+          {
+            "id": "chart-10",
+            "type": "chart",
+            "chartId": 10
+          }
+        ],
+        "layout": [
+          {
+            "i": "chart-9",
+            "x": 0,
+            "y": 0,
+            "w": 8,
+            "h": 8,
+            "minW": 2,
+            "minH": 2
+          },
+          {
+            "i": "chart-10",
+            "x": 8,
+            "y": 0,
+            "w": 4,
+            "h": 8,
+            "minW": 2,
+            "minH": 2
+          }
+        ]
+      },
+      "json_metadata": {
+        "refresh_frequency": 30,
+        "native_filter_configuration": [],
+        "color_scheme": null,
+        "timed_refresh_immune_slices": []
+      },
+      "charts": [],
+      "changed_on": "2026-06-29T12:00:00.000Z"
+    },
+    {
+      "id": 3,
+      "dashboard_title": "Leeres Dashboard",
+      "slug": "empty",
+      "description": null,
+      "published": false,
+      "css": null,
+      "position_json": {
+        "version": 1,
+        "columns": 12,
+        "rowHeight": 50,
+        "items": [],
+        "layout": []
+      },
+      "json_metadata": {
+        "refresh_frequency": 0,
+        "native_filter_configuration": [],
+        "color_scheme": null,
+        "timed_refresh_immune_slices": []
+      },
+      "charts": [],
+      "changed_on": "2026-06-29T12:00:00.000Z"
+    }
+  ]
+}

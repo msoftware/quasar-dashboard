@@ -14,6 +14,11 @@ All notable changes to `@jentsch/quasar-dashboard` are documented here. The form
 
 ### Added
 
+- Spring Boot backend library in `backend/` (Java 21, Spring Boot 4.1.1, Gradle Kotlin DSL): the
+  complete REST contract with a SQL query engine for PostgreSQL and H2, auto-configuration,
+  sample data module and a demo app; verified against 85 cases of the mock engine (ADR-026).
+- Mock backend: `export:backend-fixtures` exports the sample data and reference query results for
+  backend oracle tests.
 - Developer guide chapter 16 "Codeverständnis" (German): request and state flows traced through the
   code, idioms, invariants, known weak spots, debugging and an onboarding plan.
 - User guide (German) for the demo app in `docs/benutzerhandbuch/`; its step-by-step guides and

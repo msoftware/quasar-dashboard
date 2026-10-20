@@ -15,7 +15,8 @@
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
-    "test:unit": "vitest run"
+    "test:unit": "vitest run",
+    "export:backend-fixtures": "vitest run --config vitest.export.config.ts"
   },
   "peerDependencies": {
     "msw": ">=2.10"

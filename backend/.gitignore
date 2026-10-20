@@ -1,0 +1,8 @@
+.gradle/
+build/
+out/
+.idea/
+*.iml
+.vscode/
+# local overrides of the demo
+application-local.*

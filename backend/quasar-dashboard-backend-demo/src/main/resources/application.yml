@@ -1,0 +1,30 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: quasar-dashboard-backend-demo
+  datasource:
+    # in memory; lower case identifiers so saved metric expressions resolve the sample columns
+    url: jdbc:h2:mem:quasar-dashboard-demo;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ''
+
+quasar-dashboard:
+  api-prefix: /api/v1
+  # the sample data ends at this instant; relative ranges such as "Last week" refer to it
+  fixed-now: 2026-06-30T00:00:00Z
+  cors:
+    # the Vite dev server of apps/demo
+    allowed-origins: http://localhost:9000,http://127.0.0.1:9000
+
+---
+# ./gradlew :quasar-dashboard-backend-demo:bootRun --args='--spring.profiles.active=postgres'
+spring:
+  config:
+    activate:
+      on-profile: postgres
+  datasource:
+    url: ${QD_DB_URL:jdbc:postgresql://localhost:5432/quasar_dashboard}
+    username: ${QD_DB_USER:postgres}
+    password: ${QD_DB_PASSWORD:}

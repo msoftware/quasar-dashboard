@@ -16,6 +16,7 @@ export default tseslint.config(
       '**/quasar.config.*.temporary.compiled*',
       'apps/demo/public/mockServiceWorker.js',
       '**/__screenshots__/**',
+      'backend/**',
     ],
   },
 

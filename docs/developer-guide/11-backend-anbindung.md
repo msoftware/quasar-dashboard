@@ -9,6 +9,7 @@ Detail ausführbar. Die vollständige Endpunktliste steht in [Referenz › REST-
 
 | Szenario                                   | Vorgehen                                                                              |
 | ------------------------------------------ | ------------------------------------------------------------------------------------- |
+| Java / Spring Boot                         | Fertige Bibliothek in [`backend/`](../../backend/README.md) einbinden (siehe unten)   |
 | Eigenes Backend (z. B. Node, Java, Python) | Vertrag implementieren; Mock-Engine als Spezifikation und Testorakel nutzen           |
 | Echtes Apache Superset                     | Proxy/Adapter: JSON ↔ Rison, JSON-Strings ↔ Objekte, Auth/CSRF ergänzen (siehe unten) |
 | Andere BI-API                              | Adapter-Backend, das auf diesen Vertrag abbildet                                      |
@@ -215,6 +216,26 @@ Beispiele: `2026-01-01 : 2026-04-01`, `30 days ago : now`, ` : 2025-12-31`.
 
 > **Best Practice:** Verwende im Backend dieselbe Implementierung. Die Datei ist abhängigkeitsfrei und
 > lässt sich übernehmen. Weichen Client-Vorschau und Server ab, verwirrt das Nutzer.
+
+## Spring-Boot-Backend
+
+[`backend/`](../../backend/README.md) enthält eine Spring-Boot-Bibliothek (Java 21, Spring Boot
+4.1.1), die den kompletten Vertrag auf einer JDBC-Datenbank (PostgreSQL, H2) umsetzt: Die
+Auto-Konfiguration registriert alle Endpunkte unter `quasar-dashboard.api-prefix`, legt die
+Metadaten-Tabellen `qd_*` an und übersetzt jedes `QueryObject` in parametrisiertes SQL. Datasets
+werden im Code registriert (`DatasetRepository.insert`), gespeicherte Metriken sind SQL der
+Zieldatenbank.
+
+Lokal gegen die Demo-App:
+
+```bash
+cd backend && ./gradlew :quasar-dashboard-backend-demo:bootRun   # :8080, H2 mit den Beispieldaten
+cd apps/demo && VITE_MOCK_API=false VITE_API_BASE_URL=http://localhost:8080 pnpm quasar dev
+```
+
+Die Ergebnisse stimmen mit der Mock-Engine überein (85 Orakel-Fälle auf H2 und PostgreSQL).
+Einzige gewollte Abweichung: Bei gleichen Sortierwerten entscheiden die Gruppierungsspalten über
+die Reihenfolge (ADR-026 in [`docs/DECISIONS.md`](../DECISIONS.md)).
 
 ## Anbindung an Apache Superset
 

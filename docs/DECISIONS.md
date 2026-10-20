@@ -249,3 +249,35 @@ internal imports. Additions, all backward compatible:
   They are published as `@jentsch/quasar-dashboard` and `@jentsch/mock-backend`. All imports,
   aliases (`quasar.config.ts`, `tsconfig.json`), lint rules, log prefixes and documentation use the
   new scope; the API is unchanged.
+
+## ADR-026 Spring Boot backend library
+
+`backend/` contains a Java 21 / Spring Boot 4.1.1 library (Gradle 9.8, Kotlin DSL) that implements
+the REST contract of chapter 11 on a JDBC database, plus the sample data and a demo app. The mock
+backend stays the specification; 85 query cases exported from its engine
+(`pnpm --filter @jentsch/mock-backend export:backend-fixtures`) are the oracle for H2 and an
+embedded PostgreSQL 18.
+
+- **SQL instead of in-memory evaluation:** a `QueryObject` becomes one parameterized statement
+  (time filter → filters → time grain → `GROUP BY` → series limit as `JOIN` on a top-N subquery
+  with `IS NOT DISTINCT FROM` → `ORDER BY` ordinals `NULLS LAST` → `LIMIT/OFFSET`). Dialect
+  differences (time buckets, casts, `ILIKE`, collation) live in `SqlDialect`
+  (`PostgresDialect`, `H2Dialect`).
+- **String order:** the reference compares strings by code point. PostgreSQL sorts and compares
+  string columns with `COLLATE "C"`; H2's default collation already is binary.
+- **Ties:** the reference keeps the order of first appearance for rows with equal sort keys, which
+  SQL cannot reproduce. The backend breaks ties with the group keys (ascending), so pages are
+  deterministic. The oracle compares such results without order and rejects cases where
+  `row_offset`/`row_limit` would split a tie group.
+- **Saved metrics are SQL:** `expression` is embedded unchanged in the target database's SQL (the
+  reference evaluates a small expression language). H2 therefore runs with
+  `DATABASE_TO_LOWER=TRUE` so that unquoted names match the lower case columns.
+- **Time:** timestamps are read as local date-times and returned as epoch milliseconds UTC,
+  independent of the JVM time zone; relative ranges use `quasar-dashboard.fixed-now` or the system
+  clock. Numbers are rounded to 15 significant digits like the reference.
+- **Result cache:** LRU with TTL (default 5 minutes, 500 entries) keyed by dataset, result type,
+  the query as sent and the resolved time bounds; `force: true` bypasses it. Changes to fact
+  tables become visible after the TTL.
+- **Scope:** databases and datasets are read-only in REST, as in the reference; hosts register
+  them with `DatabaseRepository`/`DatasetRepository`. Authentication is left to Spring Security in
+  the host application. Metadata JSON documents are stored as text (portable schema `qd_*`).

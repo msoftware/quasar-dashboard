@@ -8,6 +8,7 @@ pnpm monorepo for **`@jentsch/quasar-dashboard`**, a Superset-like dashboard lib
 | [`packages/dashboard`](packages/dashboard/README.md) | The library `@jentsch/quasar-dashboard` (installation, options, components, theming)                 |
 | `packages/mock-backend`                              | `@jentsch/mock-backend`: MSW handlers, seeded in-memory DB and query engine of the Superset-like API |
 | `apps/demo`                                          | Quasar app (`@quasar/app-vite`) that uses the library like a host would                              |
+| [`backend`](backend/README.md)                       | Spring Boot library implementing the REST API on PostgreSQL/H2, sample data and a demo server        |
 
 **Developer guide (German):** [`docs/developer-guide/`](docs/developer-guide/README.md) – integration, architecture,
 components, stores, viz plugins, backend contract, testing and extension recipes.
