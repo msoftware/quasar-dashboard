@@ -5,6 +5,9 @@ viz types, dashboards with a drag & drop grid, native filters, auto refresh and 
 only: the library talks to a Superset-like REST API (`/api/v1/...`). For development and tests, the
 `@acme/mock-backend` package simulates that API with MSW.
 
+The detailed developer guide (German) is in the repository under
+[`docs/developer-guide/`](../../docs/developer-guide/README.md).
+
 ## Requirements
 
 | Peer dependency | Version    | Notes                                                       |

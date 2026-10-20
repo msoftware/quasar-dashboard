@@ -9,6 +9,9 @@ pnpm monorepo for **`@acme/quasar-dashboard`**, a Superset-like dashboard librar
 | `packages/mock-backend`                              | `@acme/mock-backend`: MSW handlers, seeded in-memory DB and query engine of the Superset-like API |
 | `apps/demo`                                          | Quasar app (`@quasar/app-vite`) that uses the library like a host would                           |
 
+**Developer guide (German):** [`docs/developer-guide/`](docs/developer-guide/README.md) – integration, architecture,
+components, stores, viz plugins, backend contract, testing and extension recipes.
+
 Further documents: [`docs/DECISIONS.md`](docs/DECISIONS.md) (ADRs and deviations from the SRS),
 [`docs/IMPLEMENTATION_REPORT.md`](docs/IMPLEMENTATION_REPORT.md), [`CHANGELOG.md`](CHANGELOG.md).
 

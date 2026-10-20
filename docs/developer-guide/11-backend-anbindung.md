@@ -1,0 +1,242 @@
+# 11. Backend-Anbindung
+
+Die Bibliothek ist reines Frontend. Sie braucht ein Backend, das den hier beschriebenen
+**Superset-ähnlichen REST-Vertrag** erfüllt. Die Referenzimplementierung ist das Mock-Backend
+(`packages/mock-backend`): Seine Handler und die Query-Engine (`engine/aggregate.ts`) zeigen jedes
+Detail ausführbar. Die vollständige Endpunktliste steht in [Referenz › REST-API](referenz/rest-api.md).
+
+## Optionen für die Anbindung
+
+| Szenario                                   | Vorgehen                                                                              |
+| ------------------------------------------ | ------------------------------------------------------------------------------------- |
+| Eigenes Backend (z. B. Node, Java, Python) | Vertrag implementieren; Mock-Engine als Spezifikation und Testorakel nutzen           |
+| Echtes Apache Superset                     | Proxy/Adapter: JSON ↔ Rison, JSON-Strings ↔ Objekte, Auth/CSRF ergänzen (siehe unten) |
+| Andere BI-API                              | Adapter-Backend, das auf diesen Vertrag abbildet                                      |
+| Prototyp ohne Backend                      | Mock-Backend im Browser ([Kapitel 12](12-mock-backend.md))                            |
+
+## Allgemeine Regeln
+
+- Basis-URL `{baseUrl}{apiPrefix}`, Standard `/api/v1`; JSON mit `application/json; charset=utf-8`.
+- Keine Cookies, kein CSRF (Client: `credentials: 'omit'`); Auth über Header (siehe
+  [Konfiguration](03-konfiguration.md#32-authentifizierung)). **CORS** muss bei anderem Origin die
+  verwendeten Header (`Content-Type`, ggf. `Authorization`) erlauben.
+- `params`, `position_json`, `json_metadata` und `query_context` sind **JSON-Objekte**, keine Strings.
+- Einzelobjekt: `{ "id": 1, "result": { … } }`. POST/PUT liefern das **vollständige** Objekt.
+- Liste: `{ "count": 42, "ids": [ … ], "result": [ … ] }` – `count` ist die Gesamtzahl vor der
+  Paginierung.
+- Zeitwerte in Ergebnissen: **Epoch-Millisekunden (UTC)**.
+
+### Fehlerformat
+
+```json
+{
+  "message": "Column \"foo\" is not part of the dataset",
+  "errors": [{ "message": "…", "error_type": "INVALID_COLUMN_ERROR", "level": "error" }]
+}
+```
+
+Bei Feldfehlern (400/422) ist `message` ein Objekt: `{ "slug": ["Slug already exists."] }`.
+
+| Status | Bedeutung                                                                | Anzeige im Client              |
+| ------ | ------------------------------------------------------------------------ | ------------------------------ |
+| 400    | ungültiges `q` oder Payload                                              | Validierungsmeldung            |
+| 404    | nicht gefunden                                                           | „nicht gefunden“               |
+| 409    | Slug existiert bereits                                                   | Konfliktmeldung                |
+| 422    | semantisch ungültige Query (unbekannte Spalte/Metrik, falscher Operator) | Fehlerkarte mit Server-Meldung |
+| 500    | Serverfehler                                                             | „Serverfehler (500)“ + Retry   |
+
+## Listen (`?q=`)
+
+`q` enthält URL-kodiertes JSON:
+
+```json
+{
+  "filters": [{ "col": "slice_name", "opr": "ct", "value": "revenue" }],
+  "order_column": "changed_on",
+  "order_direction": "desc",
+  "page": 0,
+  "page_size": 25
+}
+```
+
+| Ressource     | Filterbare Spalten (vom Client genutzt)                        | Sortierspalten                  |
+| ------------- | -------------------------------------------------------------- | ------------------------------- |
+| `/dataset/`   | `table_name` (`ct`), `database` (`eq`)                         | `table_name`, `changed_on`, …   |
+| `/chart/`     | `slice_name` (`ct`), `viz_type` (`eq`), `datasource_id` (`eq`) | `slice_name`, `changed_on`, …   |
+| `/dashboard/` | `dashboard_title` (`ct`), `published` (`eq`)                   | `dashboard_title`, `changed_on` |
+
+`ct` = enthält (ohne Groß-/Kleinschreibung), `sw` = beginnt mit; `page` ist 0-basiert, `page_size`
+max. 100.
+
+## Ressourcen-Semantik
+
+| Endpunkt                                                        | Erwartetes Verhalten                                                                                                                                                                            |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /dataset/`                                                 | Listeneinträge **ohne** `columns`/`metrics`, aber mit `column_count`                                                                                                                            |
+| `GET /dataset/{id}/column/{col}/values?search=&limit=&filters=` | eindeutige Werte, aufsteigend sortiert, ohne `null`. `search`: enthält, ohne Groß-/Kleinschreibung. `filters`: optionales JSON-Array von `QueryFilter` (Kaskaden). Antwort `{ result, count }`. |
+| `POST /chart/` mit `dashboards: [id]`                           | Chart anlegen **und** unten im jeweiligen Dashboard als Item mit Standardgröße anfügen                                                                                                          |
+| `DELETE /chart/{id}`                                            | Chart löschen und aus allen Dashboards entfernen                                                                                                                                                |
+| `GET /dashboard/{idOrSlug}`                                     | per ID oder Slug                                                                                                                                                                                |
+| `GET /dashboard/{idOrSlug}/charts`                              | alle Charts des Dashboards (per ID **oder** Slug, wird parallel zum Dashboard geladen)                                                                                                          |
+| `PUT /dashboard/{id}`                                           | vollständiges Layout + Metadaten + Eigenschaften                                                                                                                                                |
+| `PUT /dashboard/{id}/filters`                                   | nur `native_filter_configuration` ersetzen                                                                                                                                                      |
+| `DELETE /dashboard/{id}`                                        | Dashboard löschen, Charts bleiben                                                                                                                                                               |
+
+Validierung: `slice_name` 1–250 Zeichen, `dashboard_title` 1–500, `slug` `^[a-z0-9-]{1,255}$` und
+eindeutig (sonst 409).
+
+## `POST /chart/data` – der Kern
+
+### Request
+
+```json
+{
+  "datasource": { "id": 1, "type": "table" },
+  "queries": [
+    {
+      "columns": ["order_date", "region"],
+      "metrics": [
+        "total_revenue",
+        {
+          "expressionType": "SIMPLE",
+          "aggregate": "SUM",
+          "column": { "column_name": "revenue" },
+          "label": "SUM(revenue)",
+          "hasCustomLabel": false,
+          "optionName": "metric_8f2c"
+        }
+      ],
+      "filters": [{ "col": "region", "op": "IN", "val": ["EMEA", "APAC"] }],
+      "granularity": "order_date",
+      "time_range": "Last year",
+      "time_grain": "P1M",
+      "orderby": [["SUM(revenue)", false]],
+      "row_limit": 1000,
+      "series_limit": 5,
+      "is_timeseries": true
+    }
+  ],
+  "result_format": "json",
+  "result_type": "full",
+  "force": false
+}
+```
+
+### Verarbeitung je Query (Reihenfolge)
+
+1. **Zeitfilter:** Ist `time_range` ≠ `No filter`, wird auf `granularity` (sonst `main_dttm_col`) mit
+   dem halboffenen Intervall `[since, until)` gefiltert. Ohne zeitliche Spalte → Eintrag in
+   `rejected_filters` (`no_temporal_column`).
+2. **Filter** (UND-verknüpft):
+   - Gleichheit/Vergleich: `==`, `!=`, `>`, `<`, `>=`, `<=`
+   - Mengen: `IN`, `NOT IN` (Werteliste)
+   - Muster: `LIKE`, `NOT LIKE` (Platzhalter `%` und `_`), `ILIKE`, `NOT ILIKE` (ohne
+     Groß-/Kleinschreibung)
+   - NULL und Boolesch: `IS NULL`, `IS NOT NULL`, `IS TRUE`, `IS FALSE`
+   - Zeit: `TEMPORAL_RANGE` (Wert ist ein Zeitbereichs-Ausdruck, Spalte muss zeitlich sein)
+   - Unbekannte Operatoren oder Spalten → 422.
+3. **Zeitkörnung:** Ist `time_grain` gesetzt, wird die erste zeitliche Spalte in `columns` auf den
+   Beginn der Periode (UTC) abgeschnitten (`PT1S` … `P1Y`, Wochen beginnen montags).
+4. **Gruppierung/Aggregation:** Nach `columns` gruppieren und die Metriken mit SQL-NULL-Semantik
+   berechnen (`COUNT(*)` zählt Zeilen, `COUNT(col)` Nicht-NULL-Werte, `SUM/AVG/MIN/MAX` nur über Zahlen,
+   leer → `null`). Ohne `columns` entsteht eine Gesamtzeile. `metrics: null` → **Rohzeilen** ohne
+   Aggregation.
+5. **Series-Limit:** Mit `series_limit` > 0 und Serienspalten (`columns[1..]`) bleiben nur die Top-N-
+   Serien nach `series_limit_metric` (sonst erste Metrik). Die Rangmetrik wird über alle Zeilen der
+   Serie berechnet, nicht als Summe der Einzelwerte.
+6. **Sortierung:** `orderby` mit Spaltennamen, Metrik-Labels oder Metrik-Objekten; Metriken, die nicht
+   in `metrics` stehen, werden zusätzlich berechnet. NULL zuletzt. Ohne `orderby`: Gruppenschlüssel
+   aufsteigend.
+7. **Paginierung:** `row_offset`, dann `row_limit` (0 … 50000).
+
+### Metriken auflösen
+
+- **String** = `metric_name` einer gespeicherten Metrik des Datasets. Ihr `expression` (z. B.
+  `SUM(revenue)`) ist serverseitig auszuwerten. Der Client sendet nie SQL.
+- **Objekt** = Ad-hoc-Metrik `SIMPLE` mit `aggregate` und `column` (`null` nur für `COUNT(*)`).
+  `SUM/AVG/MIN/MAX` nur auf numerischen Spalten (sonst 422).
+- Das Ergebnis heißt wie das **Label** (`metric_name` bzw. `label`). Labels sind je Query eindeutig.
+
+### `result_type`
+
+| Wert      | Antwort                                                                                                                                            |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `full`    | aggregierte Daten; `rowcount` = Anzahl gelieferter Zeilen                                                                                          |
+| `samples` | Rohzeilen mit den Filtern (Metriken werden ignoriert); `rowcount` = **Gesamtzahl** vor `row_limit`/`row_offset` (für die Paginierung der Vorschau) |
+| `query`   | nur `query` (Pseudo-SQL), `data: []`                                                                                                               |
+
+### Response
+
+```json
+{
+  "result": [
+    {
+      "colnames": ["order_date", "region", "SUM(revenue)"],
+      "coltypes": [2, 1, 0],
+      "rowcount": 24,
+      "data": [{ "order_date": 1735689600000, "region": "EMEA", "SUM(revenue)": 182340.5 }],
+      "applied_filters": [{ "column": "region" }, { "column": "order_date" }],
+      "rejected_filters": [],
+      "from_dttm": 1704067200000,
+      "to_dttm": 1735689600000,
+      "query": "SELECT date_trunc('month', order_date) …",
+      "is_cached": false,
+      "queried_dttm": "2026-10-18T09:00:00Z"
+    }
+  ]
+}
+```
+
+- `coltypes`: `0` numerisch, `1` Text, `2` zeitlich, `3` boolesch; Metriken sind `0`.
+- Eine Antwort je Query, **in derselben Reihenfolge**. Pivot-Tabellen senden z. B. vier und mehr
+  Queries.
+- `force: true` umgeht einen Ergebnis-Cache; `is_cached` meldet Cache-Treffer.
+
+### CSV (`result_format: "csv"`)
+
+`text/csv; charset=utf-8`, `Content-Disposition: attachment; filename="<name>.csv"`, RFC 4180
+(Komma, CRLF, Kopfzeile = `colnames`), zeitliche Werte als ISO-8601. Bei mehreren Queries nur die
+erste. Das UTF-8-BOM ergänzt der Client.
+
+## Zeitbereiche
+
+Die Grammatik ist in Client und Mock identisch (`mock-backend/src/shared/time-range.ts`):
+
+| Ausdruck                                                         | Bedeutung (UTC, halboffen `[since, until)`)                                              |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `No filter` (auch leer/`null`)                                   | kein Zeitfilter                                                                          |
+| `Last day\|week\|month\|quarter\|year`                           | bis heute 00:00, z. B. „Last week“ = `[heute−7 Tage, heute)`                             |
+| `Last <n> <seconds\|minutes\|hours\|days\|weeks\|months\|years>` | n Einheiten zurück                                                                       |
+| `Next <n> <unit>`                                                | n Einheiten voraus                                                                       |
+| `<since> : <until>`                                              | Seiten: ISO-8601, `today`, `now`, `<n> <unit> ago`, `<n> <unit> later` oder leer (offen) |
+
+Anker: Einheiten unter einem Tag beziehen sich auf `now`, alle anderen auf `today` (UTC-Mitternacht).
+Beispiele: `2026-01-01 : 2026-04-01`, `30 days ago : now`, ` : 2025-12-31`.
+
+> **Best Practice:** Verwende im Backend dieselbe Implementierung. Die Datei ist abhängigkeitsfrei und
+> lässt sich übernehmen. Weichen Client-Vorschau und Server ab, verwirrt das Nutzer.
+
+## Anbindung an Apache Superset
+
+Für ein echtes Superset ist ein schlanker Proxy nötig:
+
+| Thema                                                       | Übersetzung                                                                                    |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `q`                                                         | JSON → Rison (Superset akzeptiert meist auch JSON)                                             |
+| `params`, `position_json`, `json_metadata`, `query_context` | Objekte ↔ JSON-Strings                                                                         |
+| `position_json`                                             | Raster-Layout (`items` + `layout`) ↔ Supersets Baum (`ROOT_ID`, `GRID_ID`, `ROW-…`, `CHART-…`) |
+| Auth                                                        | Login/JWT und CSRF-Token im Proxy ergänzen                                                     |
+| `/dashboard/{id}/filters`                                   | in `json_metadata.native_filter_configuration` übersetzen                                      |
+| Ad-hoc-Metriken                                             | sind kompatibel (`expressionType: 'SIMPLE'`)                                                   |
+
+## Gegen die Referenz testen
+
+Das Mock-Backend lässt sich als **Testorakel** einsetzen: Dieselben `QueryObject`s an das eigene
+Backend und an `executeQuery()` schicken und die Ergebnisse vergleichen.
+
+```ts
+import { createDb, executeQuery } from '@acme/mock-backend'
+
+const db = createDb()
+const expected = executeQuery(db.datasets.get(1)!, db.rows(1), query, db.now())
+```
