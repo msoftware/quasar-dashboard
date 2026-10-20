@@ -3,12 +3,12 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Workspace for @acme/quasar-dashboard, its MSW mock backend and the Quasar demo app",
+  "description": "Workspace for @jentsch/quasar-dashboard, its MSW mock backend and the Quasar demo app",
   "scripts": {
     "dev": "pnpm --filter demo dev",
-    "build": "pnpm --filter @acme/quasar-dashboard build && pnpm --filter demo build",
-    "build:lib": "pnpm --filter @acme/quasar-dashboard build",
-    "build:demo:dist": "pnpm --filter @acme/quasar-dashboard build && pnpm --filter demo build:dist",
+    "build": "pnpm --filter @jentsch/quasar-dashboard build && pnpm --filter demo build",
+    "build:lib": "pnpm --filter @jentsch/quasar-dashboard build",
+    "build:demo:dist": "pnpm --filter @jentsch/quasar-dashboard build && pnpm --filter demo build:dist",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
@@ -16,10 +16,10 @@
     "typecheck": "pnpm -r --parallel typecheck",
     "test": "pnpm -r test",
     "test:unit": "pnpm -r test:unit",
-    "test:browser": "pnpm --filter @acme/quasar-dashboard test:browser",
-    "test:coverage": "pnpm --filter @acme/quasar-dashboard test:coverage",
+    "test:browser": "pnpm --filter @jentsch/quasar-dashboard test:browser",
+    "test:coverage": "pnpm --filter @jentsch/quasar-dashboard test:coverage",
     "test:e2e": "pnpm --filter demo test:e2e",
-    "size-check": "pnpm --filter @acme/quasar-dashboard size-check"
+    "size-check": "pnpm --filter @jentsch/quasar-dashboard size-check"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

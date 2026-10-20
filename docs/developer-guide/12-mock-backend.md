@@ -1,4 +1,4 @@
-# 12. Mock-Backend (`@acme/mock-backend`)
+# 12. Mock-Backend (`@jentsch/mock-backend`)
 
 Das Mock-Backend simuliert die komplette REST-API mit [MSW](https://mswjs.io). Es dient der
 Entwicklung ohne Server, allen automatischen Tests und als Referenzimplementierung des Vertrags.
@@ -8,14 +8,14 @@ Entwicklung ohne Server, allen automatischen Tests und als Referenzimplementieru
 
 ## Einstiegspunkte
 
-| Import                                 | Inhalt                                                                                                                                              | Einsatz                                         |
-| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| `@acme/mock-backend`                   | `createDb`, `createHandlers`, `executeQuery`, `computeAggregate`, `seedTables`, `scenarios`, `parseTimeRange`, `toCsv`, `SEED_NOW`, `DATASET_IDS` … | Unit-Tests, eigene Werkzeuge                    |
-| `@acme/mock-backend/browser`           | `createMockWorker(options)` → `{ worker, db }`                                                                                                      | Service Worker im Browser (Demo, Browser-Tests) |
-| `@acme/mock-backend/node`              | `createMockServer(options)` → `{ server, db }` (Latenz 0)                                                                                           | Vitest im Node-Modus                            |
-| `@acme/mock-backend/playwright`        | `createDb`, `createHandlers`, `scenarios`, `SEED_NOW`, `DATASET_IDS`                                                                                | E2E mit `@msw/playwright`                       |
-| `@acme/mock-backend/scenarios`         | Fehler-/Latenz-Szenarien                                                                                                                            | Tests                                           |
-| `@acme/mock-backend/shared/time-range` | Zeitbereichs-Grammatik                                                                                                                              | Bibliothek (eingebettet) und Backend            |
+| Import                                    | Inhalt                                                                                                                                              | Einsatz                                         |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| `@jentsch/mock-backend`                   | `createDb`, `createHandlers`, `executeQuery`, `computeAggregate`, `seedTables`, `scenarios`, `parseTimeRange`, `toCsv`, `SEED_NOW`, `DATASET_IDS` … | Unit-Tests, eigene Werkzeuge                    |
+| `@jentsch/mock-backend/browser`           | `createMockWorker(options)` → `{ worker, db }`                                                                                                      | Service Worker im Browser (Demo, Browser-Tests) |
+| `@jentsch/mock-backend/node`              | `createMockServer(options)` → `{ server, db }` (Latenz 0)                                                                                           | Vitest im Node-Modus                            |
+| `@jentsch/mock-backend/playwright`        | `createDb`, `createHandlers`, `scenarios`, `SEED_NOW`, `DATASET_IDS`                                                                                | E2E mit `@msw/playwright`                       |
+| `@jentsch/mock-backend/scenarios`         | Fehler-/Latenz-Szenarien                                                                                                                            | Tests                                           |
+| `@jentsch/mock-backend/shared/time-range` | Zeitbereichs-Grammatik                                                                                                                              | Bibliothek (eingebettet) und Backend            |
 
 ## Datenbestand
 
@@ -35,7 +35,7 @@ Dashboard“ (`empty`, unveröffentlicht).
 ## Die Datenbank (`createDb`)
 
 ```ts
-import { createDb } from '@acme/mock-backend'
+import { createDb } from '@jentsch/mock-backend'
 
 const db = createDb({
   now: () => new Date('2026-06-30T00:00:00Z'), // Standard: SEED_NOW
@@ -82,7 +82,7 @@ Demo-App bietet zusätzlich:
   hinter einem Debug-Schalter:
 
 ```ts
-import { scenarios } from '@acme/mock-backend'
+import { scenarios } from '@jentsch/mock-backend'
 
 window.__qdMock?.use(scenarios.serverError('/api/v1/chart/data', { once: true }))
 ```
@@ -94,7 +94,7 @@ window.__qdMock?.use(scenarios.serverError('/api/v1/chart/data', { once: true })
 ## Szenarien
 
 ```ts
-import { scenarios } from '@acme/mock-backend'
+import { scenarios } from '@jentsch/mock-backend'
 
 worker.use(scenarios.serverError('/api/v1/chart/data', { once: true }))
 ```
@@ -114,7 +114,7 @@ worker.use(scenarios.serverError('/api/v1/chart/data', { once: true }))
 **Vitest (Node):**
 
 ```ts
-import { createMockServer } from '@acme/mock-backend/node'
+import { createMockServer } from '@jentsch/mock-backend/node'
 
 const { server, db } = createMockServer()
 beforeAll(() => server.listen())

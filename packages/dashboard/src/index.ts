@@ -1,5 +1,5 @@
 /**
- * `@acme/quasar-dashboard` – Superset-like dashboard library for Quasar 2.
+ * `@jentsch/quasar-dashboard` – Superset-like dashboard library for Quasar 2.
  * Only the exports of this module are public API.
  */
 // global `.qd-*` styles; bundled into dist/style.css together with the component styles

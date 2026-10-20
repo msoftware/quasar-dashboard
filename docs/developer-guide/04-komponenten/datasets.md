@@ -98,7 +98,7 @@ Die Vorschau sendet `POST /chart/data` mit Rohdaten-Query:
 Brauchst du eine eigene Darstellung, nutze den Store direkt:
 
 ```ts
-import { useDatasetStore } from '@acme/quasar-dashboard'
+import { useDatasetStore } from '@jentsch/quasar-dashboard'
 
 const datasets = useDatasetStore()
 const dataset = await datasets.fetchOne(1) // gecacht; parallele Aufrufe teilen sich einen Request

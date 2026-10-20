@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest'
-import { seedTables } from '@acme/mock-backend'
+import { seedTables } from '@jentsch/mock-backend'
 import type {
   BarParams,
   BigNumberParams,

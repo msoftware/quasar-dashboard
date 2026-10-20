@@ -1,10 +1,16 @@
 # Changelog
 
-All notable changes to `@acme/quasar-dashboard` are documented here. The format follows
+All notable changes to `@jentsch/quasar-dashboard` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+### Changed
+
+- Package scope renamed from `@acme` to `@jentsch`: install and import
+  `@jentsch/quasar-dashboard` (ADR-025). Replace `@acme/quasar-dashboard` in imports, `style.css` and
+  `i18n/*` paths.
 
 ### Added
 
@@ -58,5 +64,5 @@ First release.
 - Auto refresh (configurable intervals, paused in hidden tabs), CSV export (UTF-8 BOM),
   leave guard for unsaved changes.
 - Dark mode, responsive layouts, WCAG 2.1 AA checks (axe) in light and dark mode.
-- `@acme/mock-backend`: MSW handlers with a seeded in-memory database and query engine, error/latency
+- `@jentsch/mock-backend`: MSW handlers with a seeded in-memory database and query engine, error/latency
   scenarios, usable in the browser, in Node and with `@msw/playwright`.

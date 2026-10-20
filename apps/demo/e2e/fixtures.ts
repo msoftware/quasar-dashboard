@@ -1,6 +1,6 @@
 import { test as base, expect, type Page, type TestInfo } from '@playwright/test'
 import { defineNetworkFixture, type NetworkFixture } from '@msw/playwright'
-import { createDb, createHandlers, type MockDb } from '@acme/mock-backend/playwright'
+import { createDb, createHandlers, type MockDb } from '@jentsch/mock-backend/playwright'
 
 interface Fixtures {
   /** Fresh in-memory DB per test – inspectable from the test (Node process). */

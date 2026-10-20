@@ -235,7 +235,7 @@ Das Mock-Backend lässt sich als **Testorakel** einsetzen: Dieselben `QueryObjec
 Backend und an `executeQuery()` schicken und die Ergebnisse vergleichen.
 
 ```ts
-import { createDb, executeQuery } from '@acme/mock-backend'
+import { createDb, executeQuery } from '@jentsch/mock-backend'
 
 const db = createDb()
 const expected = executeQuery(db.datasets.get(1)!, db.rows(1), query, db.now())

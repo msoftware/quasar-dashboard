@@ -1,7 +1,7 @@
 {
   "name": "demo",
   "version": "0.0.1",
-  "description": "Demo app for @acme/quasar-dashboard",
+  "description": "Demo app for @jentsch/quasar-dashboard",
   "productName": "Quasar Dashboard Demo App",
   "author": "Michael jentsch <jentsch.michael@gmail.com>",
   "type": "module",
@@ -15,7 +15,7 @@
     "postinstall": "quasar prepare --silent"
   },
   "dependencies": {
-    "@acme/quasar-dashboard": "workspace:*",
+    "@jentsch/quasar-dashboard": "workspace:*",
     "@quasar/extras": "^2.1.0",
     "echarts": "^6.1.0",
     "pinia": "^4.1.0",
@@ -25,7 +25,7 @@
     "vue-router": "^5.0.6"
   },
   "devDependencies": {
-    "@acme/mock-backend": "workspace:*",
+    "@jentsch/mock-backend": "workspace:*",
     "@axe-core/playwright": "^4.14.0",
     "@msw/playwright": "0.7.0",
     "@playwright/test": "^1.64.1",

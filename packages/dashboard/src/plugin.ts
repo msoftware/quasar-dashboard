@@ -51,7 +51,7 @@ function installMessages(app: App, options: QuasarDashboardOptions): void {
     return
   }
   throw new Error(
-    '[@acme/quasar-dashboard] vue-i18n is required: install a vue-i18n instance (legacy: false) with ' +
+    '[@jentsch/quasar-dashboard] vue-i18n is required: install a vue-i18n instance (legacy: false) with ' +
       'app.use(i18n) before createQuasarDashboard(), or pass the `locale` option so the plugin creates one.',
   )
 }

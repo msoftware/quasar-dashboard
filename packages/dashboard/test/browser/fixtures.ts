@@ -1,6 +1,6 @@
 import { test as base } from 'vitest'
 import { setupWorker, type SetupWorker } from 'msw/browser'
-import { createDb, createHandlers, type MockDb } from '@acme/mock-backend'
+import { createDb, createHandlers, type MockDb } from '@jentsch/mock-backend'
 
 /** One worker for the whole run (MSW recommendation: no stop() per test), fresh DB per test. */
 export const db = createDb()

@@ -101,7 +101,7 @@ Die Meldung (`message`) stammt aus dem Body: String-`message`, sonst die Feldfeh
 `ApiError`, `isApiError` und `isAbortError` sind öffentlich exportiert:
 
 ```ts
-import { isAbortError, isApiError } from '@acme/quasar-dashboard'
+import { isAbortError, isApiError } from '@jentsch/quasar-dashboard'
 
 try {
   await dashboards.create({ dashboard_title: 'Q3', slug: 'q3' })

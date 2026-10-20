@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises'
-import { scenarios } from '@acme/mock-backend/playwright'
+import { scenarios } from '@jentsch/mock-backend/playwright'
 import { attachStep, captureChartData, expect, test } from './fixtures'
 
 test.describe('Auto refresh, CSV export, error handling', () => {

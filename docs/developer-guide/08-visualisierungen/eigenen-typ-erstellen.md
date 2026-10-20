@@ -18,7 +18,13 @@ Metrik, dargestellt zwischen einem Minimum und einem Maximum.
 
 ```ts
 // src/viz/gauge/types.ts
-import type { ChartParams, Metric, QueryFilter, TimeGrain, VizType } from '@acme/quasar-dashboard'
+import type {
+  ChartParams,
+  Metric,
+  QueryFilter,
+  TimeGrain,
+  VizType,
+} from '@jentsch/quasar-dashboard'
 
 /** `VizType` ist offen: eigene Namen (`^[a-z][a-z0-9_]*$`) brauchen keinen Cast. */
 export const GAUGE: VizType = 'gauge'
@@ -44,7 +50,12 @@ Wichtig ist, dass `extra` (native Dashboard-Filter) berücksichtigt wird:
 
 ```ts
 // src/viz/gauge/buildQuery.ts
-import type { Dataset, ExtraFormData, QueryObject, ValidationError } from '@acme/quasar-dashboard'
+import type {
+  Dataset,
+  ExtraFormData,
+  QueryObject,
+  ValidationError,
+} from '@jentsch/quasar-dashboard'
 import type { GaugeParams } from './types'
 
 /** Filter des Charts + native Filter; Zeit-Einstellungen des Dashboards haben Vorrang. */
@@ -84,7 +95,7 @@ export function validateGauge(p: GaugeParams, ds: Dataset): ValidationError[] {
 
 ```ts
 // src/viz/gauge/controlPanel.ts
-import type { ControlPanelSection } from '@acme/quasar-dashboard'
+import type { ControlPanelSection } from '@jentsch/quasar-dashboard'
 import type { GaugeParams } from './types'
 
 const c = (name: string, type: any, extra = {}) => ({
@@ -159,7 +170,7 @@ import { computed } from 'vue'
 import { useQuasar } from 'quasar'
 import { useI18n } from 'vue-i18n'
 import VChart from 'vue-echarts'
-import type { Dataset, QueryResult } from '@acme/quasar-dashboard'
+import type { Dataset, QueryResult } from '@jentsch/quasar-dashboard'
 import type { GaugeParams } from './types'
 
 const props = defineProps<{
@@ -213,7 +224,7 @@ import { defineBoot } from '#q-app'
 import { defineAsyncComponent } from 'vue'
 import { use } from 'echarts/core'
 import { GaugeChart } from 'echarts/charts'
-import { registerVizType } from '@acme/quasar-dashboard'
+import { registerVizType } from '@jentsch/quasar-dashboard'
 import { GAUGE, type GaugeParams } from 'src/viz/gauge/types'
 import { buildGaugeQuery, validateGauge } from 'src/viz/gauge/buildQuery'
 import { gaugeControlPanel, gaugeDefaults } from 'src/viz/gauge/controlPanel'

@@ -1,4 +1,4 @@
-# Entwicklerhandbuch `@acme/quasar-dashboard`
+# Entwicklerhandbuch `@jentsch/quasar-dashboard`
 
 Dieses Handbuch richtet sich an Entwicklerinnen und Entwickler, die die Bibliothek in einer eigenen
 Quasar-App einsetzen, an ein eigenes Backend anbinden oder erweitern möchten. Es beschreibt die

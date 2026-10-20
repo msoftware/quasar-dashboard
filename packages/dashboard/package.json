@@ -1,5 +1,5 @@
 {
-  "name": "@acme/quasar-dashboard",
+  "name": "@jentsch/quasar-dashboard",
   "version": "0.1.0",
   "description": "Superset-like dashboard library for Quasar 2: dataset browser, chart builder, dashboard editor with native filters, auto-refresh and CSV export",
   "license": "MIT",
@@ -55,7 +55,7 @@
     "vue-echarts": "^8.3.2"
   },
   "devDependencies": {
-    "@acme/mock-backend": "workspace:*",
+    "@jentsch/mock-backend": "workspace:*",
     "@quasar/extras": "^2.1.0",
     "@quasar/vite-plugin": "^2.0.2",
     "@types/jsdom": "^30.0.0",

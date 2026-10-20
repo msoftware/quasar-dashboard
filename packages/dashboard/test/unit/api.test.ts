@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { http, HttpResponse, delay } from 'msw'
-import { networkError, serverError } from '@acme/mock-backend/scenarios'
+import { networkError, serverError } from '@jentsch/mock-backend/scenarios'
 import {
   ApiError,
   createApiClient,

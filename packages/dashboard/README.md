@@ -1,9 +1,9 @@
-# @acme/quasar-dashboard
+# @jentsch/quasar-dashboard
 
 Superset-like dashboards for **Quasar 2 / Vue 3**: dataset browser, chart builder ("Explore") with eight
 viz types, dashboards with a drag & drop grid, native filters, auto refresh and CSV export. Frontend
 only: the library talks to a Superset-like REST API (`/api/v1/...`). For development and tests, the
-`@acme/mock-backend` package simulates that API with MSW.
+`@jentsch/mock-backend` package simulates that API with MSW.
 
 The detailed developer guide (German) is in the repository under
 [`docs/developer-guide/`](../../docs/developer-guide/README.md).
@@ -24,7 +24,7 @@ The library brings `vue-echarts`, `grid-layout-plus`, `markdown-it` and `dompuri
 ## Installation
 
 ```bash
-pnpm add @acme/quasar-dashboard echarts
+pnpm add @jentsch/quasar-dashboard echarts
 ```
 
 `quasar.config.ts` of the host:
@@ -40,8 +40,8 @@ Boot file `src/boot/dashboard.ts`:
 
 ```ts
 import { defineBoot } from '#q-app'
-import { createQuasarDashboard } from '@acme/quasar-dashboard'
-import '@acme/quasar-dashboard/style.css'
+import { createQuasarDashboard } from '@jentsch/quasar-dashboard'
+import '@jentsch/quasar-dashboard/style.css'
 
 export default defineBoot(({ app }) => {
   app.use(createQuasarDashboard({ baseUrl: import.meta.env.VITE_API_BASE_URL ?? '' }))
@@ -117,7 +117,7 @@ host uses vue-router) and closing the tab ask for confirmation.
 
 ```ts
 import { defineAsyncComponent } from 'vue'
-import { registerVizType } from '@acme/quasar-dashboard'
+import { registerVizType } from '@jentsch/quasar-dashboard'
 
 registerVizType({
   type: 'gauge',

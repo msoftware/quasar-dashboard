@@ -1,4 +1,4 @@
-# Implementation report – `@acme/quasar-dashboard`
+# Implementation report – `@jentsch/quasar-dashboard`
 
 Status: **all phases P0–P8 completed**; the Definition of Done of the SRS is met (see the checklist
 below). Deviations and design decisions are recorded in [`DECISIONS.md`](DECISIONS.md) (ADR-001 …

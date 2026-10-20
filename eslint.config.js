@@ -105,7 +105,7 @@ export default tseslint.config(
               message: 'The library must not import from apps/.',
             },
             {
-              regex: '^@acme/mock-backend(?!/shared/)',
+              regex: '^@jentsch/mock-backend(?!/shared/)',
               message:
                 'The library must not import from the mock backend (except shared/time-range).',
             },

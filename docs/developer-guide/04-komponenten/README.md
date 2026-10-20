@@ -83,7 +83,7 @@ Bei lokalem Import sind Props und Events typisiert:
 
 ```vue
 <script setup lang="ts">
-import { QdDashboard, type Dashboard } from '@acme/quasar-dashboard'
+import { QdDashboard, type Dashboard } from '@jentsch/quasar-dashboard'
 
 function onLoaded(d: Dashboard) {
   document.title = d.dashboard_title

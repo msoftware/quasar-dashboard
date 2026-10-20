@@ -19,7 +19,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
-import { QdDatasetPreview } from '@acme/quasar-dashboard'
+import { QdDatasetPreview } from '@jentsch/quasar-dashboard'
 
 const { t } = useI18n()
 const route = useRoute()

@@ -1,6 +1,6 @@
 import { defineComponent, h, type Component } from 'vue'
 import { Dark } from 'quasar'
-import { createDb, executeQuery, seedTables } from '@acme/mock-backend'
+import { createDb, executeQuery, seedTables } from '@jentsch/mock-backend'
 import type { ChartParams, Dataset, QueryResult } from '../../src/types'
 import { registerBuiltinVizTypes } from '../../src/viz/builtins'
 import { getVizPlugin } from '../../src/viz/registry'

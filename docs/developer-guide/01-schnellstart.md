@@ -22,11 +22,11 @@ Bibliothek und werden automatisch installiert.
 ## 1.2 Installation
 
 ```bash
-pnpm add @acme/quasar-dashboard echarts pinia vue-i18n
+pnpm add @jentsch/quasar-dashboard echarts pinia vue-i18n
 ```
 
 Innerhalb dieses Monorepos ist das Paket als Workspace-Abhängigkeit eingebunden
-(`"@acme/quasar-dashboard": "workspace:*"`).
+(`"@jentsch/quasar-dashboard": "workspace:*"`).
 
 ## 1.3 Quasar konfigurieren
 
@@ -87,8 +87,8 @@ export default defineBoot(({ app }) => {
 ```ts
 // src/boot/dashboard.ts
 import { defineBoot } from '#q-app'
-import { createQuasarDashboard } from '@acme/quasar-dashboard'
-import '@acme/quasar-dashboard/style.css'
+import { createQuasarDashboard } from '@jentsch/quasar-dashboard'
+import '@jentsch/quasar-dashboard/style.css'
 
 export default defineBoot(({ app }) => {
   app.use(
@@ -192,7 +192,7 @@ const router = useRouter()
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import type { Chart } from '@acme/quasar-dashboard'
+import type { Chart } from '@jentsch/quasar-dashboard'
 
 const route = useRoute()
 const router = useRouter()
@@ -291,7 +291,7 @@ entsteht.
 ## 1.6 Ohne Backend starten: Mock-Modus
 
 Für die Entwicklung kann die API vollständig im Browser simuliert werden. Das Paket
-`@acme/mock-backend` liefert MSW-Handler mit einem deterministischen Datenbestand (siehe
+`@jentsch/mock-backend` liefert MSW-Handler mit einem deterministischen Datenbestand (siehe
 [Kapitel 12](12-mock-backend.md)). Das Muster aus der Demo-App:
 
 ```ts
@@ -301,7 +301,7 @@ import { defineBoot } from '#q-app'
 export default defineBoot(async () => {
   if (String(import.meta.env.VITE_MOCK_API) !== 'true') return
   // dynamischer Import: das Mock-Backend landet nicht im Produktions-Bundle
-  const { createMockWorker } = await import('@acme/mock-backend/browser')
+  const { createMockWorker } = await import('@jentsch/mock-backend/browser')
   const { worker } = createMockWorker({
     latencyMs: 150,
     dbOptions: { persist: { storage: window.localStorage } },
@@ -333,7 +333,7 @@ Der Renderer lädt Chart und Daten selbst. Details: [Chart-Renderer](04-komponen
 - [ ] Quasar-Plugins `Notify`, `Dialog`, `Loading`, `Dark` aktiv
 - [ ] Pinia eingerichtet (`src/stores/index.ts`)
 - [ ] vue-i18n (`legacy: false`) **vor** dem Dashboard-Plugin installiert
-- [ ] `@acme/quasar-dashboard/style.css` importiert
+- [ ] `@jentsch/quasar-dashboard/style.css` importiert
 - [ ] `QdChartBuilder` hat eine feste Höhe
 - [ ] Farben mit ausreichendem Kontrast konfiguriert (siehe [Theming](10-theming-a11y-i18n.md))
 - [ ] Backend erfüllt den [REST-Vertrag](11-backend-anbindung.md) – oder Mock-Modus aktiv

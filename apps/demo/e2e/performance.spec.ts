@@ -1,4 +1,4 @@
-import type { Chart, GridLayoutItem } from '@acme/quasar-dashboard'
+import type { Chart, GridLayoutItem } from '@jentsch/quasar-dashboard'
 import { expect, test } from './fixtures'
 
 test.use({ latencyMs: 150 })

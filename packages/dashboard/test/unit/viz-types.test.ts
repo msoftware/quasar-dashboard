@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest'
-import { createDb, executeQuery, seedTables } from '@acme/mock-backend'
+import { createDb, executeQuery, seedTables } from '@jentsch/mock-backend'
 import type {
   BarParams,
   ChartParams,

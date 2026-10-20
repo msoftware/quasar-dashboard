@@ -11,7 +11,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
-import { QdDatasetBrowser } from '@acme/quasar-dashboard'
+import { QdDatasetBrowser } from '@jentsch/quasar-dashboard'
 
 const { t } = useI18n()
 const router = useRouter()

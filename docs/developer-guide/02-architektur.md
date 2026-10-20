@@ -5,8 +5,8 @@
 ```
 quasar-dashboard/
 ├── packages/
-│   ├── dashboard/        @acme/quasar-dashboard – die Bibliothek (wird veröffentlicht)
-│   └── mock-backend/     @acme/mock-backend – MSW-Handler, In-Memory-DB, Query-Engine (privat)
+│   ├── dashboard/        @jentsch/quasar-dashboard – die Bibliothek (wird veröffentlicht)
+│   └── mock-backend/     @jentsch/mock-backend – MSW-Handler, In-Memory-DB, Query-Engine (privat)
 ├── apps/
 │   └── demo/             Quasar-App, die die Bibliothek wie ein Host einbindet + E2E-Tests
 ├── docs/                 ADRs, Implementierungsbericht, dieses Handbuch
@@ -17,13 +17,13 @@ Abhängigkeitsrichtung (per ESLint erzwungen):
 
 ```mermaid
 flowchart LR
-  demo[apps/demo] --> lib[@acme/quasar-dashboard]
-  demo --> mock[@acme/mock-backend]
+  demo[apps/demo] --> lib[@jentsch/quasar-dashboard]
+  demo --> mock[@jentsch/mock-backend]
   lib -. nur shared/time-range .-> mock
 ```
 
 Die Bibliothek importiert **nie** aus `apps/` oder dem Mock-Backend. Einzige Ausnahme ist die
-Zeitbereichs-Grammatik `@acme/mock-backend/shared/time-range`. Sie wird beim Build in die Bibliothek
+Zeitbereichs-Grammatik `@jentsch/mock-backend/shared/time-range`. Sie wird beim Build in die Bibliothek
 eingebettet, damit Client-Vorschau und Server-Logik garantiert identisch rechnen.
 
 ## 2.2 Schichten der Bibliothek
@@ -196,8 +196,8 @@ export { messages as qdMessages }
 export * from './types'
 ```
 
-Zusätzlich gibt es die Paket-Exporte `@acme/quasar-dashboard/style.css` und
-`@acme/quasar-dashboard/i18n/de|en`.
+Zusätzlich gibt es die Paket-Exporte `@jentsch/quasar-dashboard/style.css` und
+`@jentsch/quasar-dashboard/i18n/de|en`.
 
 Alles andere (Controls, Grid, Utils, `useDirtyGuard`, `useFormat` …) ist intern. Es
 wird in diesem Handbuch beschrieben, damit du dich im Code zurechtfindest. Bei Änderungen am Code

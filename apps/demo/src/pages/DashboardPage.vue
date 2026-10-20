@@ -14,7 +14,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { QdDashboard } from '@acme/quasar-dashboard'
+import { QdDashboard } from '@jentsch/quasar-dashboard'
 
 const route = useRoute()
 const router = useRouter()

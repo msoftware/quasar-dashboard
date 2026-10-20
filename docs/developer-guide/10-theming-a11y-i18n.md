@@ -132,7 +132,7 @@ i18n.global.mergeLocaleMessage('de', {
 Kopiere `src/i18n/en.ts` als Vorlage und füge die Übersetzung hinzu:
 
 ```ts
-import { qdMessages } from '@acme/quasar-dashboard'
+import { qdMessages } from '@jentsch/quasar-dashboard'
 
 i18n.global.mergeLocaleMessage('fr', { qd: { ...frenchMessages } }) // gleiche Struktur wie qdMessages.en.qd
 ```

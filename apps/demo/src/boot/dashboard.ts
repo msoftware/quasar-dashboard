@@ -1,6 +1,6 @@
 import { defineBoot } from '#q-app'
-import { createQuasarDashboard } from '@acme/quasar-dashboard'
-import '@acme/quasar-dashboard/style.css'
+import { createQuasarDashboard } from '@jentsch/quasar-dashboard'
+import '@jentsch/quasar-dashboard/style.css'
 
 export default defineBoot(({ app }) => {
   const fixedNow = import.meta.env.VITE_QD_NOW

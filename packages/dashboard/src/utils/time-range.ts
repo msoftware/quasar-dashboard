@@ -15,5 +15,5 @@ export {
   NO_FILTER,
   LAST_PRESETS,
   RANGE_SEPARATOR,
-} from '@acme/mock-backend/shared/time-range'
-export type { TimeRangeBounds, TimeUnit } from '@acme/mock-backend/shared/time-range'
+} from '@jentsch/mock-backend/shared/time-range'
+export type { TimeRangeBounds, TimeUnit } from '@jentsch/mock-backend/shared/time-range'

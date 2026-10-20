@@ -42,16 +42,16 @@ export default defineConfig((ctx) => {
           tsConfig.compilerOptions ??= {}
           tsConfig.compilerOptions.paths = {
             ...tsConfig.compilerOptions.paths,
-            '@acme/quasar-dashboard': ['./../../../packages/dashboard/src/index.ts'],
+            '@jentsch/quasar-dashboard': ['./../../../packages/dashboard/src/index.ts'],
           }
         },
       },
       extendViteConf(viteConf) {
         if (useDist) return
         const aliases = [
-          { find: /^@acme\/quasar-dashboard$/, replacement: libSrc('index.ts') },
+          { find: /^@jentsch\/quasar-dashboard$/, replacement: libSrc('index.ts') },
           {
-            find: /^@acme\/quasar-dashboard\/style\.css$/,
+            find: /^@jentsch\/quasar-dashboard\/style\.css$/,
             replacement: libSrc('styles/index.scss'),
           },
         ]

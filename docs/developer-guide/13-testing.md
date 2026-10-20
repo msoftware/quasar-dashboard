@@ -56,7 +56,7 @@ Setup `test/setup/browser.ts`:
 ```ts
 import { render } from 'vitest-browser-vue'
 import { page } from 'vitest/browser'
-import { serverError } from '@acme/mock-backend/scenarios'
+import { serverError } from '@jentsch/mock-backend/scenarios'
 import QdDashboard from '../../src/components/dashboard/QdDashboard.vue'
 import { expect, test } from './fixtures'
 import { sized } from './helpers'
@@ -84,7 +84,7 @@ Helfer in `test/browser/helpers.ts`:
 
 **Screenshot-Vergleiche:** `await expect(locator).toMatchScreenshot('name')` mit 1 % Toleranz.
 Baselines liegen in `test/browser/__screenshots__/`. Neu erzeugen:
-`pnpm --filter @acme/quasar-dashboard test:update-screenshots`.
+`pnpm --filter @jentsch/quasar-dashboard test:update-screenshots`.
 
 > Bei jedem Mount entsteht eine eigene Pinia. Um das Verhalten über einen Routenwechsel zu testen
 > (Store überlebt), blende die Komponente innerhalb **einer** App aus und wieder ein (Harness mit

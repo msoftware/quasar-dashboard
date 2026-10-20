@@ -49,7 +49,7 @@ function clampItem(l: GridLayoutItem, columns: number): GridLayoutItem {
  */
 export function normalizePosition(
   position: DashboardPosition | null | undefined,
-  warn: (message: string) => void = (m) => console.warn(`[@acme/quasar-dashboard] ${m}`),
+  warn: (message: string) => void = (m) => console.warn(`[@jentsch/quasar-dashboard] ${m}`),
 ): DashboardPosition {
   if (!position || !Array.isArray(position.items) || !Array.isArray(position.layout)) {
     if (position) warn('Invalid position_json – using an empty layout')

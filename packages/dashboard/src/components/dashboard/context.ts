@@ -7,7 +7,9 @@ export const QD_DASHBOARD_VIEW: InjectionKey<DashboardViewStore> = Symbol('qd-da
 export function useDashboardView(): DashboardViewStore {
   const store = inject(QD_DASHBOARD_VIEW, null)
   if (!store)
-    throw new Error('[@acme/quasar-dashboard] dashboard items must be rendered inside QdDashboard')
+    throw new Error(
+      '[@jentsch/quasar-dashboard] dashboard items must be rendered inside QdDashboard',
+    )
   return store
 }
 

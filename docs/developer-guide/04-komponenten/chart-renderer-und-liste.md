@@ -47,7 +47,7 @@ Sobald `results !== null` übergeben wird, lädt der Renderer **nicht** selbst.
 Parameter für Beispiel 3:
 
 ```ts
-import type { BarParams } from '@acme/quasar-dashboard'
+import type { BarParams } from '@jentsch/quasar-dashboard'
 
 const params = {
   viz_type: 'bar',

@@ -1,7 +1,7 @@
 import { describe, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-vue'
-import { serverError, slow } from '@acme/mock-backend/scenarios'
+import { serverError, slow } from '@jentsch/mock-backend/scenarios'
 import QdChartList from '../../src/components/explore/QdChartList.vue'
 import QdDashboardList from '../../src/components/dashboard/QdDashboardList.vue'
 import { expect, test } from './fixtures'

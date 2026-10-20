@@ -11,7 +11,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
-import { QdChartList } from '@acme/quasar-dashboard'
+import { QdChartList } from '@jentsch/quasar-dashboard'
 
 const { t } = useI18n()
 const router = useRouter()

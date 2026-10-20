@@ -1,8 +1,8 @@
 {
-  "name": "@acme/mock-backend",
+  "name": "@jentsch/mock-backend",
   "version": "0.0.0",
   "private": true,
-  "description": "MSW mock backend (in-memory DB, seeded data, aggregation engine) for @acme/quasar-dashboard",
+  "description": "MSW mock backend (in-memory DB, seeded data, aggregation engine) for @jentsch/quasar-dashboard",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",

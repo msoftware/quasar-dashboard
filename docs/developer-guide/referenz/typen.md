@@ -1,10 +1,16 @@
 # Referenz: Typen
 
-Alle Typen werden über `@acme/quasar-dashboard` exportiert (`export * from './types'`). Quelle:
+Alle Typen werden über `@jentsch/quasar-dashboard` exportiert (`export * from './types'`). Quelle:
 `packages/dashboard/src/types/`.
 
 ```ts
-import type { Chart, Dashboard, QueryContext, BarParams, VizPlugin } from '@acme/quasar-dashboard'
+import type {
+  Chart,
+  Dashboard,
+  QueryContext,
+  BarParams,
+  VizPlugin,
+} from '@jentsch/quasar-dashboard'
 ```
 
 ## Domäne (`types/domain.ts`)
@@ -196,5 +202,5 @@ Konstanten: `DEFAULT_PAGE_SIZE` (25), `MAX_PAGE_SIZE` (100).
 Alle Typen der Tabelle sind aus dem Paket exportiert (ADR-024):
 
 ```ts
-import type { ChartItemState, RunStatus, DashboardApi } from '@acme/quasar-dashboard'
+import type { ChartItemState, RunStatus, DashboardApi } from '@jentsch/quasar-dashboard'
 ```

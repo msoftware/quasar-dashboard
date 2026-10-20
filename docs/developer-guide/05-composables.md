@@ -21,7 +21,7 @@ Liefert die typisierte REST-API, die `createQuasarDashboard()` bereitstellt. Ohn
 wirft sie einen erklärenden Fehler.
 
 ```ts
-import { useDashboardApi } from '@acme/quasar-dashboard'
+import { useDashboardApi } from '@jentsch/quasar-dashboard'
 
 const api = useDashboardApi()
 const { result: dataset } = await api.datasets.get(1)
@@ -68,7 +68,7 @@ abgebrochen, wenn ein neuer startet oder der Scope endet.
 ```vue
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useChartData, type BigNumberParams } from '@acme/quasar-dashboard'
+import { useChartData, type BigNumberParams } from '@jentsch/quasar-dashboard'
 
 const props = defineProps<{ region: string | null }>()
 
@@ -134,7 +134,7 @@ Periodische Aktualisierung mit **`setTimeout`-Kette** statt `setInterval`:
 
 ```ts
 import { ref } from 'vue'
-import { useAutoRefresh } from '@acme/quasar-dashboard'
+import { useAutoRefresh } from '@jentsch/quasar-dashboard'
 
 const interval = ref(60)
 const { lastRefreshed, running } = useAutoRefresh(interval, async () => {
@@ -167,7 +167,7 @@ Pflichtfilter) beschreibt [Native Filter](09-native-filter-und-refresh.md#wirkun
 Chart-Sammlungen:
 
 ```ts
-import { useNativeFilters, useDatasetStore } from '@acme/quasar-dashboard'
+import { useNativeFilters, useDatasetStore } from '@jentsch/quasar-dashboard'
 
 const datasets = useDatasetStore()
 const { extraFor, states } = useNativeFilters({
@@ -209,7 +209,7 @@ Exportiert den **übergebenen** Query-Kontext als CSV:
 - **Download:** über Blob und `URL.createObjectURL`.
 
 ```ts
-import { useCsvExport, useExploreStore } from '@acme/quasar-dashboard'
+import { useCsvExport, useExploreStore } from '@jentsch/quasar-dashboard'
 
 const { exportCsv, exporting } = useCsvExport()
 const explore = useExploreStore()

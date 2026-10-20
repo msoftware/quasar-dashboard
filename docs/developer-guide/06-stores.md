@@ -192,7 +192,7 @@ außerdem `blocked` (Pflichtfilter fehlt) und `missing` (Chart gelöscht).
 ### Beispiel: Dashboard-Daten außerhalb von `QdDashboard` auswerten
 
 ```ts
-import { useDashboardViewStore } from '@acme/quasar-dashboard'
+import { useDashboardViewStore } from '@jentsch/quasar-dashboard'
 
 const view = useDashboardViewStore('sales-overview')
 await view.load('sales-overview')

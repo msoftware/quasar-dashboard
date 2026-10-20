@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll } from 'vitest'
-import { createMockServer } from '@acme/mock-backend/node'
+import { createMockServer } from '@jentsch/mock-backend/node'
 
 /** MSW node server with a fresh seed DB per test (no latency). */
 export const { server, db } = createMockServer({ latencyMs: 0 })

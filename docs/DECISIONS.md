@@ -193,7 +193,7 @@ Deviations from / clarifications of the SRS. Format: context → decision → co
 ## ADR-021 Packaging
 
 - `dist/style.css` contains the global `.qd-*` styles (imported by `src/index.ts`) and all component
-  styles; hosts import it once (`@acme/quasar-dashboard/style.css`). `size-check` fails if the global
+  styles; hosts import it once (`@jentsch/quasar-dashboard/style.css`). `size-check` fails if the global
   styles are missing.
 - `npm pack` contains `dist/` and, as npm always adds them, `package.json` and `README.md`.
 - Regular dependencies (vue-echarts, grid-layout-plus, markdown-it, DOMPurify) are bundled into
@@ -242,3 +242,10 @@ internal imports. Additions, all backward compatible:
   `QdChartList` (`row-actions`), `QdDashboardList` (`actions`), `QdChartBuilder`
   (`header-actions`). Slots only add content after the built-in actions; removing or reordering
   built-in actions stays out of scope.
+
+## ADR-025 Package scope `@jentsch`
+
+- The SRS names the packages `@acme/quasar-dashboard` and `@acme/mock-backend` (placeholder scope).
+  They are published as `@jentsch/quasar-dashboard` and `@jentsch/mock-backend`. All imports,
+  aliases (`quasar.config.ts`, `tsconfig.json`), lint rules, log prefixes and documentation use the
+  new scope; the API is unchanged.

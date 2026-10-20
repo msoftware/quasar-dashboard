@@ -8,7 +8,7 @@ import 'quasar/dist/quasar.css'
 import '@quasar/extras/material-icons/material-icons.css'
 import '@quasar/extras/roboto-font/roboto-font.css'
 import { createQuasarDashboard } from '../../src/plugin'
-import { SEED_NOW } from '@acme/mock-backend'
+import { SEED_NOW } from '@jentsch/mock-backend'
 import '../../src/styles/index.scss'
 import './browser-test.css'
 

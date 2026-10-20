@@ -19,7 +19,7 @@ Paket.
 | Thema          | Regel                                                                                                                                                     |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | TypeScript     | `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `verbatimModuleSyntax`; kein `any` (ESLint-Fehler), kein `@ts-ignore` ohne Begründung |
-| Importe        | `import type` für Typen; Library importiert nie aus `apps/` oder `@acme/mock-backend` (Ausnahme `shared/time-range`)                                      |
+| Importe        | `import type` für Typen; Library importiert nie aus `apps/` oder `@jentsch/mock-backend` (Ausnahme `shared/time-range`)                                   |
 | Kapselung      | `grid-layout-plus` nur in `DashboardGrid.vue`; ECharts-Module nur in `viz/echarts.ts`; `v-html` nur in `MarkdownView.vue`                                 |
 | UI             | nur Quasar-Komponenten; Klassen mit Präfix `.qd-`; Farben über Quasar-Variablen; Dark Mode berücksichtigen                                                |
 | Texte          | ausschließlich i18n (`qd.*`), DE **und** EN; ESLint `@intlify/vue-i18n/no-raw-text`                                                                       |
@@ -118,7 +118,7 @@ Mit `registerVizType` ein Plugin mit **gleichem** `type` registrieren. Es ersetz
 lassen sich übernehmen:
 
 ```ts
-import { getVizPlugin, registerVizType, type VizPlugin } from '@acme/quasar-dashboard'
+import { getVizPlugin, registerVizType, type VizPlugin } from '@jentsch/quasar-dashboard'
 
 const bar = getVizPlugin('bar')!
 registerVizType({

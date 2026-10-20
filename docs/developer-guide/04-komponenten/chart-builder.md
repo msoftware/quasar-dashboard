@@ -230,7 +230,7 @@ Der Builder ist eine dünne UI über `useExploreStore()`. Für eigene Werkzeuge 
 du den Store direkt nutzen:
 
 ```ts
-import { useExploreStore } from '@acme/quasar-dashboard'
+import { useExploreStore } from '@jentsch/quasar-dashboard'
 
 const explore = useExploreStore()
 await explore.init({ datasetId: 1, vizType: 'bar' })

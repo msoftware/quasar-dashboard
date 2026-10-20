@@ -3,7 +3,7 @@
 Alle Texte der Bibliothek liegen unter dem Namensraum `qd`. Quelle: `packages/dashboard/src/i18n/en.ts`
 (definiert das Schema `MessageSchema`) und `de.ts` (muss das Schema erfüllen). Zur Laufzeit stehen sie
 als `qdMessages.de` / `qdMessages.en` sowie über die Paket-Exporte
-`@acme/quasar-dashboard/i18n/de|en` bereit.
+`@jentsch/quasar-dashboard/i18n/de|en` bereit.
 
 ## Struktur
 

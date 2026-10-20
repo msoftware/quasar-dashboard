@@ -18,7 +18,7 @@ declare global {
  */
 export default defineBoot(async () => {
   if (!MOCK_API) return
-  const { createMockWorker } = await import('@acme/mock-backend/browser')
+  const { createMockWorker } = await import('@jentsch/mock-backend/browser')
   const { worker, db } = createMockWorker({
     latencyMs: 150,
     dbOptions: { persist: { storage: window.localStorage } },

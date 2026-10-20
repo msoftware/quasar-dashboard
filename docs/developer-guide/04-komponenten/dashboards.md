@@ -138,7 +138,7 @@ Eigene Aktionen ergänzen die eingebauten; diese lassen sich weder entfernen noc
 
 ```vue
 <script setup lang="ts">
-import type { ChartItemMenuSlotProps, Dashboard } from '@acme/quasar-dashboard'
+import type { ChartItemMenuSlotProps, Dashboard } from '@jentsch/quasar-dashboard'
 
 function exportPdf(d: Dashboard) {
   /* … */

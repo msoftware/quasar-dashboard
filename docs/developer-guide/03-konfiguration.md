@@ -3,7 +3,7 @@
 ## 3.1 `createQuasarDashboard(options)`
 
 ```ts
-import { createQuasarDashboard, type QuasarDashboardOptions } from '@acme/quasar-dashboard'
+import { createQuasarDashboard, type QuasarDashboardOptions } from '@jentsch/quasar-dashboard'
 
 const options: QuasarDashboardOptions = {
   baseUrl: 'https://bi.example.com',
@@ -103,7 +103,7 @@ app.use(createQuasarDashboard({ baseUrl, registerGlobalComponents: false }))
 
 ```vue
 <script setup lang="ts">
-import { QdDashboard } from '@acme/quasar-dashboard'
+import { QdDashboard } from '@jentsch/quasar-dashboard'
 </script>
 ```
 

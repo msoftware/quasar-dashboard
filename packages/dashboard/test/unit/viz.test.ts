@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest'
-import { createDb, executeQuery, seedTables } from '@acme/mock-backend'
+import { createDb, executeQuery, seedTables } from '@jentsch/mock-backend'
 import type { ChartParams, Dataset, QueryContext, QueryResult, VizPlugin } from '../../src/types'
 import { registerBuiltinVizTypes, BUILTIN_PLUGINS } from '../../src/viz/builtins'
 import { getVizPlugin } from '../../src/viz/registry'

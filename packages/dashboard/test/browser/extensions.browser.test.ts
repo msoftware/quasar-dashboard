@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { QItem, QItemSection, QBtn } from 'quasar'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-vue'
-import { serverError } from '@acme/mock-backend/scenarios'
+import { serverError } from '@jentsch/mock-backend/scenarios'
 // public API only – exactly what a host app imports
 import {
   ApiError,

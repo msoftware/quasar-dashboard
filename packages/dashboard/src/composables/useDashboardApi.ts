@@ -16,7 +16,7 @@ export function useDashboardApi(): DashboardApi {
   const api = inject(QD_API_KEY, null)
   if (!api) {
     throw new Error(
-      '[@acme/quasar-dashboard] API not available – install the plugin with app.use(createQuasarDashboard({ baseUrl }))',
+      '[@jentsch/quasar-dashboard] API not available – install the plugin with app.use(createQuasarDashboard({ baseUrl }))',
     )
   }
   return api

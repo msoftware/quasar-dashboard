@@ -39,7 +39,7 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { QdChartRenderer, useChartStore, type Chart } from '@acme/quasar-dashboard'
+import { QdChartRenderer, useChartStore, type Chart } from '@jentsch/quasar-dashboard'
 import { setLocale } from '@/boot/i18n'
 
 const { t, locale } = useI18n()

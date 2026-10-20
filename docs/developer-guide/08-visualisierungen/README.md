@@ -55,7 +55,7 @@ flowchart TB
 ## Registry
 
 ```ts
-import { registerVizType, getVizPlugin, listVizPlugins } from '@acme/quasar-dashboard'
+import { registerVizType, getVizPlugin, listVizPlugins } from '@jentsch/quasar-dashboard'
 
 registerVizType(myPlugin) // registriert oder ersetzt (gleicher type)
 getVizPlugin('bar') // → VizPlugin | undefined

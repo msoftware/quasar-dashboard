@@ -1,13 +1,13 @@
 # Quasar Dashboard
 
-pnpm monorepo for **`@acme/quasar-dashboard`**, a Superset-like dashboard library for Quasar 2
+pnpm monorepo for **`@jentsch/quasar-dashboard`**, a Superset-like dashboard library for Quasar 2
 (frontend only, REST API, MSW mock backend).
 
-| Package                                              | Description                                                                                       |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| [`packages/dashboard`](packages/dashboard/README.md) | The library `@acme/quasar-dashboard` (installation, options, components, theming)                 |
-| `packages/mock-backend`                              | `@acme/mock-backend`: MSW handlers, seeded in-memory DB and query engine of the Superset-like API |
-| `apps/demo`                                          | Quasar app (`@quasar/app-vite`) that uses the library like a host would                           |
+| Package                                              | Description                                                                                          |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| [`packages/dashboard`](packages/dashboard/README.md) | The library `@jentsch/quasar-dashboard` (installation, options, components, theming)                 |
+| `packages/mock-backend`                              | `@jentsch/mock-backend`: MSW handlers, seeded in-memory DB and query engine of the Superset-like API |
+| `apps/demo`                                          | Quasar app (`@quasar/app-vite`) that uses the library like a host would                              |
 
 **Developer guide (German):** [`docs/developer-guide/`](docs/developer-guide/README.md) – integration, architecture,
 components, stores, viz plugins, backend contract, testing and extension recipes.
@@ -48,7 +48,7 @@ Demo routes: `/datasets`, `/datasets/:id`, `/charts`, `/explore?chart=…|datase
 | `pnpm size-check`                 | `dist/index.js` ≤ 250 kB gzip (run after `build:lib`)                      |
 | `pnpm build:demo:dist`            | Library build, then the demo built **against `dist`** (`QD_USE_DIST=true`) |
 
-Update screenshot baselines: `pnpm --filter @acme/quasar-dashboard test:update-screenshots` (Vitest)
+Update screenshot baselines: `pnpm --filter @jentsch/quasar-dashboard test:update-screenshots` (Vitest)
 and `pnpm --filter demo exec playwright test --update-snapshots` (Playwright). Baselines are
 platform specific (generated on Windows/Chromium).
 
@@ -86,7 +86,7 @@ Determinism: UTC everywhere, fixed "now" (`VITE_QD_NOW`), seeded data, chart ani
 
 ## Repository rules
 
-- The library never imports from `apps/` or `mock-backend` (exception: `@acme/mock-backend/shared/time-range`,
+- The library never imports from `apps/` or `mock-backend` (exception: `@jentsch/mock-backend/shared/time-range`,
   inlined at build time), enforced by ESLint.
 - `grid-layout-plus` is only imported in `DashboardGrid.vue`, ECharts modules only in `viz/echarts.ts`.
 - No hard-coded UI texts (DE/EN under the `qd` namespace, typed so a missing key does not compile).

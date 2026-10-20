@@ -7,7 +7,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { QdChartBuilder, type Chart } from '@acme/quasar-dashboard'
+import { QdChartBuilder, type Chart } from '@jentsch/quasar-dashboard'
 
 const route = useRoute()
 const router = useRouter()

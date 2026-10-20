@@ -12,7 +12,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
-import { QdDashboardList, type Dashboard } from '@acme/quasar-dashboard'
+import { QdDashboardList, type Dashboard } from '@jentsch/quasar-dashboard'
 
 interface DashboardRef {
   id: number

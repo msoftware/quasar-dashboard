@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { http, HttpResponse } from 'msw'
-import { serverError } from '@acme/mock-backend/scenarios'
+import { serverError } from '@jentsch/mock-backend/scenarios'
 import { useChartStore, useDashboardStore, useDatasetStore } from '../../src/stores'
 import { db, server } from '../setup/node'
 import { createTestContext } from './helpers'
