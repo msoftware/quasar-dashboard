@@ -10,31 +10,31 @@ cd backend
 ./gradlew :quasar-dashboard-backend:test --tests '*OracleTest' --tests '*TimeRangeTest'
 ```
 
-| Testklasse                              | Tests | Ebene           | Prüft                                                                                                   |
-| --------------------------------------- | ----: | --------------- | ------------------------------------------------------------------------------------------------------- |
-| `OracleTest`                            |    85 | API, H2         | Ergebnisse identisch mit der Referenz-Engine                                                            |
-| `PostgresOracleTest`                    |    85 | API, PostgreSQL | dieselben Fälle auf PostgreSQL 18 (`date_trunc`, `date_bin`, `COLLATE "C"`)                             |
-| `ChartDataApiTest`                      |    55 | API             | `POST /chart/data`, gespeicherte Abfragen, CSV, Cache, 45 parametrisierte 422-Fälle                     |
-| `ChartApiTest`                          |    11 | API             | Chart-CRUD, Validierung, Dashboard-Verknüpfung, Löschen mit Aufräumen, 500 bei beschädigten Daten       |
-| `ListApiTest`                           |    11 | API             | `?q=` für alle Ressourcen: Filter, Sortierung, Paginierung, 400                                         |
-| `DashboardApiTest`                      |     7 | API             | Dashboard-CRUD, Slug, 409, Metadaten-Merge, Filter                                                      |
-| `DatasetApiTest`                        |     4 | API             | Datasets, Spaltenwerte mit Suche, Limit und Filtern                                                     |
-| `ValidationApiTest`                     |     9 | API             | Grenzfälle der Validierung: Bodys, Längen, Teil-Updates, gespeicherter `result_type`                    |
-| `DashboardSlugRaceTest`                 |     3 | API             | Slug zwischen Prüfung und Schreiben vergeben: weiterhin 409 statt 500; andere Duplikate bleiben 500     |
-| `PostgresApiTest`                       |   100 | API, PostgreSQL | alle API-Tests oben noch einmal auf PostgreSQL (`@Nested`)                                              |
-| `TimeRangeTest`                         |    40 | Unit            | Grammatik der Zeitbereiche, Kappung, Fehler                                                             |
-| `QueryUnitTest`                         |    10 | Unit            | SQL-Erzeugung je Dialekt, Typumwandlung, Wertnormalisierung, Cache, CSV                                 |
-| `QueryCompilerEdgeCaseTest`             |    11 | Unit            | Strukturfehler im `QueryObject`, Spaltenwerte, versteckte Metriken, Umwandlung ungewöhnlicher Werte     |
-| `QueryExecutorTest`                     |     5 | Engine          | Ausführung auf H2: `CLOB`, Debug-Log, Konstantzeilen; restliche Java-Typen; CSV-Zellen                  |
-| `PositionsTest`                         |    31 | Unit            | Prüfung und Bearbeitung von `position_json` und `json_metadata`                                         |
-| `ListQueryTest`                         |     7 | Unit            | `q`-Parameter und seine Übersetzung in SQL (`ListSpec`)                                                 |
-| `JsonNodesTest`, `SqlTest`              | 4 + 3 | Unit            | JSON-Zugriffe und `String()`-Semantik; Anzeige-SQL, Dialekterkennung                                    |
-| `MetadataStoreTest`                     |     5 | Engine          | Hilfsfunktionen des Metadatenspeichers, Zeitstempel                                                     |
-| `TemporalColumnTypesTest`               |     3 | Engine          | `timestamptz`/`TIMESTAMP WITH TIME ZONE` und `DATE` auf PostgreSQL und H2                               |
-| `AutoConfigurationTest`                 |     7 | Kontext         | Bedingungen, Properties, eigene Beans der Anwendung, unbekannte Datenbank, Cache-Ablauf bei `fixed-now` |
-| `SampleDataTest`, `DemoApplicationTest` | 2 + 2 | Unit, Kontext   | CSV-Parser der Beispieldaten; Demo startet, CORS für Vite                                               |
+| Testklasse                              | Tests | Ebene           | Prüft                                                                                                                 |
+| --------------------------------------- | ----: | --------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `OracleTest`                            |    85 | API, H2         | Ergebnisse identisch mit der Referenz-Engine                                                                          |
+| `PostgresOracleTest`                    |    85 | API, PostgreSQL | dieselben Fälle auf PostgreSQL 18 (`date_trunc`, `date_bin`, `COLLATE "C"`)                                           |
+| `ChartDataApiTest`                      |    55 | API             | `POST /chart/data`, gespeicherte Abfragen, CSV, Cache, 45 parametrisierte 422-Fälle                                   |
+| `ChartApiTest`                          |    11 | API             | Chart-CRUD, Validierung, Dashboard-Verknüpfung, Löschen mit Aufräumen, 500 bei beschädigten Daten                     |
+| `ListApiTest`                           |    11 | API             | `?q=` für alle Ressourcen: Filter, Sortierung, Paginierung, 400                                                       |
+| `DashboardApiTest`                      |     7 | API             | Dashboard-CRUD, Slug, 409, Metadaten-Merge, Filter                                                                    |
+| `DatasetApiTest`                        |     4 | API             | Datasets, Spaltenwerte mit Suche, Limit und Filtern                                                                   |
+| `ValidationApiTest`                     |     9 | API             | Grenzfälle der Validierung: Bodys, Längen, Teil-Updates, gespeicherter `result_type`                                  |
+| `DashboardSlugRaceTest`                 |     3 | API             | Slug zwischen Prüfung und Schreiben vergeben: weiterhin 409 statt 500; andere Duplikate bleiben 500                   |
+| `PostgresApiTest`                       |   100 | API, PostgreSQL | alle API-Tests oben noch einmal auf PostgreSQL (`@Nested`)                                                            |
+| `TimeRangeTest`                         |    40 | Unit            | Grammatik der Zeitbereiche, Kappung, Fehler                                                                           |
+| `QueryUnitTest`                         |    10 | Unit            | SQL-Erzeugung je Dialekt, Typumwandlung, Wertnormalisierung, Cache, CSV                                               |
+| `QueryCompilerEdgeCaseTest`             |    11 | Unit            | Strukturfehler im `QueryObject`, Spaltenwerte, versteckte Metriken, Umwandlung ungewöhnlicher Werte                   |
+| `QueryExecutorTest`                     |     5 | Engine          | Ausführung auf H2: `CLOB`, Debug-Log, Konstantzeilen; restliche Java-Typen; CSV-Zellen                                |
+| `PositionsTest`                         |    31 | Unit            | Prüfung und Bearbeitung von `position_json` und `json_metadata`                                                       |
+| `ListQueryTest`                         |     7 | Unit            | `q`-Parameter und seine Übersetzung in SQL (`ListSpec`)                                                               |
+| `JsonNodesTest`, `SqlTest`              | 4 + 3 | Unit            | JSON-Zugriffe und `String()`-Semantik; Anzeige-SQL, Dialekterkennung                                                  |
+| `MetadataStoreTest`                     |     5 | Engine          | Hilfsfunktionen des Metadatenspeichers, Zeitstempel                                                                   |
+| `TemporalColumnTypesTest`               |     3 | Engine          | `timestamptz`/`TIMESTAMP WITH TIME ZONE` und `DATE` auf PostgreSQL und H2                                             |
+| `AutoConfigurationTest`                 |     8 | Kontext         | Bedingungen, Properties, eigene Beans der Anwendung, Ersatz-Beans, unbekannte Datenbank, Cache-Ablauf bei `fixed-now` |
+| `SampleDataTest`, `DemoApplicationTest` | 2 + 2 | Unit, Kontext   | CSV-Parser der Beispieldaten; Demo startet, CORS für Vite                                                             |
 
-Insgesamt 500 Tests. Die Abdeckung der Bibliothek liegt bei 99,9 % der Anweisungen und 99 % der
+Insgesamt 501 Tests. Die Abdeckung der Bibliothek liegt bei 99,9 % der Anweisungen und 99 % der
 Zweige. Offen sind vor allem Schutzabfragen, die über die API nicht erreichbar sind (etwa ein fehlender
 Request-Body nach der Prüfung im Controller), und Zeilen, die eine Ausnahme werfen: JaCoCo zählt
 einen Aufruf, der wirft, nicht als ausgeführt. `jacocoTestCoverageVerification` lässt den Build

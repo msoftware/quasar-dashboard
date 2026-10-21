@@ -32,6 +32,7 @@ import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import tools.jackson.databind.json.JsonMapper;
 
 /** Conditions and overrides of {@link QuasarDashboardAutoConfiguration}. */
 class AutoConfigurationTest {
@@ -113,6 +114,36 @@ class AutoConfigurationTest {
                     TransactionTemplate tx = context.getBean("quasarDashboardTransactionTemplate", TransactionTemplate.class);
                     assertThat(tx.getTransactionManager()).isInstanceOf(DataSourceTransactionManager.class);
                 });
+    }
+
+    @Test
+    void usesTheJsonMapperOfTheHostOrItsOwn() {
+        runner.run(context -> assertThat(context.getBeansOfType(JsonMapper.class).values())
+                .hasSize(2)
+                .allSatisfy(mapper -> assertThat(mapper).isSameAs(context.getBean("quasarDashboardJsonMapper"))));
+        new WebApplicationContextRunner()
+                .withConfiguration(AutoConfigurations.of(DataSourceAutoConfiguration.class,
+                        DataSourceTransactionManagerAutoConfiguration.class, QuasarDashboardAutoConfiguration.class))
+                .withPropertyValues("spring.datasource.url=jdbc:h2:mem:" + UUID.randomUUID() + ";DATABASE_TO_LOWER=TRUE")
+                .run(context -> {
+                    assertThat(context).hasNotFailed().hasSingleBean(JsonMapper.class).hasBean("quasarDashboardJsonMapper");
+                    assertThat(context.getBean(ChartController.class)).isNotNull();
+                });
+        runner.withUserConfiguration(OwnJsonMapperConfiguration.class).run(context -> {
+            assertThat(context).hasNotFailed();
+            assertThat(context.getBean("quasarDashboardJsonMapper")).isSameAs(context.getBean(OwnJsonMapperConfiguration.class).mapper);
+        });
+    }
+
+    @Configuration(proxyBeanMethods = false)
+    static class OwnJsonMapperConfiguration {
+
+        final JsonMapper mapper = JsonMapper.builder().build();
+
+        @Bean
+        JsonMapper quasarDashboardJsonMapper() {
+            return mapper;
+        }
     }
 
     @Test

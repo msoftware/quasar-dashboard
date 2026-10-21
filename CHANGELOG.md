@@ -55,6 +55,9 @@ All notable changes to `@jentsch/quasar-dashboard` are documented here. The form
 
 ### Fixed
 
+- Backend: without a `JsonMapper` bean in the host application the auto-configuration failed to
+  start, because the fallback asked for a mapper and only found its own bean; it now creates a
+  plain `JsonMapper` in that case.
 - Backend: with `quasar-dashboard.fixed-now` the result cache never expired entries by time, because
   it used the fixed clock; the time to live is now measured with the system clock.
 - Backend: two concurrent requests saving a dashboard with the same new slug answered 500

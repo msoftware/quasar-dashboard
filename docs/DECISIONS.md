@@ -196,8 +196,9 @@ Deviations from / clarifications of the SRS. Format: context → decision → co
   styles; hosts import it once (`@jentsch/quasar-dashboard/style.css`). `size-check` fails if the global
   styles are missing.
 - `npm pack` contains `dist/` and, as npm always adds them, `package.json` and `README.md`.
-- Regular dependencies (vue-echarts, grid-layout-plus, markdown-it, DOMPurify) are bundled into
-  `dist/index.js`; only peers are external. NFR-3 is measured on that file (≈ 161 kB gzip).
+- The regular dependencies grid-layout-plus, markdown-it and DOMPurify are bundled into
+  `dist/index.js`. External are the peers and `vue-echarts`, a regular dependency that hosts install
+  with the library. NFR-3 is measured on that file (≈ 161 kB gzip).
 - Quasar components are compiled to deep imports (`quasar/src/components/...`) by `@quasar/vite-plugin`;
   hosts need a bundler that resolves them (Quasar CLI / Vite, as required by the SRS).
 

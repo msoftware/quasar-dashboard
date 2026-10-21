@@ -85,10 +85,23 @@ public class QuasarDashboardAutoConfiguration {
         return new SqlDialects(dialects.orderedStream().toList());
     }
 
-    @Bean
+    /**
+     * The host's {@link JsonMapper} (usually from Spring Boot's Jackson auto-configuration). Two
+     * methods instead of an {@code ObjectProvider} fallback: without a host mapper, the provider
+     * would only find this bean itself.
+     */
+    @Bean("quasarDashboardJsonMapper")
     @ConditionalOnMissingBean(name = "quasarDashboardJsonMapper")
-    public JsonMapper quasarDashboardJsonMapper(ObjectProvider<JsonMapper> mapper) {
-        return mapper.getIfAvailable(() -> JsonMapper.builder().build());
+    @ConditionalOnBean(JsonMapper.class)
+    public JsonMapper quasarDashboardHostJsonMapper(JsonMapper mapper) {
+        return mapper;
+    }
+
+    /** A plain {@link JsonMapper} when the host has none. */
+    @Bean("quasarDashboardJsonMapper")
+    @ConditionalOnMissingBean(JsonMapper.class)
+    public JsonMapper quasarDashboardDefaultJsonMapper() {
+        return JsonMapper.builder().build();
     }
 
     @Bean
