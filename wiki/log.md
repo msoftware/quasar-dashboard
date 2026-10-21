@@ -210,3 +210,10 @@ Befunde:
 - Hinweis ohne Eintrag: die Unit-Test-Vorlage nutzt `fixtureResult`, das es so nicht gibt.
 
 Nächster Vorschlag: `docs/developer-guide/06-stores.md` oder das Benutzerhandbuch.
+
+## [2026-10-21] lint | W-06 erledigt
+
+„Eigenen Typ erstellen“ ist korrigiert (Commit `fec7d55`): `BuiltinVizType` statt `VizType` in Weg B,
+Namensregel mit `{0,63}`. Keine andere Stelle der Doku nennt das alte Muster. Aktualisiert:
+[Widersprüche](analysen/widersprueche.md), [Viz-Plugins](konzepte/viz-plugins.md),
+[Quelle Kap. 8](quellen/entwicklerhandbuch-visualisierungen.md), [Übersicht](uebersicht.md), Index.

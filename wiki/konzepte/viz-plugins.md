@@ -117,7 +117,8 @@ eine Kachel im [Dashboard-Layout](dashboard-layout.md).
 
 Das Handbuch zeigt beide Wege am Beispiel eines Tachos (Gauge)
 ([Eigenen Typ erstellen](../../docs/developer-guide/08-visualisierungen/eigenen-typ-erstellen.md)).
-Zwei Angaben dort sind ungenau, siehe [Widersprüche, W-06](../analysen/widersprueche.md).
+Zwei Angaben dort waren ungenau und sind korrigiert, siehe
+[Widersprüche, W-06](../analysen/widersprueche.md).
 
 ## Siehe auch
 

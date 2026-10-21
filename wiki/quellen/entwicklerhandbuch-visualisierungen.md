@@ -36,9 +36,9 @@ Ordner:
   gleichem Namen, ECharts-Module (Bar, Line, Pie, Scatter, Heatmap), `row_limit` 10 000, Farbschemata,
   virtuelles Scrollen ab 500 Zeilen (nur ohne Server-Paginierung), Pie-Schwellen 760/480 px, die fünf
   Hilfetexte, `defaultSize` in `utils/grid.ts`, `defaultTransformContext`, die genannten Testdateien.
-- **W-06, ungenau:** Weg B, Schritt 1 sagt, ein neuer eingebauter Typ komme zu `VizType` und
+- **W-06, ungenau (korrigiert in `fec7d55`):** Weg B, Schritt 1 sagte, ein neuer eingebauter Typ komme zu `VizType` und
   `VIZ_TYPES`. Seit ADR-024 ist `VizType` offen; die eingebauten Namen stehen in `BuiltinVizType`.
-  Außerdem nennt der Kommentar im Beispiel die Namensregel `^[a-z][a-z0-9_]*$`, die Backends
+  Außerdem nannte der Kommentar im Beispiel die Namensregel `^[a-z][a-z0-9_]*$`, die Backends
   verlangen `^[a-z][a-z0-9_]{0,63}$` (höchstens 64 Zeichen).
 - **Hinweis:** Die Unit-Test-Vorlage nutzt eine Hilfsfunktion `fixtureResult`, die es im Repository
   nicht gibt (es gibt `fixtureResults` in `test/browser/helpers.ts`). Als Vorlage gedacht, kein

@@ -21,20 +21,21 @@ Einträge wandern nach unten.
 
 ## Offen
 
-### W-06 „Eigenen Typ erstellen“: Typliste und Namensregel
-
-| Stelle                                                                                         | Aussage                                                          | Code bzw. Vertrag                                                                                                                                            |
-| ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [Weg B, Schritt 1](../../docs/developer-guide/08-visualisierungen/eigenen-typ-erstellen.md)    | neuer eingebauter Typ: „zu `VizType` und `VIZ_TYPES` hinzufügen“ | `VizType` ist offen (`BuiltinVizType \| string`, ADR-024); eingebaute Namen stehen in `BuiltinVizType` ([viz.ts](../../packages/dashboard/src/types/viz.ts)) |
-| [Weg A, Parametertyp](../../docs/developer-guide/08-visualisierungen/eigenen-typ-erstellen.md) | Kommentar: eigene Namen nach `^[a-z][a-z0-9_]*$`                 | Mock- und Java-Backend verlangen `^[a-z][a-z0-9_]{0,63}$`, also höchstens 64 Zeichen (ADR-024)                                                               |
-
-**Befund:** Schritt 1 stammt aus der Zeit vor ADR-024, der Kommentar lässt die Längengrenze weg.
-Beides führt nicht in die Irre, ist aber ungenau. Gefunden beim Ingest von Kapitel 8 am 2026-10-21.
-
-**Vorschlag:** Schritt 1 auf `BuiltinVizType` und `VIZ_TYPES` ändern; die Namensregel im Kommentar
-mit `{0,63}` angeben.
+_Keine._
 
 ## Erledigt
+
+### W-06 „Eigenen Typ erstellen“: Typliste und Namensregel
+
+| Stelle                                                                                         | Aussage                                                                              | Code bzw. Vertrag                                                                                                                                            |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [Weg B, Schritt 1](../../docs/developer-guide/08-visualisierungen/eigenen-typ-erstellen.md)    | (vor der Korrektur) neuer eingebauter Typ: „zu `VizType` und `VIZ_TYPES` hinzufügen“ | `VizType` ist offen (`BuiltinVizType \| string`, ADR-024); eingebaute Namen stehen in `BuiltinVizType` ([viz.ts](../../packages/dashboard/src/types/viz.ts)) |
+| [Weg A, Parametertyp](../../docs/developer-guide/08-visualisierungen/eigenen-typ-erstellen.md) | (vor der Korrektur) Kommentar: eigene Namen nach `^[a-z][a-z0-9_]*$`                 | Mock- und Java-Backend verlangen `^[a-z][a-z0-9_]{0,63}$`, also höchstens 64 Zeichen (ADR-024)                                                               |
+
+**Befund:** Schritt 1 stammte aus der Zeit vor ADR-024, der Kommentar ließ die Längengrenze weg. Gefunden beim Ingest von Kapitel 8 am 2026-10-21.
+
+**Aufgelöst:** Commit `fec7d55`. Schritt 1 nennt `BuiltinVizType` und `VIZ_TYPES` (mit dem Hinweis,
+dass `VizType` offen ist), der Kommentar die Regel `^[a-z][a-z0-9_]{0,63}$`.
 
 ### W-05 Kapitel 13: `JsonMapper`-Ersatz veraltet, Antwort-Hüllen ungenau
 
