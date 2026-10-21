@@ -34,11 +34,12 @@ Datei: [docs/developer-guide/referenz/rest-api.md](../../docs/developer-guide/re
 - **Nicht genannt:** `id` ist in allen Listen filter- und sortierbar; Datenbanken sind nach
   `database_name` und `backend` filterbar; die sortierbaren Felder je Ressource. Ergänzt auf
   [REST-Vertrag](../konzepte/rest-vertrag.md).
-- **W-03:** Das Fehlerbeispiel zeigt `errors[]` bei 404, wie es Kapitel 11 vor der Korrektur tat.
-- **W-04:** Im `POST /chart/data`-Beispiel liegen `from_dttm`/`to_dttm` ein Jahr vor dem Intervall,
+- **W-03:** Das Fehlerbeispiel zeigte `errors[]` bei 404, wie Kapitel 11 vor dessen Korrektur.
+- **W-04:** Im `POST /chart/data`-Beispiel lagen `from_dttm`/`to_dttm` ein Jahr vor dem Intervall,
   das „Last year“ am 2026-06-30 ergibt.
 
-Beide stehen in [Widersprüche](../analysen/widersprueche.md).
+Beide sind in der Referenz korrigiert (Commit `f1a214e`), siehe
+[Widersprüche](../analysen/widersprueche.md).
 
 ## Betroffene Wiki-Seiten
 

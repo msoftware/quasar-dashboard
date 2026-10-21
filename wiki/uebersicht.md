@@ -50,10 +50,9 @@ flowchart LR
 
 ## Wo es hakt
 
-- [Widersprüche](analysen/widersprueche.md): W-03 und W-04, zwei kleine Fehler in der REST-Referenz
-  (Fehlerbeispiel mit `errors[]` bei 404, Zeitgrenzen im Beispiel ein Jahr zu früh).
-- [Bekannte Probleme](analysen/bekannte-probleme.md): derzeit nichts offen. Die erledigten Einträge
-  erklären, warum Cache, Slug-Prüfung und `JsonMapper`-Ersatz so gebaut sind.
+- [Widersprüche](analysen/widersprueche.md) und [Bekannte Probleme](analysen/bekannte-probleme.md):
+  derzeit nichts offen. Die erledigten Einträge erklären, warum Cache, Slug-Prüfung und
+  `JsonMapper`-Ersatz so gebaut sind und wo die Doku nachgebessert wurde.
 - Noch nicht eingelesen: Benutzerhandbuch, die meisten Kapitel des Entwickler- und
   Backend-Handbuchs, `CHANGELOG.md`, `IMPLEMENTATION_REPORT.md`, die README des Reporting-Service.
   Vorschläge für die nächsten Ingests stehen im [Log](log.md).

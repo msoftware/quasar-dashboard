@@ -91,3 +91,10 @@ Befunde:
 
 Nächster Vorschlag: `docs/backend-handbuch/06-query-engine.md` (SQL-Übersetzung im Detail) oder
 `docs/developer-guide/09-native-filter-und-refresh.md` (offene Punkte bei Native Filter).
+
+## [2026-10-21] lint | W-03 und W-04 erledigt
+
+Die REST-Referenz ist korrigiert (Commit `f1a214e`): Fehlerkörper je Status statt `errors[]` bei 404,
+Zeitgrenzen des Beispiels passend zu „Last year“ am 2026-06-30. Aktualisiert:
+[Widersprüche](analysen/widersprueche.md), [Quelle Referenz](quellen/referenz-rest-api.md),
+[Übersicht](uebersicht.md), Index.
