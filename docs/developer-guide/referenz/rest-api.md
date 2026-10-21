@@ -54,19 +54,24 @@ Entschlüsselt: `{ "filters": [{ "col": "dashboard_title", "opr": "ct", "value":
 // Liste
 { "count": 42, "ids": [1, 2, 3], "result": [{ "…": "…" }] }
 
-// Fehler
-{ "message": "Dashboard not found", "errors": [{ "message": "…", "error_type": "…", "level": "error" }] }
+// Fehler 400/404/409: Text oder Feldfehler, nur "message"
+{ "message": "Dashboard not found" }
 { "message": { "slug": ["Slug already exists."] } }
+
+// Fehler 422/500: Text plus "errors" mit Fehlertyp
+{ "message": "Unknown column \"foo\" (columns)", "errors": [{ "message": "…", "error_type": "INVALID_COLUMN_ERROR", "level": "error" }] }
 ```
 
-| Status    | Bedeutung                   |
-| --------- | --------------------------- |
-| 200 / 201 | OK / angelegt               |
-| 400       | ungültiges `q` oder Payload |
-| 404       | nicht gefunden              |
-| 409       | Slug existiert bereits      |
-| 422       | semantisch ungültige Query  |
-| 500       | Serverfehler                |
+| Status    | Bedeutung                   | Körper                           |
+| --------- | --------------------------- | -------------------------------- |
+| 200 / 201 | OK / angelegt               | Einzelobjekt oder Liste          |
+| 400       | ungültiges `q` oder Payload | `message` (Text oder Feldfehler) |
+| 404       | nicht gefunden              | `message` (Text)                 |
+| 409       | Slug existiert bereits      | `message` (Feldfehler)           |
+| 422       | semantisch ungültige Query  | `message` + `errors`             |
+| 500       | Serverfehler                | `message` + `errors`             |
+
+Die `error_type`-Werte stehen in [Backend-Anbindung › Fehlerformat](../11-backend-anbindung.md#fehlerformat).
 
 ## Validierung
 
@@ -118,8 +123,8 @@ Response (Werte beispielhaft, gekürzt):
       ],
       "applied_filters": [{ "column": "order_date" }, { "column": "channel" }],
       "rejected_filters": [],
-      "from_dttm": 1719705600000,
-      "to_dttm": 1751241600000,
+      "from_dttm": 1751241600000,
+      "to_dttm": 1782777600000,
       "query": "SELECT region, SUM(revenue) AS \"total_revenue\", COUNT(*) AS \"count\" FROM public.sales WHERE …",
       "is_cached": false,
       "queried_dttm": "2026-06-30T00:00:00.000Z"
