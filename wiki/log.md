@@ -1,0 +1,36 @@
+# Log
+
+Chronologisches Protokoll aller Arbeiten am Wiki, neueste Einträge unten. Format der Überschrift:
+`## [JJJJ-MM-TT] <aktion> | <titel>`. Letzte Einträge: `grep "^## \[" wiki/log.md | tail -5`.
+
+## [2026-10-21] schema | Wiki angelegt
+
+Schema in [CLAUDE.md](CLAUDE.md): drei Schichten (Repository als Rohquellen plus `raw/`, Wiki,
+Schema), Seitentypen `quelle`/`entitaet`/`konzept`/`analyse`, YAML-Frontmatter für Dataview,
+relative Markdown-Links, Abläufe für Einlesen, Fragen und Pflege.
+
+## [2026-10-21] ingest | Erster Ingest: Gesamtbild
+
+Eingelesen: `README.md`, `docs/DECISIONS.md`, `docs/developer-guide/02-architektur.md`,
+`docs/backend-handbuch/01-ueberblick.md`, `docs/backend-handbuch/14-architekturentscheidungen.md`
+(Überschriften und Entscheidungen), dazu Erkenntnisse aus der Arbeitssitzung vom selben Tag
+(Dev-Proxy, überschriebenes JAR, Cache- und Slug-Fehler, Testausbau).
+
+Angelegt: 5 Quellenseiten, 6 Entitäten, 12 Konzepte, 3 Analysen.
+
+Befunde:
+
+- **W-01:** ADR-021 nennt `vue-echarts` gebündelt, der Build hält es extern.
+- **P-01:** `JsonMapper`-Ersatz der Backend-Auto-Konfiguration ist wirkungslos.
+
+Vorschläge für die nächsten Ingests, nach Nutzen geordnet:
+
+1. `docs/developer-guide/11-backend-anbindung.md` und `referenz/rest-api.md`: vervollständigen den
+   [REST-Vertrag](konzepte/rest-vertrag.md).
+2. `docs/backend-handbuch/06-query-engine.md` und `13-implementierungsdetails.md`: Tiefe für die
+   [Query-Engine](konzepte/query-engine.md).
+3. `docs/developer-guide/08-visualisierungen/` und `09-native-filter-und-refresh.md`: schließen die
+   offenen Punkte bei [Viz-Plugins](konzepte/viz-plugins.md) und
+   [Native Filter](konzepte/native-filter.md).
+4. `CHANGELOG.md` und `docs/IMPLEMENTATION_REPORT.md`: Zeitachse und Stand der Umsetzung.
+5. `docs/benutzerhandbuch/`: die Sicht der Anwender.

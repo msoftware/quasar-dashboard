@@ -25,6 +25,10 @@ chart builder, all viz types, dashboards, filters, step-by-step guides and FAQ.
 Further documents: [`docs/DECISIONS.md`](docs/DECISIONS.md) (ADRs and deviations from the SRS),
 [`docs/IMPLEMENTATION_REPORT.md`](docs/IMPLEMENTATION_REPORT.md), [`CHANGELOG.md`](CHANGELOG.md).
 
+**Project wiki (German):** [`wiki/`](wiki/index.md) – an LLM-maintained knowledge base that condenses
+and cross-links the documents above, tracks contradictions and known issues. Its schema and
+workflows are in [`wiki/CLAUDE.md`](wiki/CLAUDE.md); open the folder as an Obsidian vault to browse it.
+
 ## Quick start
 
 Requirements: Node ≥ 22, pnpm 12 (`corepack enable`); for the Spring Boot backend additionally a JDK 21

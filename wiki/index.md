@@ -1,0 +1,51 @@
+# Index des Projekt-Wikis
+
+Katalog aller Seiten, gruppiert nach Typ. Einstieg: [Übersicht](uebersicht.md). Regeln für die
+Pflege: [CLAUDE.md](CLAUDE.md). Verlauf: [Log](log.md). Externe Quellen ablegen:
+[raw/](raw/README.md).
+
+## Analysen
+
+| Seite                                              | Zusammenfassung                                                 |
+| -------------------------------------------------- | --------------------------------------------------------------- |
+| [Übersicht](uebersicht.md)                         | Das Projekt in einem Bild: Teile, tragende Ideen, offene Punkte |
+| [Widersprüche](analysen/widersprueche.md)          | Wo Quellen sich oder dem Code widersprechen (1 offen)           |
+| [Bekannte Probleme](analysen/bekannte-probleme.md) | Gefundene Fehler mit Stand: 1 offen, 2 erledigt                 |
+
+## Entitäten
+
+| Seite                                                      | Zusammenfassung                                                 |
+| ---------------------------------------------------------- | --------------------------------------------------------------- |
+| [Dashboard-Bibliothek](entitaeten/dashboard-bibliothek.md) | `@jentsch/quasar-dashboard`: Schichten, öffentliche API, Build  |
+| [Mock-Backend](entitaeten/mock-backend.md)                 | `@jentsch/mock-backend`: ausführbare Spezifikation, MSW, Orakel |
+| [Demo-App](entitaeten/demo-app.md)                         | Quasar-App als Host, Routen, Mock-/Proxy-/Direkt-Modus          |
+| [Spring-Boot-Backend](entitaeten/spring-boot-backend.md)   | Java-Bibliothek: Module, Schichten, Qualität                    |
+| [Reporting-Service](entitaeten/reporting-service.md)       | Beispiel-Host-App als eigener Build (Composite Build)           |
+| [Superset](entitaeten/superset.md)                         | Vorbild: was übernommen wurde, was bewusst anders ist           |
+
+## Konzepte
+
+| Seite                                                    | Zusammenfassung                                                  |
+| -------------------------------------------------------- | ---------------------------------------------------------------- |
+| [REST-Vertrag](konzepte/rest-vertrag.md)                 | Ressourcen, Listen mit `q`, Fehlerformen                         |
+| [Query-Engine](konzepte/query-engine.md)                 | `QueryObject` → Ergebnis, Semantik, Unterschiede Java ↔ Referenz |
+| [Zeitbereiche](konzepte/zeitbereiche.md)                 | Grammatik, Anker, eine Grammatik an drei Orten                   |
+| [Determinismus](konzepte/determinismus.md)               | festes „jetzt“, Seed, UTC, Testmodus; Cache auf der Systemuhr    |
+| [Orakel-Tests](konzepte/orakel-tests.md)                 | 85 exportierte Fälle sichern Gleichheit der Backends             |
+| [Dashboard-Layout](konzepte/dashboard-layout.md)         | `position_json`, `json_metadata`, Verknüpfung Chart ↔ Dashboard  |
+| [Native Filter](konzepte/native-filter.md)               | Filterkonfiguration, Wirkung auf Charts, Spaltenwerte            |
+| [Viz-Plugins](konzepte/viz-plugins.md)                   | Plugin-Bestandteile, Datenfluss, eigene Viz-Typen                |
+| [Ergebnis-Cache](konzepte/ergebnis-cache.md)             | LRU mit TTL im Java-Backend, Simulation im Mock-Backend          |
+| [Entwicklungsumgebung](konzepte/entwicklungsumgebung.md) | Ports, Dev-Proxy, CORS, Stolperfallen wie das überschriebene JAR |
+| [Abhängigkeitsregeln](konzepte/abhaengigkeitsregeln.md)  | wer wen importieren darf und warum                               |
+| [Teststrategie](konzepte/teststrategie.md)               | Unit, Komponenten, E2E, Backend; bemerkenswerte Entscheidungen   |
+
+## Quellen
+
+| Seite                                                                                       | Rohquelle                                                               |
+| ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| [README](quellen/readme.md)                                                                 | `README.md`                                                             |
+| [ADRs](quellen/decisions.md)                                                                | `docs/DECISIONS.md` (ADR-001 … ADR-026)                                 |
+| [Entwicklerhandbuch: Architektur](quellen/entwicklerhandbuch-architektur.md)                | `docs/developer-guide/02-architektur.md`                                |
+| [Backend-Handbuch: Überblick](quellen/backend-handbuch-ueberblick.md)                       | `docs/backend-handbuch/01-ueberblick.md`                                |
+| [Backend-Handbuch: Architekturentscheidungen](quellen/backend-architekturentscheidungen.md) | `docs/backend-handbuch/14-architekturentscheidungen.md` (BE-01 … BE-22) |
