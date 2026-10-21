@@ -281,3 +281,6 @@ embedded PostgreSQL 18.
 - **Scope:** databases and datasets are read-only in REST, as in the reference; hosts register
   them with `DatabaseRepository`/`DatasetRepository`. Authentication is left to Spring Security in
   the host application. Metadata JSON documents are stored as text (portable schema `qd_*`).
+- **Details:** the individual backend decisions (BE-01 … BE-22) with context, alternatives and
+  consequences are recorded in the backend handbook, chapter 14
+  ([`docs/backend-handbuch/14-architekturentscheidungen.md`](backend-handbuch/14-architekturentscheidungen.md)).

@@ -9,7 +9,9 @@ reference engine (`packages/mock-backend`) case for case on H2 and PostgreSQL.
 **Detailed documentation (German):** [Backend-Handbuch](../docs/backend-handbuch/README.md) – REST
 reference with examples, query engine, code architecture, integration guide and best practices.
 Working on the backend itself (setup, Gradle, demo app, dev proxy, debugging, PostgreSQL, sample
-data, checklists): [chapter 12](../docs/backend-handbuch/12-am-backend-entwickeln.md).
+data, checklists): [chapter 12](../docs/backend-handbuch/12-am-backend-entwickeln.md); implementation
+details: [chapter 13](../docs/backend-handbuch/13-implementierungsdetails.md); architecture decisions:
+[chapter 14](../docs/backend-handbuch/14-architekturentscheidungen.md).
 
 Stack: Java 21, Spring Boot 4.1.1 (Web MVC, JDBC, Jackson 3), Gradle 9.8 (Kotlin DSL, version
 catalog in `gradle/libs.versions.toml`).

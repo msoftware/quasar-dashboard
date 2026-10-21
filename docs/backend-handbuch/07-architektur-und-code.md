@@ -5,6 +5,10 @@ wichtigsten Abläufe durch den Code laufen, welche Muster sich wiederholen und w
 Code trifft. Alle Pfade sind relativ zu
 `backend/quasar-dashboard-backend/src/main/java/de/jentsch/quasardashboard/`.
 
+Tiefer in die einzelnen Bausteine (Compiler, Wertabbildung, Cache, Transaktionen, Dialekte) geht
+[Kapitel 13](13-implementierungsdetails.md). Die Begründungen der Entwurfsentscheidungen stehen in
+[Kapitel 14](14-architekturentscheidungen.md).
+
 ## 7.1 Pakete und Klassen
 
 ### `autoconfigure`
@@ -213,16 +217,18 @@ stabile Sortierung. Zwei Statements: `COUNT(*)` und die Seite mit `LIMIT/OFFSET`
 
 ## 7.6 Bekannte Grenzen
 
-| Grenze                                                                                    | Auswirkung und Umgang                                                                                              |
-| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Der Compiler erzeugt immer `NULLS LAST`, `IS NOT DISTINCT FROM`, `LIMIT/OFFSET` (Default) | Datenbanken ohne diese Syntax (MySQL, SQL Server) brauchen mehr als einen Dialekt                                  |
-| Gespeicherte Metriken sind ungequotetes SQL                                               | Spaltennamen müssen zur Groß-/Kleinschreibung der Datenbank passen (H2: `DATABASE_TO_LOWER`)                       |
-| `timestamptz` hängt von der Session-Zeitzone ab                                           | Session in UTC betreiben ([Integrationsguide, Schritt 3](03-integrationsguide.md#schritt-3-analysedaten-anbinden)) |
-| Kein Endpunkt und keine Methode zum Ändern von Datasets                                   | Migrationen oder gezieltes SQL + `evictCache()`                                                                    |
-| Keine Rechte je Dataset                                                                   | Muster in [Kapitel 8.4](08-erweitern.md#84-zugriffsregeln-je-dataset)                                              |
-| `cache_timeout` von Charts ohne Wirkung                                                   | Globale TTL                                                                                                        |
-| Cache-Schlüssel hängt an der JSON-Feldreihenfolge                                         | Unkritisch, das Frontend serialisiert deterministisch                                                              |
-| Chart-IDs in `position_json` werden nicht auf Existenz geprüft                            | `/charts` lässt fehlende aus; das Frontend erhält für diese Kachel keinen Chart                                    |
-| Slugs nur aus Ziffern (`2026`) sind per Slug nicht abrufbar                               | `GET /dashboard/2026` sucht die ID 2026; solche Slugs vermeiden                                                    |
-| `ResultCache` ist global synchronisiert                                                   | Für übliche Last ausreichend; bei sehr vielen parallelen Treffern einen eigenen Cache erwägen                      |
-| `SqlDialects` cacht je `DataSource`-Instanz                                               | Der Provider muss stabile Instanzen liefern, keine neuen Pools pro Aufruf                                          |
+| Grenze                                                                                    | Auswirkung und Umgang                                                                                                                                         |
+| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Der Compiler erzeugt immer `NULLS LAST`, `IS NOT DISTINCT FROM`, `LIMIT/OFFSET` (Default) | Datenbanken ohne diese Syntax (MySQL, SQL Server) brauchen mehr als einen Dialekt                                                                             |
+| Gespeicherte Metriken sind ungequotetes SQL                                               | Spaltennamen müssen zur Groß-/Kleinschreibung der Datenbank passen (H2: `DATABASE_TO_LOWER`)                                                                  |
+| `timestamptz` hängt von der Session-Zeitzone ab                                           | Session in UTC betreiben ([Integrationsguide, Schritt 3](03-integrationsguide.md#schritt-3-analysedaten-anbinden))                                            |
+| Kein Endpunkt und keine Methode zum Ändern von Datasets                                   | Migrationen oder gezieltes SQL + `evictCache()`                                                                                                               |
+| Keine Rechte je Dataset                                                                   | Muster in [Kapitel 8.4](08-erweitern.md#84-zugriffsregeln-je-dataset)                                                                                         |
+| `cache_timeout` von Charts ohne Wirkung                                                   | Globale TTL                                                                                                                                                   |
+| Mit `fixed-now` steht die Uhr des Caches still                                            | Einträge laufen nicht über die TTL ab, nur über die LRU-Grenze; `fixed-now` nur für Demo und Tests ([13.6](13-implementierungsdetails.md#136-ergebnis-cache)) |
+| Validierung vor der Transaktion                                                           | Zwei gleichzeitige Requests mit demselben neuen Slug: der zweite erhält 500 statt 409 ([13.9](13-implementierungsdetails.md#139-schreibende-abläufe))         |
+| Cache-Schlüssel hängt an der JSON-Feldreihenfolge                                         | Unkritisch, das Frontend serialisiert deterministisch                                                                                                         |
+| Chart-IDs in `position_json` werden nicht auf Existenz geprüft                            | `/charts` lässt fehlende aus; das Frontend erhält für diese Kachel keinen Chart                                                                               |
+| Slugs nur aus Ziffern (`2026`) sind per Slug nicht abrufbar                               | `GET /dashboard/2026` sucht die ID 2026; solche Slugs vermeiden                                                                                               |
+| `ResultCache` ist global synchronisiert                                                   | Für übliche Last ausreichend; bei sehr vielen parallelen Treffern einen eigenen Cache erwägen                                                                 |
+| `SqlDialects` cacht je `DataSource`-Instanz                                               | Der Provider muss stabile Instanzen liefern, keine neuen Pools pro Aufruf                                                                                     |
