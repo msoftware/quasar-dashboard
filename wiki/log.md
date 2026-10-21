@@ -66,3 +66,10 @@ Befunde:
 
 Nächster Vorschlag: `docs/developer-guide/referenz/rest-api.md` (vervollständigt die Endpunkte)
 oder `docs/backend-handbuch/06-query-engine.md` (SQL-Übersetzung im Detail).
+
+## [2026-10-21] lint | W-02 erledigt
+
+Kapitel 11 des Entwicklerhandbuchs beschreibt das Fehlerformat jetzt je Statuscode (Commit
+`ca82515`). Aktualisiert: [Widersprüche](analysen/widersprueche.md),
+[REST-Vertrag](konzepte/rest-vertrag.md),
+[Quelle Kap. 11](quellen/entwicklerhandbuch-backend-anbindung.md), [Übersicht](uebersicht.md), Index.

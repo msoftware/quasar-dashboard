@@ -96,9 +96,9 @@ Vom Client tatsächlich genutzt werden diese Filter: Datasets `table_name` (`ct`
 | 422    | semantisch ungültige Abfrage        | `{"message": "…", "errors": [{"message", "error_type", "level", "extra"}]}`  | Fehlerkarte mit Server-Meldung |
 | 500    | Datenbank- oder unerwarteter Fehler | wie 422, `error_type` `GENERIC_DB_ENGINE_ERROR` bzw. `GENERIC_BACKEND_ERROR` | „Serverfehler (500)“ + Retry   |
 
-Das Feld `errors` gibt es nur bei 422 und 500. Kapitel 11 stellt es als allgemeines Fehlerformat dar
-und nennt Feldfehler für 400/422, siehe
-[Widersprüche, W-02](../analysen/widersprueche.md). Belege:
+Das Feld `errors` gibt es nur bei 422 und 500; Feldfehler als Objekt in `message` kommen bei 400 und
+409 vor. Kapitel 11 beschreibt das seit Commit `ca82515` genauso
+([Widersprüche, W-02](../analysen/widersprueche.md)). Belege:
 [util.ts](../../packages/mock-backend/src/handlers/util.ts),
 [ApiExceptionHandler.java](../../backend/quasar-dashboard-backend/src/main/java/de/jentsch/quasardashboard/web/ApiExceptionHandler.java).
 

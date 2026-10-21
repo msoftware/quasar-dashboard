@@ -32,9 +32,10 @@ Datei: [docs/developer-guide/11-backend-anbindung.md](../../docs/developer-guide
 
 ## Abgleich mit dem Code
 
-- **Fehlerformat:** Das Kapitel zeigt `{message, errors}` als allgemeines Format und nennt Feldfehler
-  für 400/422. Beide Backends liefern `errors` nur bei 422 und 500, Feldfehler gibt es bei 400 und
-  409 → [Widersprüche, W-02](../analysen/widersprueche.md).
+- **Fehlerformat:** Das Kapitel zeigte `{message, errors}` als allgemeines Format und nannte
+  Feldfehler für 400/422. Beide Backends liefern `errors` nur bei 422 und 500, Feldfehler gibt es bei
+  400 und 409 → [Widersprüche, W-02](../analysen/widersprueche.md), im Kapitel korrigiert
+  (`ca82515`).
 - **Zeitbereiche:** Die Tabelle nennt für `Last <n> <unit>` keine Quartale. Code (Mock und Java)
   akzeptiert auch `quarter(s)` und Kürzel wie `d`, `w`, `y` → ergänzt auf
   [Zeitbereiche](../konzepte/zeitbereiche.md).
