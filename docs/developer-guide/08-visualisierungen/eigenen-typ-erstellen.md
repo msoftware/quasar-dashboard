@@ -26,7 +26,7 @@ import type {
   VizType,
 } from '@jentsch/quasar-dashboard'
 
-/** `VizType` ist offen: eigene Namen (`^[a-z][a-z0-9_]*$`) brauchen keinen Cast. */
+/** `VizType` ist offen: eigene Namen (`^[a-z][a-z0-9_]{0,63}$`) brauchen keinen Cast. */
 export const GAUGE: VizType = 'gauge'
 
 export interface GaugeParams extends ChartParams {
@@ -280,8 +280,9 @@ filtern und als CSV exportieren – ohne Änderung an der Bibliothek.
 
 ## B. Eingebauter Typ in der Bibliothek
 
-1. **Typ ergänzen:** In `src/types/viz.ts` zu `VizType` und `VIZ_TYPES` hinzufügen und
-   `GaugeParams extends CommonParams` definieren (in `AnyVizParams` aufnehmen).
+1. **Typ ergänzen:** In `src/types/viz.ts` den Namen zu `BuiltinVizType` und `VIZ_TYPES` hinzufügen
+   (`VizType` ist offen und braucht keine Änderung, ADR-024) und `GaugeParams extends CommonParams`
+   definieren (in `AnyVizParams` aufnehmen).
 2. **Ordner anlegen:** `src/viz/gauge/` nach der [Ordnerkonvention](README.md#ordnerkonvention-eines-typs):
    - `controlPanel.ts` mit `c`, `opt`, `timeSection`, `filtersSection`, `appearanceSection` und
      `commonDefaults`.
