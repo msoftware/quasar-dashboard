@@ -2,11 +2,12 @@
 
 ## Überblick
 
-| Ebene                 | Werkzeug                                              | Ort                                                  | Inhalt                                                       |
-| --------------------- | ----------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------ |
-| Unit (Node)           | Vitest + `msw/node`                                   | `packages/*/test/unit`, `packages/mock-backend/test` | reine Funktionen, Stores, API-Client, Query-Engine           |
-| Komponenten (Browser) | Vitest Browser Mode (Chromium) + `vitest-browser-vue` | `packages/dashboard/test/browser`                    | Komponenten gegen MSW-Worker, Screenshot-Vergleiche          |
-| E2E                   | Playwright + `@msw/playwright` + axe                  | `apps/demo/e2e`                                      | Nutzerabläufe in der Demo-App, Barrierefreiheit, Performance |
+| Ebene                 | Werkzeug                                              | Ort                                                  | Inhalt                                                        |
+| --------------------- | ----------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------- |
+| Unit (Node)           | Vitest + `msw/node`                                   | `packages/*/test/unit`, `packages/mock-backend/test` | reine Funktionen, Stores, API-Client, Query-Engine            |
+| Komponenten (Browser) | Vitest Browser Mode (Chromium) + `vitest-browser-vue` | `packages/dashboard/test/browser`                    | Komponenten gegen MSW-Worker, Screenshot-Vergleiche           |
+| E2E                   | Playwright + `@msw/playwright` + axe                  | `apps/demo/e2e`                                      | Nutzerabläufe in der Demo-App, Barrierefreiheit, Performance  |
+| Backend (Java)        | JUnit 5 + MockMvc, H2 und eingebettetes PostgreSQL    | `backend/*/src/test`                                 | REST-API, Query-Engine, Orakel-Vergleich mit dem Mock-Backend |
 
 ```bash
 pnpm test               # Unit + Browser aller Pakete
@@ -18,6 +19,15 @@ QD_E2E_ALL_BROWSERS=true pnpm test:e2e   # zusätzlich Firefox und WebKit
 ```
 
 Berichte, Coverage und Screenshots landen in `test-results/`.
+
+Die Java-Tests laufen mit Gradle und nicht über `pnpm test`:
+
+```bash
+cd backend && ./gradlew build   # alle Tests auf H2 und PostgreSQL, Abdeckungsprüfung
+```
+
+Aufbau, Orakel-Tests und Tests in Host-Anwendungen beschreibt das
+[Backend-Handbuch, Kapitel 9](../backend-handbuch/09-testen.md).
 
 ## Unit-Tests
 

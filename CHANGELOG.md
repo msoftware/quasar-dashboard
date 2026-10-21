@@ -22,6 +22,8 @@ All notable changes to `@jentsch/quasar-dashboard` are documented here. The form
   Spring Security, CORS, dataset permissions), extension, testing, best practices and FAQ.
 - Backend handbook chapter 12 "Am Backend entwickeln": setup, Gradle build, demo app, dev proxy,
   debugging, PostgreSQL, sample data and oracle fixtures, change checklists, troubleshooting.
+- Developer guide: references to the Spring Boot backend (architecture, configuration, backend
+  chapter, mock backend export, testing, contributing, FAQ).
 - Demo app: `QD_API_PROXY` forwards `/api` of the dev server to a real backend (no CORS needed).
 - Example host application `backend/examples/reporting-service`: the integration guide as a tested
   Spring Boot project (Flyway, warehouse routing, JWT roles, CORS, dataset permissions, DuckDB

@@ -226,20 +226,50 @@ Metadaten-Tabellen `qd_*` an und übersetzt jedes `QueryObject` in parametrisier
 werden im Code registriert (`DatasetRepository.insert`), gespeicherte Metriken sind SQL der
 Zieldatenbank.
 
-Lokal gegen die Demo-App:
+| Modul                                          | Inhalt                                                                         |
+| ---------------------------------------------- | ------------------------------------------------------------------------------ |
+| `backend/quasar-dashboard-backend`             | Die Bibliothek: Auto-Konfiguration, Controller, Metadaten, SQL-Query-Engine    |
+| `backend/quasar-dashboard-backend-sample-data` | Die Beispieldaten des Mock-Backends (4 Datasets, 10 Charts, 3 Dashboards)      |
+| `backend/quasar-dashboard-backend-demo`        | Lauffähiger Demo-Server: Bibliothek plus Beispieldaten auf H2 oder PostgreSQL  |
+| `backend/examples/reporting-service`           | Beispiel einer Host-Anwendung mit Flyway, JWT-Rollen, CORS und Dataset-Rechten |
+
+Authentifizierung, die Auswahl der Datasets und die Datenbanken bestimmt die Host-Anwendung. Die
+Bibliothek bringt dafür keine eigene Sicherheitsschicht mit.
+
+### Die Demo-App gegen das Spring-Boot-Backend
 
 ```bash
 cd backend && ./gradlew :quasar-dashboard-backend-demo:bootRun   # :8080, H2 mit den Beispieldaten
 cd apps/demo && VITE_MOCK_API=false QD_API_PROXY=http://localhost:8080 pnpm quasar dev   # /api → :8080
 ```
 
+In PowerShell:
+
+```powershell
+cd apps/demo
+$env:VITE_MOCK_API = "false"; $env:QD_API_PROXY = "http://localhost:8080"; pnpm quasar dev
+```
+
+Der Dev-Server leitet alle Anfragen an `/api` an das Backend weiter, der Browser sieht nur einen
+Origin. So braucht es keine CORS-Konfiguration, und der Port des Frontends spielt keine Rolle. Der
+direkte Weg mit `VITE_API_BASE_URL=http://localhost:8080` funktioniert auch. Dann muss das Backend
+den Origin des Frontends erlauben; der Demo-Server erlaubt nur Port 9000 (`localhost` und `127.0.0.1`). Läuft das
+Frontend auf einem anderen Port, antwortet das Backend mit 403.
+
 Die Ergebnisse stimmen mit der Mock-Engine überein (85 Orakel-Fälle auf H2 und PostgreSQL).
 Einzige gewollte Abweichung: Bei gleichen Sortierwerten entscheiden die Gruppierungsspalten über
 die Reihenfolge (ADR-026 in [`docs/DECISIONS.md`](../DECISIONS.md)).
 
-Wie du die Bibliothek in ein bestehendes Backend einbaust, absicherst und erweiterst, beschreibt das
-[Backend-Handbuch](../backend-handbuch/README.md), insbesondere der
-[Integrationsguide](../backend-handbuch/03-integrationsguide.md).
+### Weiterlesen im Backend-Handbuch
+
+| Thema                                               | Kapitel                                                                  |
+| --------------------------------------------------- | ------------------------------------------------------------------------ |
+| Demo-Server und erste Requests                      | [Schnellstart](../backend-handbuch/02-schnellstart.md)                   |
+| In ein bestehendes Spring-Boot-Backend einbauen     | [Integrationsguide](../backend-handbuch/03-integrationsguide.md)         |
+| Endpunkte mit Feldern, Fehlern und echten Antworten | [REST-API](../backend-handbuch/05-rest-api.md)                           |
+| Wie aus einem `QueryObject` SQL wird                | [Query-Engine](../backend-handbuch/06-query-engine.md)                   |
+| Weitere Datenbanken, Zugriffsrechte je Dataset      | [Erweitern](../backend-handbuch/08-erweitern.md)                         |
+| Am Backend entwickeln: Gradle, Debugging, Dev-Proxy | [Am Backend entwickeln](../backend-handbuch/12-am-backend-entwickeln.md) |
 
 ## Anbindung an Apache Superset
 
@@ -257,7 +287,11 @@ Für ein echtes Superset ist ein schlanker Proxy nötig:
 ## Gegen die Referenz testen
 
 Das Mock-Backend lässt sich als **Testorakel** einsetzen: Dieselben `QueryObject`s an das eigene
-Backend und an `executeQuery()` schicken und die Ergebnisse vergleichen.
+Backend und an `executeQuery()` schicken und die Ergebnisse vergleichen. Das Spring-Boot-Backend macht
+es so: Ein Exportskript speichert 85 Abfragen mit den Ergebnissen der Referenz-Engine, die
+Java-Tests vergleichen Zeile für Zeile
+([Backend-Handbuch, 9.2](../backend-handbuch/09-testen.md#92-orakel-tests)). Das Muster eignet sich
+auch für eigene Backends in anderen Sprachen.
 
 ```ts
 import { createDb, executeQuery } from '@jentsch/mock-backend'

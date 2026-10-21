@@ -4,7 +4,12 @@ Das Mock-Backend simuliert die komplette REST-API mit [MSW](https://mswjs.io). E
 Entwicklung ohne Server, allen automatischen Tests und als Referenzimplementierung des Vertrags.
 
 > Das Paket ist **privat** (nicht veröffentlicht) und liegt als TypeScript-Quelle im Monorepo. Für den
-> Produktivbetrieb brauchst du ein echtes Backend ([Kapitel 11](11-backend-anbindung.md)).
+> Produktivbetrieb brauchst du ein echtes Backend ([Kapitel 11](11-backend-anbindung.md)), etwa das
+> Spring-Boot-Backend in `backend/`.
+
+Das Mock-Backend ist außerdem die **Spezifikation des Spring-Boot-Backends**: Dessen Beispieldaten
+und die erwarteten Ergebnisse seiner Orakel-Tests stammen aus diesem Paket (siehe
+[Export für das Spring-Boot-Backend](#export-für-das-spring-boot-backend)).
 
 ## Einstiegspunkte
 
@@ -152,3 +157,21 @@ Details: [Testing](13-testing.md).
   `engine/time.ts` (Körnungen), `engine/sql.ts` (Pseudo-SQL), `engine/csv.ts`.
 - Der Snapshot-Test in `test/handlers.test.ts` sichert den Seed. Bei gewollten Änderungen den
   Snapshot aktualisieren.
+
+## Export für das Spring-Boot-Backend
+
+```bash
+pnpm --filter @jentsch/mock-backend export:backend-fixtures
+```
+
+Das Skript `scripts/export-backend-fixtures.export.ts` schreibt zwei Dinge nach `backend/`:
+
+- **Beispieldaten** (`quasar-dashboard-backend-sample-data/…/sampledata/`): `metadata.json` mit
+  Datenbanken, Datasets, Charts und Dashboards sowie die Fakten-Tabellen als `facts/*.csv.gz`.
+- **Orakel-Fälle** (`quasar-dashboard-backend/src/test/resources/oracle/cases.json`): 85 Abfragen
+  mit dem Ergebnis von `executeQuery()`.
+
+Der Export ist deterministisch. Führe ihn aus, wenn du Seed, Engine oder die Liste der Orakel-Fälle
+änderst, und lass danach die Java-Tests laufen (`cd backend && ./gradlew build`). Schlagen sie fehl,
+muss das Spring-Boot-Backend nachziehen. Details:
+[Backend-Handbuch, 12.9](../backend-handbuch/12-am-backend-entwickeln.md#129-beispieldaten-und-orakel-fixtures).

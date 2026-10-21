@@ -313,6 +313,15 @@ export default defineBoot(async () => {
 Dazu `msw init public` ausführen (legt `public/mockServiceWorker.js` an) und `VITE_MOCK_API=true` in
 `.env.development` setzen.
 
+**Mit einem echten Backend:** Das Repository enthält ein Spring-Boot-Backend mit denselben
+Beispieldaten. Die Demo-App spricht es über den Proxy des Dev-Servers an
+([Backend-Anbindung](11-backend-anbindung.md#spring-boot-backend)):
+
+```bash
+cd backend && ./gradlew :quasar-dashboard-backend-demo:bootRun                          # Terminal 1, :8080
+cd apps/demo && VITE_MOCK_API=false QD_API_PROXY=http://localhost:8080 pnpm quasar dev   # Terminal 2
+```
+
 ## 1.7 Einzelne Charts einbetten
 
 Brauchst du kein komplettes Dashboard, sondern nur einen gespeicherten Chart auf einer eigenen Seite,

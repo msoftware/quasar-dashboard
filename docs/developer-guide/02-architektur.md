@@ -9,7 +9,8 @@ quasar-dashboard/
 │   └── mock-backend/     @jentsch/mock-backend – MSW-Handler, In-Memory-DB, Query-Engine (privat)
 ├── apps/
 │   └── demo/             Quasar-App, die die Bibliothek wie ein Host einbindet + E2E-Tests
-├── docs/                 ADRs, Implementierungsbericht, dieses Handbuch
+├── backend/              Spring-Boot-Backend (Java 21, Gradle): Bibliothek, Beispieldaten, Demo-Server
+├── docs/                 ADRs, Implementierungsbericht, dieses Handbuch, Backend- und Benutzerhandbuch
 └── test-results/         Reports, Coverage, Screenshots (generiert)
 ```
 
@@ -25,6 +26,12 @@ flowchart LR
 Die Bibliothek importiert **nie** aus `apps/` oder dem Mock-Backend. Einzige Ausnahme ist die
 Zeitbereichs-Grammatik `@jentsch/mock-backend/shared/time-range`. Sie wird beim Build in die Bibliothek
 eingebettet, damit Client-Vorschau und Server-Logik garantiert identisch rechnen.
+
+`backend/` gehört nicht zum pnpm-Workspace und hat keine Code-Abhängigkeit zu den JavaScript-Paketen.
+Mit dem Frontend verbindet es nur der REST-Vertrag. Beispieldaten und erwartete Abfrageergebnisse
+exportiert das Mock-Backend (`pnpm --filter @jentsch/mock-backend export:backend-fixtures`), damit
+beide Backends nachweislich dieselben Zahlen liefern. Details:
+[Backend-Handbuch](../backend-handbuch/README.md).
 
 ## 2.2 Schichten der Bibliothek
 

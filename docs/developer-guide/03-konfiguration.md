@@ -115,12 +115,18 @@ Registrierung sind die Komponenten in Templates untypisiert, solange keine globa
 
 Die Bibliothek liest keine Umgebungsvariablen. Die Demo-App zeigt ein bewährtes Muster:
 
-| Variable            | Bedeutung                                    |
-| ------------------- | -------------------------------------------- |
-| `VITE_API_BASE_URL` | → `baseUrl`                                  |
-| `VITE_MOCK_API`     | `true`: MSW beantwortet `/api/v1` im Browser |
-| `VITE_QD_NOW`       | → `now` (festes „Jetzt“ für Testdaten)       |
-| `VITE_QD_TEST_MODE` | → `testMode`                                 |
+| Variable            | Bedeutung                                                                             |
+| ------------------- | ------------------------------------------------------------------------------------- |
+| `VITE_API_BASE_URL` | → `baseUrl`                                                                           |
+| `VITE_MOCK_API`     | `true`: MSW beantwortet `/api/v1` im Browser                                          |
+| `VITE_QD_NOW`       | → `now` (festes „Jetzt“ für Testdaten)                                                |
+| `VITE_QD_TEST_MODE` | → `testMode`                                                                          |
+| `QD_API_PROXY`      | Nur Dev-Server: leitet `/api` an dieses Backend weiter, z. B. `http://localhost:8080` |
+
+`QD_API_PROXY` liest nur `quasar.config.ts`, nicht der Browser-Code, deshalb fehlt das Präfix
+`VITE_`. Mit dem Proxy bleibt `VITE_API_BASE_URL` leer: Der Browser spricht nur mit dem Dev-Server,
+CORS spielt keine Rolle. Wie der Proxy arbeitet und warum er den `Origin`-Header entfernt, beschreibt
+das [Backend-Handbuch, 12.5](../backend-handbuch/12-am-backend-entwickeln.md#125-frontend-und-backend-zusammen-dev-proxy).
 
 > **Achtung bei Quasar-`.env`-Dateien:** `@quasar/app-vite` liefert Werte wie `true` je nach Quelle als
 > Boolean oder String. Vergleiche deshalb robust: `String(import.meta.env.VITE_MOCK_API) === 'true'`.

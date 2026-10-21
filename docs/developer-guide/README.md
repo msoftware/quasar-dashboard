@@ -7,20 +7,24 @@ Quasar-App einsetzen, an ein eigenes Backend anbinden oder erweitern möchten. E
 > **Kurzfassung:** Die Bibliothek liefert Superset-ähnliche Bausteine für Quasar 2 – Dataset-Browser,
 > Chart-Builder mit acht Visualisierungstypen, Dashboards mit Drag-&-Drop-Raster, native Filter,
 > Auto-Refresh und CSV-Export. Sie ist reines Frontend und spricht eine Superset-ähnliche REST-API.
+> Ein fertiges Backend dafür liegt als Spring-Boot-Bibliothek in `backend/`; es hat ein eigenes
+> [Backend-Handbuch](../backend-handbuch/README.md).
 
 ## Lesepfade
 
-| Ich möchte …                               | Lies                                                                                                                      |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
-| die Bibliothek in meine App einbauen       | [Schnellstart](01-schnellstart.md) → [Konfiguration](03-konfiguration.md) → [Komponenten](04-komponenten/README.md)       |
-| verstehen, wie der Code aufgebaut ist      | [Architektur](02-architektur.md) → [Quellcode-Karte](referenz/quellcode-karte.md)                                         |
-| mich als neues Teammitglied einarbeiten    | [Codeverständnis](16-codeverstaendnis.md) (Einarbeitungsplan in A.4)                                                      |
-| mein eigenes Backend anbinden              | [Backend-Anbindung](11-backend-anbindung.md) → [REST-Referenz](referenz/rest-api.md)                                      |
-| das Spring-Boot-Backend einsetzen          | [Backend-Handbuch](../backend-handbuch/README.md) → [Integrationsguide](../backend-handbuch/03-integrationsguide.md)      |
-| einen eigenen Chart-Typ bauen              | [Visualisierungen](08-visualisierungen/README.md) → [Eigenen Typ erstellen](08-visualisierungen/eigenen-typ-erstellen.md) |
-| eigene Seiten mit Stores/Composables bauen | [Composables](05-composables.md) → [Stores](06-stores.md) → [API-Client](07-api-client.md)                                |
-| die Bibliothek weiterentwickeln            | [Erweitern & Mitwirken](14-erweitern-und-mitwirken.md) → [Testing](13-testing.md)                                         |
-| ein Problem lösen                          | [Fehlerbehebung & FAQ](15-fehlerbehebung-faq.md)                                                                          |
+| Ich möchte …                                  | Lies                                                                                                                                                                                              |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| die Bibliothek in meine App einbauen          | [Schnellstart](01-schnellstart.md) → [Konfiguration](03-konfiguration.md) → [Komponenten](04-komponenten/README.md)                                                                               |
+| verstehen, wie der Code aufgebaut ist         | [Architektur](02-architektur.md) → [Quellcode-Karte](referenz/quellcode-karte.md)                                                                                                                 |
+| mich als neues Teammitglied einarbeiten       | [Codeverständnis](16-codeverstaendnis.md) (Einarbeitungsplan in A.4)                                                                                                                              |
+| mein eigenes Backend anbinden                 | [Backend-Anbindung](11-backend-anbindung.md) → [REST-Referenz](referenz/rest-api.md)                                                                                                              |
+| das Spring-Boot-Backend einsetzen             | [Backend-Handbuch](../backend-handbuch/README.md) → [Integrationsguide](../backend-handbuch/03-integrationsguide.md)                                                                              |
+| die Demo-App gegen ein echtes Backend starten | [Backend-Anbindung › Spring-Boot-Backend](11-backend-anbindung.md#spring-boot-backend) → [Dev-Proxy](../backend-handbuch/12-am-backend-entwickeln.md#125-frontend-und-backend-zusammen-dev-proxy) |
+| am Spring-Boot-Backend mitarbeiten            | [Am Backend entwickeln](../backend-handbuch/12-am-backend-entwickeln.md) → [Architektur und Code](../backend-handbuch/07-architektur-und-code.md)                                                 |
+| einen eigenen Chart-Typ bauen                 | [Visualisierungen](08-visualisierungen/README.md) → [Eigenen Typ erstellen](08-visualisierungen/eigenen-typ-erstellen.md)                                                                         |
+| eigene Seiten mit Stores/Composables bauen    | [Composables](05-composables.md) → [Stores](06-stores.md) → [API-Client](07-api-client.md)                                                                                                        |
+| die Bibliothek weiterentwickeln               | [Erweitern & Mitwirken](14-erweitern-und-mitwirken.md) → [Testing](13-testing.md)                                                                                                                 |
+| ein Problem lösen                             | [Fehlerbehebung & FAQ](15-fehlerbehebung-faq.md)                                                                                                                                                  |
 
 ## Inhaltsverzeichnis
 
@@ -42,7 +46,7 @@ Quasar-App einsetzen, an ein eigenes Backend anbinden oder erweitern möchten. E
    - [Eigenen Typ erstellen](08-visualisierungen/eigenen-typ-erstellen.md) – Schritt für Schritt
 9. [Native Filter & Auto-Refresh](09-native-filter-und-refresh.md)
 10. [Theming, Barrierefreiheit & i18n](10-theming-a11y-i18n.md)
-11. [Backend-Anbindung](11-backend-anbindung.md) – REST-Vertrag und Semantik
+11. [Backend-Anbindung](11-backend-anbindung.md) – REST-Vertrag und Semantik, Spring-Boot-Backend
 12. [Mock-Backend](12-mock-backend.md) – MSW, Seed-Daten, Szenarien
 13. [Testing](13-testing.md) – Unit-, Browser- und E2E-Tests
 14. [Erweitern & Mitwirken](14-erweitern-und-mitwirken.md) – Konventionen und Rezepte
@@ -71,6 +75,11 @@ Quasar-App einsetzen, an ein eigenes Backend anbinden oder erweitern möchten. E
 
 ## Weitere Dokumente im Repository
 
+- [`docs/backend-handbuch/`](../backend-handbuch/README.md) – Backend-Handbuch: Spring-Boot-Bibliothek,
+  REST-API mit Beispielen, Integrationsguide, Entwicklung am Backend
+- [`backend/README.md`](../../backend/README.md) – Kurzreferenz des Backends;
+  [`backend/examples/reporting-service`](../../backend/examples/reporting-service/README.md) –
+  Beispiel einer Host-Anwendung
 - [`docs/benutzerhandbuch/`](../benutzerhandbuch/README.md) – Benutzerhandbuch der Demo-App (Bedienung ohne Code)
 - [`README.md`](../../README.md) – Monorepo, Skripte, Teststrategie
 - [`packages/dashboard/README.md`](../../packages/dashboard/README.md) – Kurzreferenz der Bibliothek

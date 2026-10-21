@@ -3,6 +3,10 @@
 Basis: `{baseUrl}{apiPrefix}` (Standard `/api/v1`). JSON (`application/json; charset=utf-8`), keine
 Cookies. Semantik und Hintergründe: [Backend-Anbindung](../11-backend-anbindung.md).
 
+Implementierungen: das Mock-Backend (Referenz, `packages/mock-backend`) und das Spring-Boot-Backend
+in `backend/`. Dessen [REST-Kapitel](../../backend-handbuch/05-rest-api.md) zeigt jeden Endpunkt mit
+echten Requests und Antworten.
+
 ## Endpunkte
 
 | Methode & Pfad                          | Zweck                                                               | Request                                       | Response                            |

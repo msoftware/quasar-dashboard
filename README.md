@@ -35,7 +35,9 @@ The demo runs completely in the browser: `.env.development` sets `VITE_MOCK_API=
 service worker answers all `/api/v1` requests from a seeded, deterministic database (seed 42,
 "now" = 2026-06-30 UTC). Changes are persisted in `localStorage`; `?mswReset` (or "Reset mock data" on
 the start page) restores the seed. Without `VITE_MOCK_API=true` the demo talks to the API at
-`VITE_API_BASE_URL`. The mock backend is imported dynamically and is not part of a production bundle
+`VITE_API_BASE_URL`, or through the dev server's proxy: `VITE_MOCK_API=false
+QD_API_PROXY=http://localhost:8080 pnpm dev` runs it against the Spring Boot demo backend
+(`cd backend && ./gradlew :quasar-dashboard-backend-demo:bootRun`). The mock backend is imported dynamically and is not part of a production bundle
 built without mocks.
 
 Demo routes: `/datasets`, `/datasets/:id`, `/charts`, `/explore?chart=…|dataset=…`, `/dashboards`,

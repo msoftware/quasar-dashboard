@@ -11,7 +11,12 @@ pnpm build:lib && pnpm size-check
 ```
 
 Die Demo bindet im Dev-Modus die **Quellen** der Bibliothek ein (Vite-Alias). Änderungen sind sofort
-sichtbar. `pnpm build:demo:dist` baut die Demo gegen `dist` – damit prüfst du das veröffentlichte
+sichtbar. Mit `QD_API_PROXY=http://localhost:8080` (und `VITE_MOCK_API=false`) läuft sie gegen das
+Spring-Boot-Backend statt gegen das Mock-Backend
+([Backend-Anbindung](11-backend-anbindung.md#die-demo-app-gegen-das-spring-boot-backend)).
+
+Am Java-Backend arbeitest du in `backend/` mit Gradle. Einrichtung, Arbeitsablauf und Checklisten
+stehen im [Backend-Handbuch, Kapitel 12](../backend-handbuch/12-am-backend-entwickeln.md). `pnpm build:demo:dist` baut die Demo gegen `dist` – damit prüfst du das veröffentlichte
 Paket.
 
 ## 14.2 Konventionen
@@ -25,7 +30,7 @@ Paket.
 | Texte          | ausschließlich i18n (`qd.*`), DE **und** EN; ESLint `@intlify/vue-i18n/no-raw-text`                                                                       |
 | Testbarkeit    | jedes Bedienelement mit `data-testid="qd-…"`; Uhr und Animationen injizierbar                                                                             |
 | Formatierung   | Prettier: ohne Semikolon, einfache Anführungszeichen, Zeilenbreite 100                                                                                    |
-| Commits        | Conventional Commits (`feat(viz): …`, `fix(dashboard): …`, `test(e2e): …`, `docs: …`)                                                                     |
+| Commits        | Conventional Commits (`feat(viz): …`, `fix(dashboard): …`, `test(e2e): …`, `feat(backend): …`, `docs: …`)                                                 |
 | Entscheidungen | Abweichungen von der Spezifikation als ADR in `docs/DECISIONS.md`                                                                                         |
 | Änderungen     | Eintrag im `CHANGELOG.md` unter „Unreleased“                                                                                                              |
 
@@ -38,6 +43,8 @@ Paket.
 - [ ] axe ohne `serious`/`critical`-Verstöße (`e2e/a11y.spec.ts`)
 - [ ] `pnpm size-check` grün
 - [ ] CHANGELOG und dieses Handbuch aktualisiert
+- [ ] Bei Änderungen am REST-Vertrag: Orakel-Export und `./gradlew build` in `backend/` grün,
+      [Backend-Handbuch](../backend-handbuch/README.md) aktualisiert
 
 ## 14.3 Rezepte
 
@@ -96,6 +103,8 @@ Beispiel: `filter_search` (Freitext mit `ILIKE`).
    `mock-backend/test/handlers.test.ts`.
 4. Store-Aktion, falls UI-Zustand betroffen ist (pessimistisch, Fehler in `error` und werfen).
 5. [REST-Referenz](referenz/rest-api.md) ergänzen – ein echtes Backend muss nachziehen.
+6. Spring-Boot-Backend nachziehen: Controller, Service und API-Test in `backend/`
+   ([Backend-Handbuch, 12.11](../backend-handbuch/12-am-backend-entwickeln.md#1211-checklisten-für-typische-änderungen)).
 
 ### Neuer Dashboard-Item-Typ
 
