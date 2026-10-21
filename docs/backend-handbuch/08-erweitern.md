@@ -424,5 +424,7 @@ Verhalten berührt deshalb meist alle drei:
    mit `pnpm --filter @jentsch/mock-backend export:backend-fixtures` exportieren.
 4. Java-Backend anpassen, bis `./gradlew build` grün ist. Der Build prüft `-Werror`, alle Tests auf
    H2 und PostgreSQL sowie die Abdeckung (Zeilen ≥ 90 %, Zweige ≥ 80 %).
-5. CHANGELOG, bei Schema-Änderungen mit Migrations-SQL für Anwendungen mit
+5. Von Hand prüfen mit Demo-Backend und Frontend im Proxy-Modus
+   ([12.5](12-am-backend-entwickeln.md#125-frontend-und-backend-zusammen-dev-proxy)).
+6. CHANGELOG, bei Schema-Änderungen mit Migrations-SQL für Anwendungen mit
    `initialize-schema: never`; bei Entwurfsentscheidungen ein ADR in `docs/DECISIONS.md`.

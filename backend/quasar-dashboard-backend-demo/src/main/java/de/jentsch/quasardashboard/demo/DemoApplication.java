@@ -15,7 +15,7 @@ import org.springframework.context.annotation.Bean;
 /**
  * Demo backend for the Quasar demo app: the library's REST API with the sample data of the mock
  * backend. Start with {@code ./gradlew :quasar-dashboard-backend-demo:bootRun} and run the frontend
- * with {@code VITE_MOCK_API=false VITE_API_BASE_URL=http://localhost:8080}.
+ * with {@code VITE_MOCK_API=false QD_API_PROXY=http://localhost:8080}.
  */
 @SpringBootApplication
 public class DemoApplication {

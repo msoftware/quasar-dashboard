@@ -3,8 +3,8 @@
 In fünf Minuten läuft der Demo-Server mit den Beispieldaten, beantwortet erste Requests und
 versorgt die Demo-App des Frontends.
 
-**Voraussetzungen:** ein JDK 21 (Gradle lädt bei Bedarf über die Toolchain eines nach) und für
-das Frontend Node ≥ 22 mit pnpm. Gradle selbst musst du nicht installieren, der Wrapper
+**Voraussetzungen:** ein installiertes JDK 21 (Gradle lädt keins herunter) und für das Frontend
+Node ≥ 22 mit pnpm. Gradle selbst musst du nicht installieren, der Wrapper
 `backend/gradlew` lädt Version 9.8.
 
 ## 2.1 Demo-Server starten
@@ -233,4 +233,5 @@ backend/
 └── quasar-dashboard-backend-demo/          DemoApplication + application.yml
 ```
 
-Weiter mit dem [Integrationsguide](03-integrationsguide.md).
+Weiter mit dem [Integrationsguide](03-integrationsguide.md). Wer am Backend selbst arbeitet, findet
+Einrichtung, Debugging und Arbeitsabläufe in [Kapitel 12](12-am-backend-entwickeln.md).
