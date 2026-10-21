@@ -9,7 +9,7 @@ Pflege: [CLAUDE.md](CLAUDE.md). Verlauf: [Log](log.md). Externe Quellen ablegen:
 | Seite                                              | Zusammenfassung                                                   |
 | -------------------------------------------------- | ----------------------------------------------------------------- |
 | [Übersicht](uebersicht.md)                         | Das Projekt in einem Bild: Teile, tragende Ideen, offene Punkte   |
-| [Widersprüche](analysen/widersprueche.md)          | Wo Quellen sich oder dem Code widersprechen (0 offen, 2 erledigt) |
+| [Widersprüche](analysen/widersprueche.md)          | Wo Quellen sich oder dem Code widersprechen (2 offen, 2 erledigt) |
 | [Bekannte Probleme](analysen/bekannte-probleme.md) | Gefundene Fehler mit Stand: 0 offen, 3 erledigt                   |
 
 ## Entitäten
@@ -27,7 +27,7 @@ Pflege: [CLAUDE.md](CLAUDE.md). Verlauf: [Log](log.md). Externe Quellen ablegen:
 
 | Seite                                                    | Zusammenfassung                                                                           |
 | -------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| [REST-Vertrag](konzepte/rest-vertrag.md)                 | Regeln, Ressourcen und ihr Pflichtverhalten, Listen mit `q`, Fehlerformen, Anbindungswege |
+| [REST-Vertrag](konzepte/rest-vertrag.md)                 | Regeln, Endpunkte mit Typen, Pflichtverhalten, filter-/sortierbare Felder, Fehlerformen   |
 | [Query-Engine](konzepte/query-engine.md)                 | Verarbeitung in sieben Schritten, Operatoren, Antwortformat, Unterschiede Java ↔ Referenz |
 | [Zeitbereiche](konzepte/zeitbereiche.md)                 | Grammatik, Anker, eine Grammatik an drei Orten                                            |
 | [Determinismus](konzepte/determinismus.md)               | festes „jetzt“, Seed, UTC, Testmodus; Cache auf der Systemuhr                             |
@@ -48,5 +48,6 @@ Pflege: [CLAUDE.md](CLAUDE.md). Verlauf: [Log](log.md). Externe Quellen ablegen:
 | [ADRs](quellen/decisions.md)                                                                | `docs/DECISIONS.md` (ADR-001 … ADR-026)                                 |
 | [Entwicklerhandbuch: Architektur](quellen/entwicklerhandbuch-architektur.md)                | `docs/developer-guide/02-architektur.md`                                |
 | [Entwicklerhandbuch: Backend-Anbindung](quellen/entwicklerhandbuch-backend-anbindung.md)    | `docs/developer-guide/11-backend-anbindung.md`                          |
+| [Referenz REST-API](quellen/referenz-rest-api.md)                                           | `docs/developer-guide/referenz/rest-api.md`                             |
 | [Backend-Handbuch: Überblick](quellen/backend-handbuch-ueberblick.md)                       | `docs/backend-handbuch/01-ueberblick.md`                                |
 | [Backend-Handbuch: Architekturentscheidungen](quellen/backend-architekturentscheidungen.md) | `docs/backend-handbuch/14-architekturentscheidungen.md` (BE-01 … BE-22) |

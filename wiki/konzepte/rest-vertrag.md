@@ -3,6 +3,8 @@ typ: konzept
 quellen:
   - docs/developer-guide/11-backend-anbindung.md
   - docs/developer-guide/referenz/rest-api.md
+  - packages/mock-backend/src/handlers
+  - backend/quasar-dashboard-backend/src/main/java/de/jentsch/quasardashboard/metadata
   - docs/backend-handbuch/01-ueberblick.md
   - packages/mock-backend/src/handlers/util.ts
   - backend/quasar-dashboard-backend/src/main/java/de/jentsch/quasardashboard/web/ApiExceptionHandler.java
@@ -47,6 +49,21 @@ Quelle: [Kap. 11, Allgemeine Regeln](../../docs/developer-guide/11-backend-anbin
 Datenbanken und Datasets sind über REST nur lesbar, wie bei Superset (BE-16). Eine Host-Anwendung
 registriert sie im Code oder per Migration.
 
+Request- und Antworttypen ([Referenz](../../docs/developer-guide/referenz/rest-api.md); die Typen stehen in
+`packages/dashboard/src/types`):
+
+| Endpunkt                                       | Request                                                | Antwort                                                      |
+| ---------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------ |
+| Listen (`GET /…/`)                             | `q`                                                    | `ListResponse<…>`, `count` vor Paginierung                   |
+| Details (`GET /…/{id}`)                        | –                                                      | `SingleResponse<…>`                                          |
+| `POST /chart/`, `POST /dashboard/`             | `ChartCreate`, `DashboardCreate`                       | **201** `SingleResponse<…>`                                  |
+| `PUT /chart/{id}`, `PUT /dashboard/{id}`       | `Partial<ChartCreate>`, `Partial<DashboardCreate>`     | `SingleResponse<…>` (vollständig)                            |
+| `DELETE /chart/{id}`, `DELETE /dashboard/{id}` | –                                                      | `{"message": "OK"}`                                          |
+| `GET /dashboard/{idOrSlug}/charts`             | –                                                      | `{"result": Chart[]}`                                        |
+| `GET /dataset/{id}/column/{col}/values`        | `search`, `limit` (1–10 000, Standard 1000), `filters` | `{"result", "count"}`, `count` vor dem Limit                 |
+| `POST /chart/data`                             | `QueryContext`                                         | `ChartDataResponse` oder `text/csv`                          |
+| `GET /chart/{id}/data?format=json\|csv`        | –                                                      | wie `POST /chart/data` mit dem gespeicherten `query_context` |
+
 ### Verhalten, das ein Backend einhalten muss
 
 | Endpunkt                                   | Erwartung                                                                                                                                                                                         |
@@ -82,9 +99,20 @@ Listen nehmen URL-kodiertes JSON im Parameter `q` (Superset nutzt Rison):
 - `page` beginnt bei 0, `page_size` höchstens 100
   ([ListApiTest](../../backend/quasar-dashboard-backend/src/test/java/de/jentsch/quasardashboard/ListApiTest.java)).
 
-Vom Client tatsächlich genutzt werden diese Filter: Datasets `table_name` (`ct`) und `database`
-(`eq`), Charts `slice_name` (`ct`), `viz_type` (`eq`), `datasource_id` (`eq`), Dashboards
-`dashboard_title` (`ct`) und `published` (`eq`).
+Filter- und sortierbare Felder, identisch in beiden Backends (Handler des Mock-Backends,
+`*Repository.java`):
+
+| Ressource     | filterbar                                       | sortierbar                                                                    | Standard                 |
+| ------------- | ----------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------ |
+| `/database/`  | `database_name`, `backend`, `id`                | `database_name`, `id`                                                         | –                        |
+| `/dataset/`   | `table_name`, `schema`, `database` (ID), `id`   | `table_name`, `schema`, `database` (Name), `changed_on`, `column_count`, `id` | `table_name` aufsteigend |
+| `/chart/`     | `slice_name`, `viz_type`, `datasource_id`, `id` | `slice_name`, `viz_type`, `datasource_id`, `changed_on`, `id`                 | `changed_on` absteigend  |
+| `/dashboard/` | `dashboard_title`, `published`, `slug`, `id`    | `dashboard_title`, `changed_on`, `published`, `id`                            | `changed_on` absteigend  |
+
+Die Referenz nennt `id` nicht, beide Backends erlauben es. Andere Spalten ergeben 400
+(„is not filterable“ bzw. „is not sortable“). Vom Client tatsächlich genutzt werden nur: Datasets
+`table_name` (`ct`) und `database` (`eq`), Charts `slice_name` (`ct`), `viz_type` (`eq`),
+`datasource_id` (`eq`), Dashboards `dashboard_title` (`ct`) und `published` (`eq`).
 
 ## Fehler
 
@@ -124,3 +152,4 @@ erscheint als Spring-Standardantwort `{"timestamp","status","error","path"}`, si
 - [Native Filter](native-filter.md)
 - [Superset](../entitaeten/superset.md)
 - [Quelle: Kap. 11](../quellen/entwicklerhandbuch-backend-anbindung.md)
+- [Quelle: Referenz REST-API](../quellen/referenz-rest-api.md)

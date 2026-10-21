@@ -73,3 +73,21 @@ Kapitel 11 des Entwicklerhandbuchs beschreibt das Fehlerformat jetzt je Statusco
 `ca82515`). Aktualisiert: [Widersprüche](analysen/widersprueche.md),
 [REST-Vertrag](konzepte/rest-vertrag.md),
 [Quelle Kap. 11](quellen/entwicklerhandbuch-backend-anbindung.md), [Übersicht](uebersicht.md), Index.
+
+## [2026-10-21] ingest | Entwicklerhandbuch, Referenz „REST-API“
+
+Quelle: [Referenz REST-API](quellen/referenz-rest-api.md). Abgeglichen mit den Handlern des
+Mock-Backends und den Repositories, Services und Controllern des Java-Backends.
+
+Aktualisiert: [REST-Vertrag](konzepte/rest-vertrag.md) (Request- und Antworttypen je Endpunkt,
+filter- und sortierbare Felder mit Standardsortierung, `limit` der Spaltenwerte), Index, Übersicht.
+
+Befunde:
+
+- **W-03 (neu):** Das Fehlerbeispiel der Referenz zeigt `errors[]` bei 404, derselbe Fehler wie W-02.
+- **W-04 (neu):** Im Beispiel für `POST /chart/data` liegen `from_dttm`/`to_dttm` ein Jahr zu früh.
+- **Lücke:** `id` als Filter- und Sortierfeld, die Filterfelder der Datenbanken, die sortierbaren
+  Felder und das Standardlimit 1000 nennt die Referenz nicht; jetzt im Wiki.
+
+Nächster Vorschlag: `docs/backend-handbuch/06-query-engine.md` (SQL-Übersetzung im Detail) oder
+`docs/developer-guide/09-native-filter-und-refresh.md` (offene Punkte bei Native Filter).

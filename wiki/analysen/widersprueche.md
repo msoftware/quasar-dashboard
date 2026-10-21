@@ -4,6 +4,7 @@ quellen:
   - docs/DECISIONS.md
   - docs/developer-guide/02-architektur.md
   - docs/developer-guide/11-backend-anbindung.md
+  - docs/developer-guide/referenz/rest-api.md
   - packages/dashboard/vite.config.ts
 aktualisiert: 2026-10-21
 tags: [pflege, widersprueche]
@@ -17,7 +18,29 @@ Einträge wandern nach unten.
 
 ## Offen
 
-_Keine._
+### W-03 Referenz zeigt `errors[]` bei 404
+
+| Quelle                                                                                                                                                                                                | Aussage                                                                            |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| [Referenz REST-API, Antwortformen](../../docs/developer-guide/referenz/rest-api.md)                                                                                                                   | Fehlerbeispiel `{"message": "Dashboard not found", "errors": [{…}]}`               |
+| [util.ts](../../packages/mock-backend/src/handlers/util.ts), [ApiExceptionHandler.java](../../backend/quasar-dashboard-backend/src/main/java/de/jentsch/quasardashboard/web/ApiExceptionHandler.java) | 404 liefert nur `{"message": "Dashboard not found"}`; `errors` nur bei 422 und 500 |
+
+**Befund:** Derselbe Fehler wie W-02, an zweiter Stelle. Kapitel 11 ist korrigiert, die Referenz
+noch nicht.
+
+**Vorschlag:** Beispiel in „Antwortformen“ aufteilen: 404 nur mit `message`, 422 mit `errors`.
+
+### W-04 Beispiel `POST /chart/data`: Zeitgrenzen passen nicht zu „Last year“
+
+| Quelle                                                                         | Aussage                                                                                                                                    |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| [Referenz REST-API, Beispiel](../../docs/developer-guide/referenz/rest-api.md) | `time_range: "Last year"`, `queried_dttm` 2026-06-30, aber `from_dttm` 1719705600000 (2024-06-30) und `to_dttm` 1751241600000 (2025-06-30) |
+| [Zeitbereiche](../konzepte/zeitbereiche.md)                                    | „Last year“ mit „jetzt“ 2026-06-30 ist `[2025-06-30, 2026-06-30)`, also 1751241600000 bis 1782777600000                                    |
+
+**Befund:** Die Zeitgrenzen im Beispiel liegen ein Jahr zu früh. Die Referenz kennzeichnet die Werte
+als „beispielhaft“, das Beispiel ist aber in sich widersprüchlich. Geringe Bedeutung.
+
+**Vorschlag:** `from_dttm`/`to_dttm` auf 1751241600000/1782777600000 setzen.
 
 ## Erledigt
 
