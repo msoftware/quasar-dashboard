@@ -27,7 +27,7 @@ Further documents: [`docs/DECISIONS.md`](docs/DECISIONS.md) (ADRs and deviations
 
 **Project wiki (German):** [`wiki/`](wiki/index.md) – an LLM-maintained knowledge base that condenses
 and cross-links the documents above, tracks contradictions and known issues. Its schema and
-workflows are in [`wiki/CLAUDE.md`](wiki/CLAUDE.md); open the folder as an Obsidian vault to browse it.
+workflows are in [`wiki/CLAUDE.md`](wiki/CLAUDE.md); to browse it in Obsidian, open the repository root as vault (links point into `docs/` and the code) and exclude `node_modules`.
 
 ## Quick start
 
