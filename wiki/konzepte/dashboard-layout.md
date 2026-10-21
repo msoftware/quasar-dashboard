@@ -72,4 +72,6 @@ Mehr: [Metadaten-Speicher](metadaten-speicher.md), [Kap. 13.9](../../docs/backen
 ## Siehe auch
 
 - [REST-Vertrag](rest-vertrag.md)
+- [Auto-Refresh](auto-refresh.md)
+- [Native Filter](native-filter.md)
 - [Dashboard-Bibliothek](../entitaeten/dashboard-bibliothek.md)

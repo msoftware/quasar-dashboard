@@ -50,9 +50,9 @@ flowchart LR
 
 ## Wo es hakt
 
-- [Widersprüche](analysen/widersprueche.md) und [Bekannte Probleme](analysen/bekannte-probleme.md):
-  derzeit nichts offen. Die erledigten Einträge erklären, warum Cache, Slug-Prüfung,
-  `JsonMapper`-Ersatz und Serien-Rang so gebaut sind und wo die Doku nachgebessert wurde.
+- [Bekannte Probleme](analysen/bekannte-probleme.md): P-05, ein kaskadierender Filter mit
+  Elternfilter aus einem anderen Dataset zeigt eine leere Werteliste.
+- [Widersprüche](analysen/widersprueche.md): derzeit nichts offen.
 - Noch nicht eingelesen: Benutzerhandbuch, die meisten Kapitel des Entwickler- und
   Backend-Handbuchs, `CHANGELOG.md`, `IMPLEMENTATION_REPORT.md`, die README des Reporting-Service.
   Vorschläge für die nächsten Ingests stehen im [Log](log.md).

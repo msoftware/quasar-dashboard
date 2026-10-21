@@ -1,6 +1,8 @@
 ---
 typ: analyse
 quellen:
+  - packages/dashboard/src/utils/native-filters.ts
+  - packages/dashboard/src/components/filters/FilterConfigDialog.vue
   - backend/quasar-dashboard-backend/src/main/java/de/jentsch/quasardashboard/autoconfigure/QuasarDashboardAutoConfiguration.java
   - backend/quasar-dashboard-backend/src/main/java/de/jentsch/quasardashboard/service/DashboardService.java
   - packages/mock-backend/src/engine/aggregate.ts
@@ -16,7 +18,29 @@ bleiben als Wissen stehen: Sie erklären, warum der Code so aussieht, wie er aus
 
 ## Offen
 
-_Keine._
+### P-05 Kaskadierender Filter mit Elternfilter aus einem anderen Dataset zeigt keine Werte
+
+- **Wo:** `packages/dashboard/src/utils/native-filters.ts` (`cascadeFilters`),
+  `components/filters/FilterConfigDialog.vue` (`parentOptions`),
+  `components/filters/NativeFilterControl.vue` (`loadOptions`).
+- **Was:** Der Dialog bietet **jeden** `filter_select` des Dashboards als Elternfilter an, auch einen
+  auf einem anderen Dataset. `cascadeFilters()` schickt die Auswahl der Elternfilter an
+  `GET /dataset/{id}/column/{col}/values`, entfernt dabei aber `isExtra`. Kennt das Dataset des
+  Kindfilters die Spalte des Elternfilters nicht, antwortet das Backend mit 422
+  (`Unknown column "…" (filters)`). `loadOptions` fängt den Fehler ab und zeigt eine **leere**
+  Werteliste, ohne Hinweis. Dasselbe gilt für das Vorauswählen mit `defaultToFirstItem`
+  (`stores/dashboard-view.ts`).
+- **Beleg:** Probe gegen die Referenz-Engine am 2026-10-21 (Dataset `sales`, Filter auf `device` aus
+  `web_traffic`): ohne `isExtra` „Unknown column "device" (filters)“, mit `isExtra` 15 Länder und
+  `rejected_filters: [{"column":"device","reason":"not_in_datasource"}]`.
+- **Auswirkung:** mittel bis gering; nur bei Kaskaden über Datasets hinweg, dann aber eine stumm
+  leere Auswahl.
+- **Lösungsideen:**
+  1. Im Dialog nur Elternfilter anbieten, deren Spalte im Dataset des Kindfilters existiert (rein im
+     Frontend, keine Vertragsänderung).
+  2. `isExtra` in `cascadeFilters()` behalten. Das reicht für die Referenz, das Java-Backend
+     ignoriert `isExtra` beim Werte-Endpunkt aber (`QueryCompiler.columnValues` prüft jede
+     Filterspalte) und müsste nachziehen; das wäre eine Vertragsänderung.
 
 ## Erledigt
 

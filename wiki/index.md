@@ -10,7 +10,7 @@ Pflege: [CLAUDE.md](CLAUDE.md). Verlauf: [Log](log.md). Externe Quellen ablegen:
 | -------------------------------------------------- | ----------------------------------------------------------------- |
 | [Übersicht](uebersicht.md)                         | Das Projekt in einem Bild: Teile, tragende Ideen, offene Punkte   |
 | [Widersprüche](analysen/widersprueche.md)          | Wo Quellen sich oder dem Code widersprechen (0 offen, 5 erledigt) |
-| [Bekannte Probleme](analysen/bekannte-probleme.md) | Gefundene Fehler mit Stand: 0 offen, 4 erledigt                   |
+| [Bekannte Probleme](analysen/bekannte-probleme.md) | Gefundene Fehler mit Stand: 1 offen (P-05), 4 erledigt            |
 
 ## Entitäten
 
@@ -33,7 +33,8 @@ Pflege: [CLAUDE.md](CLAUDE.md). Verlauf: [Log](log.md). Externe Quellen ablegen:
 | [Determinismus](konzepte/determinismus.md)               | festes „jetzt“, Seed, UTC, Testmodus; Cache auf der Systemuhr                                    |
 | [Orakel-Tests](konzepte/orakel-tests.md)                 | 86 exportierte Fälle sichern Gleichheit der Backends                                             |
 | [Dashboard-Layout](konzepte/dashboard-layout.md)         | `position_json`, `json_metadata`, Verknüpfung Chart ↔ Dashboard                                  |
-| [Native Filter](konzepte/native-filter.md)               | Filterkonfiguration, Wirkung auf Charts, Spaltenwerte                                            |
+| [Native Filter](konzepte/native-filter.md)               | Filtertypen, Konfiguration, Anwenden, Wirkung auf Charts, Kaskaden, URL                          |
+| [Auto-Refresh](konzepte/auto-refresh.md)                 | Intervalle, Taktung, Ausnahmen, CSV-Export aus Dashboards                                        |
 | [Viz-Plugins](konzepte/viz-plugins.md)                   | Plugin-Bestandteile, Datenfluss, eigene Viz-Typen                                                |
 | [Ergebnis-Cache](konzepte/ergebnis-cache.md)             | LRU mit TTL im Java-Backend, Simulation im Mock-Backend                                          |
 | [Metadaten-Speicher](konzepte/metadaten-speicher.md)     | Tabellen `qd_*`, `MetadataStore`, Repositories, Zustand pro Instanz                              |
@@ -43,14 +44,15 @@ Pflege: [CLAUDE.md](CLAUDE.md). Verlauf: [Log](log.md). Externe Quellen ablegen:
 
 ## Quellen
 
-| Seite                                                                                            | Rohquelle                                                               |
-| ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
-| [README](quellen/readme.md)                                                                      | `README.md`                                                             |
-| [ADRs](quellen/decisions.md)                                                                     | `docs/DECISIONS.md` (ADR-001 … ADR-026)                                 |
-| [Entwicklerhandbuch: Architektur](quellen/entwicklerhandbuch-architektur.md)                     | `docs/developer-guide/02-architektur.md`                                |
-| [Entwicklerhandbuch: Backend-Anbindung](quellen/entwicklerhandbuch-backend-anbindung.md)         | `docs/developer-guide/11-backend-anbindung.md`                          |
-| [Referenz REST-API](quellen/referenz-rest-api.md)                                                | `docs/developer-guide/referenz/rest-api.md`                             |
-| [Backend-Handbuch: Überblick](quellen/backend-handbuch-ueberblick.md)                            | `docs/backend-handbuch/01-ueberblick.md`                                |
-| [Backend-Handbuch: Query-Engine](quellen/backend-handbuch-query-engine.md)                       | `docs/backend-handbuch/06-query-engine.md`                              |
-| [Backend-Handbuch: Implementierungsdetails](quellen/backend-handbuch-implementierungsdetails.md) | `docs/backend-handbuch/13-implementierungsdetails.md`                   |
-| [Backend-Handbuch: Architekturentscheidungen](quellen/backend-architekturentscheidungen.md)      | `docs/backend-handbuch/14-architekturentscheidungen.md` (BE-01 … BE-22) |
+| Seite                                                                                                    | Rohquelle                                                               |
+| -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| [README](quellen/readme.md)                                                                              | `README.md`                                                             |
+| [ADRs](quellen/decisions.md)                                                                             | `docs/DECISIONS.md` (ADR-001 … ADR-026)                                 |
+| [Entwicklerhandbuch: Architektur](quellen/entwicklerhandbuch-architektur.md)                             | `docs/developer-guide/02-architektur.md`                                |
+| [Entwicklerhandbuch: Backend-Anbindung](quellen/entwicklerhandbuch-backend-anbindung.md)                 | `docs/developer-guide/11-backend-anbindung.md`                          |
+| [Entwicklerhandbuch: Native Filter und Refresh](quellen/entwicklerhandbuch-native-filter-und-refresh.md) | `docs/developer-guide/09-native-filter-und-refresh.md`                  |
+| [Referenz REST-API](quellen/referenz-rest-api.md)                                                        | `docs/developer-guide/referenz/rest-api.md`                             |
+| [Backend-Handbuch: Überblick](quellen/backend-handbuch-ueberblick.md)                                    | `docs/backend-handbuch/01-ueberblick.md`                                |
+| [Backend-Handbuch: Query-Engine](quellen/backend-handbuch-query-engine.md)                               | `docs/backend-handbuch/06-query-engine.md`                              |
+| [Backend-Handbuch: Implementierungsdetails](quellen/backend-handbuch-implementierungsdetails.md)         | `docs/backend-handbuch/13-implementierungsdetails.md`                   |
+| [Backend-Handbuch: Architekturentscheidungen](quellen/backend-architekturentscheidungen.md)              | `docs/backend-handbuch/14-architekturentscheidungen.md` (BE-01 … BE-22) |

@@ -161,3 +161,24 @@ anderes Kapitel beschreibt den alten `ObjectProvider`-Weg. Aktualisiert:
 [Widersprüche](analysen/widersprueche.md),
 [Quelle Kap. 13](quellen/backend-handbuch-implementierungsdetails.md), [Übersicht](uebersicht.md),
 Index.
+
+## [2026-10-21] ingest | Entwicklerhandbuch, Kapitel 9 „Native Filter und Auto-Refresh“
+
+Quelle: [Entwicklerhandbuch: Native Filter und Refresh](quellen/entwicklerhandbuch-native-filter-und-refresh.md).
+Abgeglichen mit `utils/native-filters.ts`, `FilterConfigDialog.vue`, `NativeFilterControl.vue`,
+`useAutoRefresh.ts`, `keys.ts`, `refresh.ts`, `stores/dashboard-view.ts` und `utils/csv.ts`.
+
+Neu geschrieben: [Native Filter](konzepte/native-filter.md) (Filtertypen, Konfiguration, Anwenden,
+Regeln je Chart, `ExtraFormData`, Kaskaden, URL); damit ist der offene Punkt der Seite erledigt. Neu:
+[Auto-Refresh](konzepte/auto-refresh.md) (Intervalle, Taktung, Ausnahmen, CSV-Export). Aktualisiert:
+[Dashboard-Layout](konzepte/dashboard-layout.md), Index, Übersicht.
+
+Befunde:
+
+- **P-05 (neu):** Kaskaden über Datasets hinweg liefern eine stumm leere Werteliste, weil
+  `cascadeFilters()` `isExtra` entfernt und der Dialog Elternfilter jedes Datasets anbietet. Belegt
+  mit einer temporären Probe gegen die Referenz-Engine, die danach wieder entfernt wurde.
+- **Präzisierung:** `<slug>` im CSV-Dateinamen ist der slugifizierte Chart-Name.
+
+Nächster Vorschlag: `docs/developer-guide/08-visualisierungen/` (offener Punkt bei Viz-Plugins) oder
+`docs/developer-guide/06-stores.md`.
