@@ -203,6 +203,7 @@ class QueryUnitTest {
         disabled.put("a", result);
         assertThat(disabled.enabled()).isFalse();
         assertThat(disabled.get("a")).isNull();
+        assertThat(new ResultCache(Duration.ofSeconds(-1), 2, clock).enabled()).isFalse();
     }
 
     @Test

@@ -33,4 +33,7 @@ class PostgresApiTest {
 
     @Nested
     class DashboardSlugRace extends DashboardSlugRaceTest {}
+
+    @Nested
+    class Validation extends ValidationApiTest {}
 }

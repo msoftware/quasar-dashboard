@@ -28,6 +28,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /** Conditions and overrides of {@link QuasarDashboardAutoConfiguration}. */
@@ -92,6 +95,23 @@ class AutoConfigurationTest {
                     assertThat(cache.get("key")).isNotNull();
                     Thread.sleep(300);
                     assertThat(cache.get("key")).isNull();
+                });
+    }
+
+    @Test
+    void bringsItsOwnTransactionManagerWhenTheHostHasNone() {
+        new WebApplicationContextRunner()
+                .withConfiguration(AutoConfigurations.of(DataSourceAutoConfiguration.class, JacksonAutoConfiguration.class,
+                        QuasarDashboardAutoConfiguration.class))
+                .withPropertyValues("spring.datasource.url=jdbc:h2:mem:" + UUID.randomUUID() + ";DATABASE_TO_LOWER=TRUE",
+                        "quasar-dashboard.enabled=true", "quasar-dashboard.cors.allowed-headers=X-Tenant")
+                .run(context -> {
+                    assertThat(context).hasNotFailed().doesNotHaveBean(PlatformTransactionManager.class);
+                    QuasarDashboardProperties properties = context.getBean(QuasarDashboardProperties.class);
+                    assertThat(properties.isEnabled()).isTrue();
+                    assertThat(properties.getCors().getAllowedHeaders()).containsExactly("X-Tenant");
+                    TransactionTemplate tx = context.getBean("quasarDashboardTransactionTemplate", TransactionTemplate.class);
+                    assertThat(tx.getTransactionManager()).isInstanceOf(DataSourceTransactionManager.class);
                 });
     }
 
