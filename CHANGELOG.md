@@ -55,6 +55,10 @@ All notable changes to `@jentsch/quasar-dashboard` are documented here. The form
 
 ### Fixed
 
+- Backend: with `quasar-dashboard.fixed-now` the result cache never expired entries by time, because
+  it used the fixed clock; the time to live is now measured with the system clock.
+- Backend: two concurrent requests saving a dashboard with the same new slug answered 500
+  (`GENERIC_DB_ENGINE_ERROR`) for the second one; it now gets the validation's 409.
 - Saved metrics are shown with their verbose name (table headers, legends, axes, pivot) and their
   d3format (unless the chart has an explicit number format); axis ticks use a compact form
   ("1,8 Mio. €"), tables show full values instead of mixing "1,4 Mio." and "923.094,5".

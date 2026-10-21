@@ -61,7 +61,7 @@ kollidieren.
 
 | Bean-Name                            | Typ                           | Ersetzbar                                      | Aufgabe                                                                          |
 | ------------------------------------ | ----------------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------- |
-| `quasarDashboardClock`               | `Clock`                       | ja, gleichnamige Bean                          | „Jetzt“ für Zeitbereiche, `changed_on`, `queried_dttm`, Cache-Ablauf             |
+| `quasarDashboardClock`               | `Clock`                       | ja, gleichnamige Bean                          | „Jetzt“ für Zeitbereiche, `changed_on`, `queried_dttm`                           |
 | `quasarDashboardPostgresDialect`     | `PostgresDialect`             | –                                              | Dialekt PostgreSQL                                                               |
 | `quasarDashboardH2Dialect`           | `H2Dialect`                   | –                                              | Dialekt H2                                                                       |
 | `quasarDashboardSqlDialects`         | `SqlDialects`                 | ja, eigene `SqlDialects`-Bean                  | Wählt den Dialekt je `DataSource` anhand des Produktnamens                       |
@@ -98,7 +98,9 @@ Clock quasarDashboardClock() {
 ```
 
 Der Name muss `quasarDashboardClock` lauten. Die Bibliothek injiziert per `@Qualifier`, damit eine
-eventuell vorhandene `Clock`-Bean der Anwendung nicht ungewollt greift.
+eventuell vorhandene `Clock`-Bean der Anwendung nicht ungewollt greift. Die Lebensdauer der
+Cache-Einträge misst der Ergebnis-Cache dagegen immer mit der Systemuhr, eine feste Uhr hält ihn also
+nicht an.
 
 **Eigenes Datenquellen-Routing:** eine Bean vom Typ `AnalyticsDataSourceProvider`
 ([Integrationsguide, Schritt 3](03-integrationsguide.md#schritt-3-analysedaten-anbinden)).

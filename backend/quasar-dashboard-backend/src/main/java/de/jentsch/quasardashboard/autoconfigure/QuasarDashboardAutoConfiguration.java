@@ -137,9 +137,13 @@ public class QuasarDashboardAutoConfiguration {
         return new TransactionTemplate(transactionManager.getIfAvailable(() -> new DataSourceTransactionManager(dataSource)));
     }
 
+    /**
+     * The time to live is real time: the cache runs on the system clock, not on
+     * {@code quasarDashboardClock}, which stands still with {@code fixed-now}.
+     */
     @Bean
-    public ResultCache quasarDashboardResultCache(QuasarDashboardProperties properties, @Qualifier("quasarDashboardClock") Clock clock) {
-        return new ResultCache(properties.getCache().getTimeToLive(), properties.getCache().getMaxEntries(), clock);
+    public ResultCache quasarDashboardResultCache(QuasarDashboardProperties properties) {
+        return new ResultCache(properties.getCache().getTimeToLive(), properties.getCache().getMaxEntries(), Clock.systemUTC());
     }
 
     @Bean

@@ -233,8 +233,9 @@ ab. `timestamptz` überall: verlangt Kontrolle über fremde Fakten-Tabellen.
 **Konsequenzen.** Ergebnisse sind unabhängig von JVM- und Rechnerzeitzone, die Tests laufen
 trotzdem zusätzlich mit `user.timezone=UTC`. Bei `timestamptz`-Spalten bleibt die Session-Zeitzone
 relevant: Anwendungen setzen sie auf UTC ([Integrationsguide, Schritt 3](03-integrationsguide.md#schritt-3-analysedaten-anbinden)).
-Die feste Uhr macht Demo und Tests deterministisch, gilt aber auch für `changed_on` und den Cache
-([13.6](13-implementierungsdetails.md#136-ergebnis-cache)).
+Die feste Uhr macht Demo und Tests deterministisch und gilt auch für `changed_on` und
+`queried_dttm`. Der Ergebnis-Cache misst seine TTL bewusst mit der Systemuhr, damit Einträge auch bei
+fester Uhr ablaufen ([13.6](13-implementierungsdetails.md#136-ergebnis-cache)).
 
 ## BE-12 Zahlen auf 15 signifikante Stellen runden
 
@@ -299,7 +300,8 @@ der Anwendung ab und versteckt die Transaktionsgrenze.
 
 **Konsequenzen.** Transaktionen funktionieren unabhängig von der Konfiguration der Anwendung, die
 Grenze ist im Code sichtbar. Validierungen laufen vor der Transaktion. Zwei gleichzeitige Requests
-können deshalb dieselbe Prüfung bestehen, die Datenbank-Constraints sichern dann die Konsistenz
+können deshalb dieselbe Prüfung bestehen. Die Datenbank-Constraints sichern dann die Konsistenz, und
+ein dabei verletzter Slug wird wie bei der Validierung als 409 gemeldet
 ([13.9](13-implementierungsdetails.md#139-schreibende-abläufe)).
 
 ## BE-16 Datasets nur über Code oder Migrationen

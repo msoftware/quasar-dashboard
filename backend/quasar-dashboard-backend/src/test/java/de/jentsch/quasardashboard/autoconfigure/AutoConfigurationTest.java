@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import de.jentsch.quasardashboard.datasource.AnalyticsDataSourceProvider;
 import de.jentsch.quasardashboard.metadata.MetadataSchemaInitializer;
+import de.jentsch.quasardashboard.query.QueryResult;
+import de.jentsch.quasardashboard.query.ResultCache;
 import de.jentsch.quasardashboard.service.ChartDataService;
 import de.jentsch.quasardashboard.sql.H2Dialect;
 import de.jentsch.quasardashboard.sql.SqlDialect;
@@ -62,7 +64,7 @@ class AutoConfigurationTest {
                 "quasar-dashboard.metadata.initialize-schema=never", "quasar-dashboard.api-prefix=/bi")
                 .run(context -> {
                     assertThat(context.getBean("quasarDashboardClock", Clock.class).instant()).isEqualTo(Instant.parse("2026-06-30T00:00:00Z"));
-                    assertThat(context.getBean(de.jentsch.quasardashboard.query.ResultCache.class).enabled()).isFalse();
+                    assertThat(context.getBean(ResultCache.class).enabled()).isFalse();
                     assertThat(context).hasBean("quasarDashboardCors").doesNotHaveBean(MetadataSchemaInitializer.class);
                     QuasarDashboardProperties properties = context.getBean(QuasarDashboardProperties.class);
                     assertThat(properties.getCache().getMaxEntries()).isEqualTo(7);
@@ -77,6 +79,19 @@ class AutoConfigurationTest {
                     context.getBean("quasarDashboardCors", WebMvcConfigurer.class).addCorsMappings(registry);
                     assertThat(registry.configs()).containsKey("/bi/**");
                     assertThat(registry.configs().get("/bi/**").getExposedHeaders()).containsExactly("Content-Disposition");
+                });
+    }
+
+    @Test
+    void cacheEntriesExpireAlthoughNowIsFixed() {
+        runner.withPropertyValues("quasar-dashboard.fixed-now=2026-06-30T00:00:00Z", "quasar-dashboard.cache.time-to-live=100ms")
+                .run(context -> {
+                    ResultCache cache = context.getBean(ResultCache.class);
+                    cache.put("key", new QueryResult(List.of(), List.of(), 0, List.of(), List.of(), List.of(), null, null, "", false,
+                            "2026-06-30T00:00:00.000Z"));
+                    assertThat(cache.get("key")).isNotNull();
+                    Thread.sleep(300);
+                    assertThat(cache.get("key")).isNull();
                 });
     }
 

@@ -319,9 +319,9 @@ from_dttm | to_dttm`. Die aufgelösten Zeitgrenzen gehören dazu, damit „Last 
 - **TTL 0** (oder negativ) schaltet `get` und `put` ab.
 - `clear()` leert alles, etwa nach einem ETL-Lauf.
 
-Die Uhr des Caches ist `quasarDashboardClock`. Bei gesetztem `fixed-now` steht sie still, Einträge
-laufen dann **nie** über die TTL ab, sondern verschwinden nur durch die LRU-Grenze. Für Demo und
-Tests mit unveränderlichen Daten ist das unkritisch. In Produktion bleibt `fixed-now` leer.
+Der Cache misst die TTL mit der **Systemuhr** (`Clock.systemUTC()`), nicht mit
+`quasarDashboardClock`. Die TTL ist eine echte Zeitspanne: Auch bei gesetztem `fixed-now`, das die
+fachliche Uhr anhält, laufen Einträge nach der eingestellten Zeit ab.
 
 ## 13.7 Metadaten-Speicher
 
@@ -394,9 +394,11 @@ ist je Ressource festgelegt (Charts und Dashboards: `changed_on desc`, Datasets:
 **Transaktionen.** `ChartService` und `DashboardService` öffnen Transaktionen mit dem
 `quasarDashboardTransactionTemplate`. Die Validierung (einschließlich Existenzprüfungen wie
 „Dataset existiert“, „Slug frei“) läuft **vor** der Transaktion. Zwei gleichzeitige Requests mit
-demselben neuen Slug bestehen beide die Prüfung. Der zweite scheitert dann am `UNIQUE`-Constraint
-und erhält 500 `GENERIC_DB_ENGINE_ERROR` statt 409. Für die Bedienung über das Frontend ist das
-praktisch irrelevant.
+demselben neuen Slug bestehen deshalb beide die Prüfung, der zweite scheitert erst am
+`UNIQUE`-Constraint. `DashboardService.writing` fängt die daraus entstehende
+`DuplicateKeyException` ab, prüft den Slug erneut und meldet den Konflikt wie die Validierung mit
+**409** `{"slug": ["Slug already exists."]}`. Die Transaktion ist zu diesem Zeitpunkt bereits
+zurückgerollt. Hat die Ausnahme eine andere Ursache, wird sie unverändert weitergeworfen.
 
 **Teil-Updates.** Für jedes Feld gilt: im Body vorhanden → neuer Wert (auch `null`), sonst der
 bisherige. `json_metadata` wird **flach** zusammengeführt (`Positions.mergeMetadata`): Schlüssel aus

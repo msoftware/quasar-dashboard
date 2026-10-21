@@ -14,7 +14,9 @@ import java.time.Clock;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 import java.util.regex.Pattern;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
@@ -58,7 +60,7 @@ public class DashboardService {
 
     public Dashboard create(JsonNode body) {
         validate(body, false, null);
-        return tx.execute(status -> {
+        return writing(body, null, () -> tx.execute(status -> {
             JsonNode position = JsonNodes.prop(body, "position_json");
             long id = dashboards.insert(null, new DashboardData(
                     JsonNodes.string(body, "dashboard_title").orElseThrow().trim(),
@@ -70,13 +72,13 @@ public class DashboardService {
                     Positions.mergeMetadata(Positions.defaultMetadata(), JsonNodes.prop(body, "json_metadata")),
                     clock.instant()));
             return get(id);
-        });
+        }));
     }
 
     public Dashboard update(long id, JsonNode body) {
         Dashboard existing = get(id);
         validate(body, true, id);
-        return tx.execute(status -> {
+        return writing(body, id, () -> tx.execute(status -> {
             dashboards.update(id, new DashboardData(
                     JsonNodes.has(body, "dashboard_title")
                             ? JsonNodes.string(body, "dashboard_title").orElseThrow().trim()
@@ -89,7 +91,24 @@ public class DashboardService {
                     Positions.mergeMetadata(existing.jsonMetadata(), JsonNodes.prop(body, "json_metadata")),
                     clock.instant()));
             return get(id);
-        });
+        }));
+    }
+
+    /**
+     * Runs a write that may set the body's slug. The slug check in {@link #validate} runs before
+     * the transaction, so a concurrent request can take the slug in between; the unique constraint
+     * then rejects the write and the conflict is reported like the validation does (409).
+     */
+    private Dashboard writing(JsonNode body, Long selfId, Supplier<Dashboard> write) {
+        try {
+            return write.get();
+        } catch (DuplicateKeyException e) {
+            String slug = JsonNodes.string(body, "slug").orElse(null);
+            if (slug != null && !slug.isEmpty() && dashboards.slugTaken(slug, selfId)) {
+                throw ApiException.conflict("slug", "Slug already exists.");
+            }
+            throw e;
+        }
     }
 
     /** {@code PUT /dashboard/{id}/filters}: replaces only {@code native_filter_configuration}. */

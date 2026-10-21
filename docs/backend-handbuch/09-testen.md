@@ -10,23 +10,24 @@ cd backend
 ./gradlew :quasar-dashboard-backend:test --tests '*OracleTest' --tests '*TimeRangeTest'
 ```
 
-| Testklasse                              | Tests | Ebene           | Prüft                                                                                             |
-| --------------------------------------- | ----: | --------------- | ------------------------------------------------------------------------------------------------- |
-| `OracleTest`                            |    85 | API, H2         | Ergebnisse identisch mit der Referenz-Engine                                                      |
-| `PostgresOracleTest`                    |    85 | API, PostgreSQL | dieselben Fälle auf PostgreSQL 18 (`date_trunc`, `date_bin`, `COLLATE "C"`)                       |
-| `ChartDataApiTest`                      |    55 | API             | `POST /chart/data`, gespeicherte Abfragen, CSV, Cache, 45 parametrisierte 422-Fälle               |
-| `ChartApiTest`                          |    11 | API             | Chart-CRUD, Validierung, Dashboard-Verknüpfung, Löschen mit Aufräumen, 500 bei beschädigten Daten |
-| `ListApiTest`                           |    11 | API             | `?q=` für alle Ressourcen: Filter, Sortierung, Paginierung, 400                                   |
-| `DashboardApiTest`                      |     7 | API             | Dashboard-CRUD, Slug, 409, Metadaten-Merge, Filter                                                |
-| `DatasetApiTest`                        |     4 | API             | Datasets, Spaltenwerte mit Suche, Limit und Filtern                                               |
-| `PostgresApiTest`                       |    88 | API, PostgreSQL | alle API-Tests oben noch einmal auf PostgreSQL (`@Nested`)                                        |
-| `TimeRangeTest`                         |    40 | Unit            | Grammatik der Zeitbereiche, Kappung, Fehler                                                       |
-| `QueryUnitTest`                         |    10 | Unit            | SQL-Erzeugung je Dialekt, Typumwandlung, Wertnormalisierung, Cache, CSV                           |
-| `TemporalColumnTypesTest`               |     3 | Engine          | `timestamptz`/`TIMESTAMP WITH TIME ZONE` und `DATE` auf PostgreSQL und H2                         |
-| `AutoConfigurationTest`                 |     5 | Kontext         | Bedingungen, Properties, eigene Beans der Anwendung, unbekannte Datenbank                         |
-| `SampleDataTest`, `DemoApplicationTest` | 2 + 2 | Unit, Kontext   | CSV-Parser der Beispieldaten; Demo startet, CORS für Vite                                         |
+| Testklasse                              | Tests | Ebene           | Prüft                                                                                                   |
+| --------------------------------------- | ----: | --------------- | ------------------------------------------------------------------------------------------------------- |
+| `OracleTest`                            |    85 | API, H2         | Ergebnisse identisch mit der Referenz-Engine                                                            |
+| `PostgresOracleTest`                    |    85 | API, PostgreSQL | dieselben Fälle auf PostgreSQL 18 (`date_trunc`, `date_bin`, `COLLATE "C"`)                             |
+| `ChartDataApiTest`                      |    55 | API             | `POST /chart/data`, gespeicherte Abfragen, CSV, Cache, 45 parametrisierte 422-Fälle                     |
+| `ChartApiTest`                          |    11 | API             | Chart-CRUD, Validierung, Dashboard-Verknüpfung, Löschen mit Aufräumen, 500 bei beschädigten Daten       |
+| `ListApiTest`                           |    11 | API             | `?q=` für alle Ressourcen: Filter, Sortierung, Paginierung, 400                                         |
+| `DashboardApiTest`                      |     7 | API             | Dashboard-CRUD, Slug, 409, Metadaten-Merge, Filter                                                      |
+| `DatasetApiTest`                        |     4 | API             | Datasets, Spaltenwerte mit Suche, Limit und Filtern                                                     |
+| `DashboardSlugRaceTest`                 |     2 | API             | Slug zwischen Prüfung und Schreiben vergeben: weiterhin 409 statt 500                                   |
+| `PostgresApiTest`                       |    90 | API, PostgreSQL | alle API-Tests oben noch einmal auf PostgreSQL (`@Nested`)                                              |
+| `TimeRangeTest`                         |    40 | Unit            | Grammatik der Zeitbereiche, Kappung, Fehler                                                             |
+| `QueryUnitTest`                         |    10 | Unit            | SQL-Erzeugung je Dialekt, Typumwandlung, Wertnormalisierung, Cache, CSV                                 |
+| `TemporalColumnTypesTest`               |     3 | Engine          | `timestamptz`/`TIMESTAMP WITH TIME ZONE` und `DATE` auf PostgreSQL und H2                               |
+| `AutoConfigurationTest`                 |     6 | Kontext         | Bedingungen, Properties, eigene Beans der Anwendung, unbekannte Datenbank, Cache-Ablauf bei `fixed-now` |
+| `SampleDataTest`, `DemoApplicationTest` | 2 + 2 | Unit, Kontext   | CSV-Parser der Beispieldaten; Demo startet, CORS für Vite                                               |
 
-Insgesamt 408 Tests. Die Abdeckung der Bibliothek liegt bei 98 % der Anweisungen und 90 % der
+Insgesamt 413 Tests. Die Abdeckung der Bibliothek liegt bei 99 % der Anweisungen und 90 % der
 Zweige. `jacocoTestCoverageVerification` lässt den Build unter 90 % Zeilen- oder 80 %
 Zweigabdeckung scheitern.
 

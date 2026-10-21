@@ -30,4 +30,7 @@ class PostgresApiTest {
 
     @Nested
     class ChartData extends ChartDataApiTest {}
+
+    @Nested
+    class DashboardSlugRace extends DashboardSlugRaceTest {}
 }
