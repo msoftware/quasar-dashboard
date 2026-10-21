@@ -203,7 +203,7 @@ import { useDatasetStore } from '../../stores/datasets'
 import type { DatasetListItem, Id, NativeFilter, NativeFilterType } from '../../types/domain'
 import { clone } from '../../utils/clone'
 import { nativeFilterId } from '../../utils/id'
-import { defaultFilterValues } from '../../utils/native-filters'
+import { canCascadeFrom, defaultFilterValues } from '../../utils/native-filters'
 import { errorMessage } from '../common/error-message'
 import { useDashboardView } from '../dashboard/context'
 import NativeFilterControl from './NativeFilterControl.vue'
@@ -261,11 +261,14 @@ const columnOptions = computed(() =>
     )
     .map((c) => ({ value: c.column_name, label: c.verbose_name ?? c.column_name })),
 )
-const parentOptions = computed(() =>
-  filters.value
-    .filter((f) => f.id !== current.value?.id && f.filterType === 'filter_select')
-    .map((f) => ({ value: f.id, label: f.name })),
-)
+/** Only parents whose column exists in this filter's dataset (otherwise its values stay empty). */
+const parentOptions = computed(() => {
+  const child = current.value
+  if (!child) return []
+  return filters.value
+    .filter((f) => canCascadeFrom(f, child, currentDataset.value))
+    .map((f) => ({ value: f.id, label: f.name }))
+})
 const chartsInDashboard = computed(() =>
   store.chartItems.map((i) => store.charts.get(i.chartId)).filter((c) => c !== undefined),
 )
@@ -372,7 +375,18 @@ function setScope(ids: Id[]): void {
 async function save(): Promise<void> {
   saving.value = true
   try {
-    await store.saveFilters(clone(filters.value))
+    const toSave = clone(filters.value)
+    // drop parents that cannot restrict the child (e.g. after changing the child's dataset);
+    // while the child's dataset is not loaded, its parents are kept
+    for (const f of toSave) {
+      const childDataset = datasets.get(f.targets[0]?.datasetId)
+      if (!childDataset) continue
+      f.cascadeParentIds = f.cascadeParentIds.filter((id) => {
+        const parent = toSave.find((p) => p.id === id)
+        return parent !== undefined && canCascadeFrom(parent, f, childDataset)
+      })
+    }
+    await store.saveFilters(toSave)
     $q.notify({ type: 'positive', message: t('qd.filters.saved') })
     emit('update:modelValue', false)
   } catch (e) {

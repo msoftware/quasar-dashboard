@@ -175,19 +175,42 @@ export function buildChartFilterState(
 }
 
 /**
+ * Whether `parent` may restrict the values of `child`: another value filter whose column exists in
+ * the child's dataset. The values endpoint rejects unknown filter columns (422), so a parent on a
+ * dataset without that column would leave the child's value list empty. Without the child's
+ * dataset (not loaded yet) only parents on the same dataset qualify.
+ */
+export function canCascadeFrom(
+  parent: NativeFilter,
+  child: NativeFilter,
+  childDataset: Dataset | null | undefined,
+): boolean {
+  const column = parent.targets[0]?.column?.name
+  if (parent.id === child.id || parent.filterType !== 'filter_select' || !column) return false
+  const childDatasetId = child.targets[0]?.datasetId
+  if (childDataset && childDataset.id === childDatasetId) {
+    return childDataset.columns.some((c) => c.column_name === column)
+  }
+  return parent.targets[0]?.datasetId === childDatasetId
+}
+
+/**
  * Filters of the parent filters (cascading): the values query of a child filter is restricted by
- * the current values of its parents.
+ * the current values of its parents. With the child's dataset, parents whose column it lacks are
+ * skipped (configurations saved before the dialog checked this).
  */
 export function cascadeFilters(
   filter: NativeFilter,
   all: NativeFilter[],
   values: FilterValues,
+  childDataset?: Dataset | null,
 ): QueryFilter[] {
   const out: QueryFilter[] = []
   for (const parentId of filter.cascadeParentIds) {
     const parent = all.find((p) => p.id === parentId)
     const column = parent?.targets[0]?.column?.name
     if (!parent || !column) continue
+    if (childDataset && !childDataset.columns.some((c) => c.column_name === column)) continue
     out.push(
       ...toQueryFilters(parent, column, values[parent.id]).map(({ isExtra: _x, ...rest }) => rest),
     )

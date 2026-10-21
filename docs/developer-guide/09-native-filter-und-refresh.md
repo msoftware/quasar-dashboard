@@ -104,6 +104,12 @@ Hat ein Filter Elternfilter, enthält die Werte-Query des Kindes deren aktuelle 
 Backend muss dafür den optionalen Parameter `filters` von
 `GET /dataset/{id}/column/{col}/values` unterstützen (siehe [Backend](11-backend-anbindung.md)).
 
+Als Elternfilter bietet der Dialog nur Auswahlfilter an, deren Spalte im Dataset des Kindfilters
+existiert (`canCascadeFrom()`); das Backend lehnt unbekannte Filterspalten in der Werte-Abfrage mit
+422 ab. Beim Speichern entfallen Elternfilter, die diese Bedingung nicht mehr erfüllen, etwa nach
+einem Wechsel des Datasets. Ältere Konfigurationen mit solchen Elternfiltern überspringt
+`cascadeFilters()`, sobald das Dataset des Kindfilters geladen ist.
+
 ### URL-Zustand
 
 Mit vue-router und `syncUrl` (Standard) stehen die angewendeten Werte als JSON in

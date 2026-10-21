@@ -263,7 +263,7 @@ function createDashboardViewStore(key: string) {
         try {
           const values = await datasetStore.fetchColumnValues(datasetId, column, '', {
             limit: 1,
-            filters: cascadeFilters(f, filters, filterApplied.value),
+            filters: cascadeFilters(f, filters, filterApplied.value, datasetStore.get(datasetId)),
           })
           const first = values[0]
           if (first !== undefined && first !== null) {

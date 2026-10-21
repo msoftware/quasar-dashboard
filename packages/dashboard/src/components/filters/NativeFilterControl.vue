@@ -172,7 +172,7 @@ function loadOptions(search: string, update: (fn: () => void) => void): void {
   datasets
     .fetchColumnValues(ds, column.value, search, {
       limit: 200,
-      filters: cascadeFilters(props.filter, props.all, props.values),
+      filters: cascadeFilters(props.filter, props.all, props.values, datasets.get(ds)),
     })
     .then((values) =>
       update(() => (options.value = sortOptions(values.filter((v): v is Scalar => v !== null)))),

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Dataset, NativeFilter } from '../../src/types'
 import {
   buildChartFilterState,
+  canCascadeFrom,
   cascadeFilters,
   defaultFilterValues,
   isEmptyFilterValue,
@@ -192,5 +193,44 @@ describe('native filter scope & dataset matching (U-29)', () => {
       { col: 'region', op: 'IN', val: ['EMEA'] },
     ])
     expect(cascadeFilters(country, [region, country], { 'f-region': null })).toEqual([])
+  })
+
+  it('offers only parents whose column exists in the child dataset (P-05)', () => {
+    const page = filter({
+      id: 'f-page',
+      filterType: 'filter_select',
+      targets: [{ datasetId: 2, column: { name: 'page' } }],
+    })
+    const country = filter({
+      id: 'f-country',
+      filterType: 'filter_select',
+      targets: [{ datasetId: 1, column: { name: 'country' } }],
+      cascadeParentIds: ['f-region', 'f-page'],
+    })
+    const regionOnOther = {
+      ...region,
+      id: 'f-region2',
+      targets: [{ datasetId: 2, column: { name: 'region' } }],
+    }
+    // same dataset, or another dataset whose column the child's dataset has
+    expect(canCascadeFrom(region, country, sales)).toBe(true)
+    expect(canCascadeFrom(regionOnOther, country, sales)).toBe(true)
+    // "page" is not a column of sales: the values query would answer 422
+    expect(canCascadeFrom(page, country, sales)).toBe(false)
+    // not itself, only value filters with a column
+    expect(canCascadeFrom(country, country, sales)).toBe(false)
+    expect(canCascadeFrom(time, country, sales)).toBe(false)
+    expect(canCascadeFrom(range, country, sales)).toBe(false)
+    // child dataset not loaded yet: only parents on the same dataset
+    expect(canCascadeFrom(region, country, null)).toBe(true)
+    expect(canCascadeFrom(regionOnOther, country, null)).toBe(false)
+    expect(canCascadeFrom(regionOnOther, country, other)).toBe(false) // a different dataset than the child's
+
+    // saved configurations: with the child's dataset, unusable parents are skipped
+    const values = { 'f-region': ['EMEA'], 'f-page': ['/home'] }
+    expect(cascadeFilters(country, [region, page, country], values, sales)).toEqual([
+      { col: 'region', op: 'IN', val: ['EMEA'] },
+    ])
+    expect(cascadeFilters(country, [region, page, country], values)).toHaveLength(2)
   })
 })

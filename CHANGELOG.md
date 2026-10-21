@@ -55,6 +55,10 @@ All notable changes to `@jentsch/quasar-dashboard` are documented here. The form
 
 ### Fixed
 
+- Cascading native filters: a parent filter on a column the child's dataset lacks left the child's
+  value list empty (the values endpoint answers 422). The filter dialog only offers parents whose
+  column exists in the child's dataset, drops unusable parents on save, and `cascadeFilters()` skips
+  them in configurations saved earlier.
 - Mock backend: with `series_limit`, series with the same rank were ordered by the JSON text of their
   values (`10` before `9`, `"A B"` before `"A"`), unlike the Spring Boot backend. Ties are now broken
   by the values ascending, NULL last; a new oracle case covers it.
