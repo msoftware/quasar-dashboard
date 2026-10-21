@@ -23,7 +23,9 @@ implementation details and architecture decisions.
 chart builder, all viz types, dashboards, filters, step-by-step guides and FAQ.
 
 Further documents: [`docs/DECISIONS.md`](docs/DECISIONS.md) (ADRs and deviations from the SRS),
-[`docs/IMPLEMENTATION_REPORT.md`](docs/IMPLEMENTATION_REPORT.md), [`CHANGELOG.md`](CHANGELOG.md).
+[`docs/IMPLEMENTATION_REPORT.md`](docs/IMPLEMENTATION_REPORT.md), [`CHANGELOG.md`](CHANGELOG.md),
+[`docs/manueller-testplan.md`](docs/manueller-testplan.md) (German: manual test plan for the demo app with
+the Spring Boot backend, 433 test cases).
 
 **Project wiki (German):** [`wiki/`](wiki/index.md) – an LLM-maintained knowledge base that condenses
 and cross-links the documents above, tracks contradictions and known issues. Its schema and
