@@ -152,3 +152,12 @@ Befund:
 
 Nächster Vorschlag: `docs/developer-guide/09-native-filter-und-refresh.md` (offene Punkte bei Native
 Filter) oder `docs/developer-guide/08-visualisierungen/` (Viz-Plugins).
+
+## [2026-10-21] lint | W-05 erledigt
+
+Kapitel 13 des Backend-Handbuchs ist korrigiert (Commit `971b64f`): 13.1 beschreibt den
+`JsonMapper`-Ersatz mit zwei bedingten Bean-Methoden, 13.2 nennt `errors` nur für 422 und 500. Kein
+anderes Kapitel beschreibt den alten `ObjectProvider`-Weg. Aktualisiert:
+[Widersprüche](analysen/widersprueche.md),
+[Quelle Kap. 13](quellen/backend-handbuch-implementierungsdetails.md), [Übersicht](uebersicht.md),
+Index.

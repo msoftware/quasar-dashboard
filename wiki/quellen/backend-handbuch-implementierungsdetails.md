@@ -42,7 +42,8 @@ Datei:
 - **W-05, ungenau:** Die Tabelle der Antwort-Hüllen in 13.2 nennt `{message, errors}` für „Alle
   Fehler“. Die Tabelle der Fehlerabbildung direkt darunter sagt richtig: `errors` nur bei 422 und 500.
 
-Beides steht in [Widersprüche](../analysen/widersprueche.md).
+Beides ist in Kapitel 13 korrigiert (Commit `971b64f`), siehe
+[Widersprüche](../analysen/widersprueche.md).
 
 ## Betroffene Wiki-Seiten
 

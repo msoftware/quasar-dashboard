@@ -19,6 +19,10 @@ Einträge wandern nach unten.
 
 ## Offen
 
+_Keine._
+
+## Erledigt
+
 ### W-05 Kapitel 13: `JsonMapper`-Ersatz veraltet, Antwort-Hüllen ungenau
 
 | Stelle                                                                                 | Aussage                                                                                                      | Code                                                                                                              |
@@ -26,14 +30,11 @@ Einträge wandern nach unten.
 | [Kap. 13.1](../../docs/backend-handbuch/13-implementierungsdetails.md), „Fallbacks“    | `JsonMapper` und Transaktionsmanager „über `ObjectProvider.getIfAvailable(…)`, ohne zusätzliche Bedingungen“ | seit `409349c`: `JsonMapper` über zwei bedingte Bean-Methoden; nur der Transaktionsmanager nutzt `ObjectProvider` |
 | [Kap. 13.2](../../docs/backend-handbuch/13-implementierungsdetails.md), Antwort-Hüllen | `Error`, `ErrorItem`: `{"message", "errors"}` für „Alle Fehler“                                              | `errors` nur bei 422 und 500 (`NON_NULL`); die Tabelle der Fehlerabbildung darunter stimmt                        |
 
-**Befund:** 13.1 beschreibt den Stand vor dem Fix von P-01; 13.2 widerspricht sich in zwei
+**Befund:** 13.1 beschrieb den Stand vor dem Fix von P-01; 13.2 widersprach sich in zwei
 Tabellen. Gefunden beim Ingest von Kapitel 13 am 2026-10-21.
 
-**Vorschlag:** In 13.1 den `JsonMapper`-Ersatz neu beschreiben (zwei Methoden mit
-`@ConditionalOnBean`/`@ConditionalOnMissingBean`, warum kein `ObjectProvider`); in 13.2 die Zeile
-`Error`, `ErrorItem` auf „400/404/409: nur `message`; 422/500: mit `errors`“ ändern.
-
-## Erledigt
+**Aufgelöst:** Commit `971b64f`. 13.1 erklärt die zwei bedingten Bean-Methoden und warum ein
+`ObjectProvider` dort nicht funktioniert; 13.2 nennt `errors` nur für 422 und 500.
 
 ### W-03 Referenz zeigt `errors[]` bei 404
 
