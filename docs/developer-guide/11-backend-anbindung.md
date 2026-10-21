@@ -160,7 +160,8 @@ eindeutig (sonst 409).
    Aggregation.
 5. **Series-Limit:** Mit `series_limit` > 0 und Serienspalten (`columns[1..]`) bleiben nur die Top-N-
    Serien nach `series_limit_metric` (sonst erste Metrik). Die Rangmetrik wird über alle Zeilen der
-   Serie berechnet, nicht als Summe der Einzelwerte.
+   Serie berechnet, nicht als Summe der Einzelwerte. Bei gleichem Rang gewinnt der kleinere
+   Serienwert (`NULL` zuletzt).
 6. **Sortierung:** `orderby` mit Spaltennamen, Metrik-Labels oder Metrik-Objekten; Metriken, die nicht
    in `metrics` stehen, werden zusätzlich berechnet. NULL zuletzt. Ohne `orderby`: Gruppenschlüssel
    aufsteigend.
@@ -272,7 +273,7 @@ direkte Weg mit `VITE_API_BASE_URL=http://localhost:8080` funktioniert auch. Dan
 den Origin des Frontends erlauben; der Demo-Server erlaubt nur Port 9000 (`localhost` und `127.0.0.1`). Läuft das
 Frontend auf einem anderen Port, antwortet das Backend mit 403.
 
-Die Ergebnisse stimmen mit der Mock-Engine überein (85 Orakel-Fälle auf H2 und PostgreSQL).
+Die Ergebnisse stimmen mit der Mock-Engine überein (86 Orakel-Fälle auf H2 und PostgreSQL).
 Einzige gewollte Abweichung: Bei gleichen Sortierwerten entscheiden die Gruppierungsspalten über
 die Reihenfolge (ADR-026 in [`docs/DECISIONS.md`](../DECISIONS.md)).
 
@@ -304,7 +305,7 @@ Für ein echtes Superset ist ein schlanker Proxy nötig:
 
 Das Mock-Backend lässt sich als **Testorakel** einsetzen: Dieselben `QueryObject`s an das eigene
 Backend und an `executeQuery()` schicken und die Ergebnisse vergleichen. Das Spring-Boot-Backend macht
-es so: Ein Exportskript speichert 85 Abfragen mit den Ergebnissen der Referenz-Engine, die
+es so: Ein Exportskript speichert 86 Abfragen mit den Ergebnissen der Referenz-Engine, die
 Java-Tests vergleichen Zeile für Zeile
 ([Backend-Handbuch, 9.2](../backend-handbuch/09-testen.md#92-orakel-tests)). Das Muster eignet sich
 auch für eigene Backends in anderen Sprachen.

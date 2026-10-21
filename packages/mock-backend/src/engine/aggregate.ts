@@ -374,20 +374,31 @@ export function executeQuery(
     // ---- 5. series limit (top N series by metric) -----------------------------------------
     if (rankMetric) {
       const seriesIdx = seriesColumns.map((c) => columns.indexOf(c))
-      const bySeries = new Map<string, Row[]>()
+      const bySeries = new Map<string, { values: ResultValue[]; rows: Row[] }>()
       for (const g of groupList) {
-        const key = JSON.stringify(seriesIdx.map((i) => g.values[i] ?? null))
-        const list = bySeries.get(key) ?? []
-        list.push(...g.rows)
-        bySeries.set(key, list)
+        const values = seriesIdx.map((i) => g.values[i] ?? null)
+        const key = JSON.stringify(values)
+        const series = bySeries.get(key) ?? { values, rows: [] }
+        series.rows.push(...g.rows)
+        bySeries.set(key, series)
+      }
+      // rank descending (NULL last); ties: the series values ascending, NULL last (like ORDER BY 1 ASC)
+      const compareSeries = (a: ResultValue[], b: ResultValue[]) => {
+        for (let i = 0; i < a.length; i += 1) {
+          const c = compareNullable(a[i] ?? null, b[i] ?? null, true)
+          if (c !== 0) return c
+        }
+        return 0
       }
       const ranked = [...bySeries.entries()]
-        .map(([key, rs]) => ({
+        .map(([key, s]) => ({
           key,
-          value: computeAggregate(rankMetric.aggregate, rankMetric.column, rs),
+          values: s.values,
+          value: computeAggregate(rankMetric.aggregate, rankMetric.column, s.rows),
         }))
         .sort(
-          (a, b) => (b.value ?? -Infinity) - (a.value ?? -Infinity) || compareValues(a.key, b.key),
+          (a, b) =>
+            (b.value ?? -Infinity) - (a.value ?? -Infinity) || compareSeries(a.values, b.values),
         )
       const keep = new Set(ranked.slice(0, seriesLimit).map((x) => x.key))
       groupList = groupList.filter((g) =>

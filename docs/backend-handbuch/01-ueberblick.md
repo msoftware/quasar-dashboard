@@ -164,7 +164,7 @@ erDiagram
 ## 1.7 Verhältnis zum Mock-Backend
 
 Das Mock-Backend (`packages/mock-backend`) ist die **ausführbare Spezifikation** des Vertrags. Das
-Java-Backend wurde gegen sie entwickelt und wird gegen sie getestet: 85 exportierte Abfragen samt
+Java-Backend wurde gegen sie entwickelt und wird gegen sie getestet: 86 exportierte Abfragen samt
 erwarteter Ergebnisse laufen in jedem Build auf H2 und auf einem eingebetteten PostgreSQL 18
 ([Testen](09-testen.md#92-orakel-tests)).
 

@@ -474,6 +474,12 @@ const cases: Case[] = [
     query: { columns: ['region'], metrics: ['count'], series_limit: 1 },
   },
   {
+    // quantities 2 and 14 share the second rank: the smaller value wins (not "[14]" < "[2]")
+    name: 'series limit breaks rank ties by the series value',
+    dataset: SALES,
+    query: { columns: ['region', 'quantity'], metrics: ['count'], series_limit: 2 },
+  },
+  {
     name: 'series limit on visits per device',
     dataset: WEB,
     query: {

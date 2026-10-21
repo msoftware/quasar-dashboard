@@ -156,7 +156,7 @@ case-insensitive `LIKE`, binary collation, `LIMIT/OFFSET`). H2 must run with
 ./gradlew :quasar-dashboard-backend:test --tests '*OracleTest'
 ```
 
-- **Oracle tests** run 85 exported query cases of the reference engine against H2 and against an
+- **Oracle tests** run 86 exported query cases of the reference engine against H2 and against an
   embedded PostgreSQL 18 (no Docker needed) and compare row by row. Regenerate the cases after
   changes to the mock engine with `pnpm --filter @jentsch/mock-backend export:backend-fixtures`.
 - **API tests** cover every endpoint with MockMvc (success paths, list queries, 400/404/409/422/500)

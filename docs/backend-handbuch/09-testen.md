@@ -12,8 +12,8 @@ cd backend
 
 | Testklasse                              | Tests | Ebene           | Prüft                                                                                                                 |
 | --------------------------------------- | ----: | --------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `OracleTest`                            |    85 | API, H2         | Ergebnisse identisch mit der Referenz-Engine                                                                          |
-| `PostgresOracleTest`                    |    85 | API, PostgreSQL | dieselben Fälle auf PostgreSQL 18 (`date_trunc`, `date_bin`, `COLLATE "C"`)                                           |
+| `OracleTest`                            |    86 | API, H2         | Ergebnisse identisch mit der Referenz-Engine                                                                          |
+| `PostgresOracleTest`                    |    86 | API, PostgreSQL | dieselben Fälle auf PostgreSQL 18 (`date_trunc`, `date_bin`, `COLLATE "C"`)                                           |
 | `ChartDataApiTest`                      |    55 | API             | `POST /chart/data`, gespeicherte Abfragen, CSV, Cache, 45 parametrisierte 422-Fälle                                   |
 | `ChartApiTest`                          |    11 | API             | Chart-CRUD, Validierung, Dashboard-Verknüpfung, Löschen mit Aufräumen, 500 bei beschädigten Daten                     |
 | `ListApiTest`                           |    11 | API             | `?q=` für alle Ressourcen: Filter, Sortierung, Paginierung, 400                                                       |
@@ -34,7 +34,7 @@ cd backend
 | `AutoConfigurationTest`                 |     8 | Kontext         | Bedingungen, Properties, eigene Beans der Anwendung, Ersatz-Beans, unbekannte Datenbank, Cache-Ablauf bei `fixed-now` |
 | `SampleDataTest`, `DemoApplicationTest` | 2 + 2 | Unit, Kontext   | CSV-Parser der Beispieldaten; Demo startet, CORS für Vite                                                             |
 
-Insgesamt 501 Tests. Die Abdeckung der Bibliothek liegt bei 99,9 % der Anweisungen und 99 % der
+Insgesamt 503 Tests. Die Abdeckung der Bibliothek liegt bei 99,9 % der Anweisungen und 99 % der
 Zweige. Offen sind vor allem Schutzabfragen, die über die API nicht erreichbar sind (etwa ein fehlender
 Request-Body nach der Prüfung im Controller), und Zeilen, die eine Ausnahme werfen: JaCoCo zählt
 einen Aufruf, der wirft, nicht als ausgeführt. `jacocoTestCoverageVerification` lässt den Build
@@ -58,7 +58,7 @@ Die Orakel-Tests sichern die Gleichheit mit dem Mock-Backend, also der Spezifika
 
 ```mermaid
 flowchart LR
-  ts[export-backend-fixtures.export.ts<br/>85 Abfragen] -->|Referenz-Engine| cases[oracle/cases.json<br/>Abfrage + erwartetes Ergebnis]
+  ts[export-backend-fixtures.export.ts<br/>86 Abfragen] -->|Referenz-Engine| cases[oracle/cases.json<br/>Abfrage + erwartetes Ergebnis]
   ts -->|Seed| sample[sample-data<br/>metadata.json + facts/*.csv.gz]
   cases --> ot[OracleTest / PostgresOracleTest]
   sample --> ot

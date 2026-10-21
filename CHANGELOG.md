@@ -16,7 +16,7 @@ All notable changes to `@jentsch/quasar-dashboard` are documented here. The form
 
 - Spring Boot backend library in `backend/` (Java 21, Spring Boot 4.1.1, Gradle Kotlin DSL): the
   complete REST contract with a SQL query engine for PostgreSQL and H2, auto-configuration,
-  sample data module and a demo app; verified against 85 cases of the mock engine (ADR-026).
+  sample data module and a demo app; verified against 86 cases of the mock engine (ADR-026).
 - Backend handbook (German) in `docs/backend-handbuch/`: REST reference with examples, query engine,
   code architecture, a step-by-step integration guide (Flyway, separate analytics database,
   Spring Security, CORS, dataset permissions), extension, testing, best practices and FAQ.
@@ -55,6 +55,9 @@ All notable changes to `@jentsch/quasar-dashboard` are documented here. The form
 
 ### Fixed
 
+- Mock backend: with `series_limit`, series with the same rank were ordered by the JSON text of their
+  values (`10` before `9`, `"A B"` before `"A"`), unlike the Spring Boot backend. Ties are now broken
+  by the values ascending, NULL last; a new oracle case covers it.
 - Backend: without a `JsonMapper` bean in the host application the auto-configuration failed to
   start, because the fallback asked for a mapper and only found its own bean; it now creates a
   plain `JsonMapper` in that case.

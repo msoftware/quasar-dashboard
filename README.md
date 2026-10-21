@@ -122,7 +122,7 @@ charts and 150 ms API latency). Firefox and WebKit are optional:
 baselines are Chromium only).
 
 **Backend (JUnit 5, Gradle).** API tests with MockMvc for every endpoint, unit tests for time ranges
-and SQL generation, and 85 oracle cases exported from the mock backend's query engine, compared row
+and SQL generation, and 86 oracle cases exported from the mock backend's query engine, compared row
 by row. Everything runs on H2 and again on an embedded PostgreSQL 18 (no Docker). The build enforces
 coverage (lines ≥ 90 %, branches ≥ 80 %); reports are in `backend/*/build/reports/`. See
 [backend handbook, chapter 9](docs/backend-handbuch/09-testen.md).

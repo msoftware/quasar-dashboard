@@ -168,7 +168,7 @@ Das Skript `scripts/export-backend-fixtures.export.ts` schreibt zwei Dinge nach 
 
 - **Beispieldaten** (`quasar-dashboard-backend-sample-data/…/sampledata/`): `metadata.json` mit
   Datenbanken, Datasets, Charts und Dashboards sowie die Fakten-Tabellen als `facts/*.csv.gz`.
-- **Orakel-Fälle** (`quasar-dashboard-backend/src/test/resources/oracle/cases.json`): 85 Abfragen
+- **Orakel-Fälle** (`quasar-dashboard-backend/src/test/resources/oracle/cases.json`): 86 Abfragen
   mit dem Ergebnis von `executeQuery()`.
 
 Der Export ist deterministisch. Führe ihn aus, wenn du Seed, Engine oder die Liste der Orakel-Fälle

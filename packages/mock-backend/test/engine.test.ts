@@ -286,6 +286,21 @@ describe('executeQuery – series limit, order by, paging (U-09…U-11)', () => 
     expect(new Set(res.data.map((r) => r.region))).toEqual(new Set(['APAC', 'EMEA']))
   })
 
+  it('breaks rank ties by the series values ascending, NULL last (U-09)', () => {
+    const ts = T('2026-06-01T00:00:00Z')
+    const series = (column: string, values: Array<string | number | null>) =>
+      executeQuery(
+        ds,
+        values.map((v) => ({ ts, region: 'EMEA', product: 'Car', amount: 1, qty: 1, [column]: v })),
+        q({ columns: ['region', column], metrics: ['count'], series_limit: 1 }),
+        NOW,
+      ).data.map((r) => r[column])
+    // compared as values, not as JSON text: "[10]" < "[9]" and "A B" < "A" as text
+    expect(series('qty', [10, 9])).toEqual([9])
+    expect(series('product', ['A B', 'A'])).toEqual(['A'])
+    expect(series('product', [null, 'Z'])).toEqual(['Z'])
+  })
+
   it('orders by metrics (also hidden ones) and columns (U-10)', () => {
     const byRevenue = run({
       columns: ['region'],

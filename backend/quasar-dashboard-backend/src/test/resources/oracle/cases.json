@@ -5772,6 +5772,82 @@
    }
   },
   {
+   "name": "series limit breaks rank ties by the series value",
+   "dataset": 1,
+   "resultType": "full",
+   "ordering": "exact",
+   "query": {
+    "columns": [
+     "region",
+     "quantity"
+    ],
+    "metrics": [
+     "count"
+    ],
+    "filters": [],
+    "series_limit": 2
+   },
+   "expected": {
+    "colnames": [
+     "region",
+     "quantity",
+     "count"
+    ],
+    "coltypes": [
+     1,
+     0,
+     0
+    ],
+    "rowcount": 8,
+    "data": [
+     {
+      "region": "AMER",
+      "quantity": 2,
+      "count": 70
+     },
+     {
+      "region": "AMER",
+      "quantity": 12,
+      "count": 92
+     },
+     {
+      "region": "APAC",
+      "quantity": 2,
+      "count": 66
+     },
+     {
+      "region": "APAC",
+      "quantity": 12,
+      "count": 52
+     },
+     {
+      "region": "EMEA",
+      "quantity": 2,
+      "count": 87
+     },
+     {
+      "region": "EMEA",
+      "quantity": 12,
+      "count": 98
+     },
+     {
+      "region": "LATAM",
+      "quantity": 2,
+      "count": 46
+     },
+     {
+      "region": "LATAM",
+      "quantity": 12,
+      "count": 37
+     }
+    ],
+    "applied_filters": [],
+    "rejected_filters": [],
+    "from_dttm": null,
+    "to_dttm": null
+   }
+  },
+  {
    "name": "series limit on visits per device",
    "dataset": 2,
    "resultType": "full",

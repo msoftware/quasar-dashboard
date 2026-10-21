@@ -66,7 +66,9 @@ Deviations from / clarifications of the SRS. Format: context → decision → co
 - **Default `now`:** `createDb()` defaults to the fixed `SEED_NOW` (2026-06-30T00:00:00Z) – also in the demo – so the
   seed data (which ends at `SEED_NOW`) works with relative ranges like "Last week".
 - **Series limit:** series columns are `columns[1:]` (the first column is the x axis); ranking by
-  `series_limit_metric` (default: first metric), descending.
+  `series_limit_metric` (default: first metric), descending. Series with the same rank are ordered
+  by their values ascending (NULL last), like the SQL backend's `ORDER BY 1 ASC NULLS LAST`; the
+  values are compared as values, not as text (`9` before `10`).
 - **Ordering:** without `orderby`, aggregated rows are sorted by their group keys ascending; NULLs always sort last.
   `orderby` on a metric that is not selected is computed as a hidden metric (not returned).
 - **Extra filters** (`isExtra: true`) on columns the dataset lacks end up in `rejected_filters` (reason
@@ -255,7 +257,7 @@ internal imports. Additions, all backward compatible:
 
 `backend/` contains a Java 21 / Spring Boot 4.1.1 library (Gradle 9.8, Kotlin DSL) that implements
 the REST contract of chapter 11 on a JDBC database, plus the sample data and a demo app. The mock
-backend stays the specification; 85 query cases exported from its engine
+backend stays the specification; 86 query cases exported from its engine
 (`pnpm --filter @jentsch/mock-backend export:backend-fixtures`) are the oracle for H2 and an
 embedded PostgreSQL 18.
 

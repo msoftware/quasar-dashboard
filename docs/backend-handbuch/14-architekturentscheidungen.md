@@ -65,7 +65,7 @@ Typumwandlung von Filterwerten, Zeitbereichs-Grammatik, Top-N-Serien, Rundung. E
 würde davon abweichen, sobald sich eine der Implementierungen ändert.
 
 **Entscheidung.** Die Query-Engine des Mock-Backends (`packages/mock-backend`) ist die Referenz. Ein
-Exportskript führt 85 Abfragen damit aus und speichert Abfrage und Ergebnis. Die Java-Tests schicken
+Exportskript führt 86 Abfragen damit aus und speichert Abfrage und Ergebnis. Die Java-Tests schicken
 dieselben Abfragen an das Backend und vergleichen Zeile für Zeile, auf H2 und PostgreSQL. Auch die
 Beispieldaten stammen aus diesem Export.
 
