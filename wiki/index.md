@@ -9,7 +9,7 @@ Pflege: [CLAUDE.md](CLAUDE.md). Verlauf: [Log](log.md). Externe Quellen ablegen:
 | Seite                                              | Zusammenfassung                                                   |
 | -------------------------------------------------- | ----------------------------------------------------------------- |
 | [Übersicht](uebersicht.md)                         | Das Projekt in einem Bild: Teile, tragende Ideen, offene Punkte   |
-| [Widersprüche](analysen/widersprueche.md)          | Wo Quellen sich oder dem Code widersprechen (0 offen, 1 erledigt) |
+| [Widersprüche](analysen/widersprueche.md)          | Wo Quellen sich oder dem Code widersprechen (1 offen, 1 erledigt) |
 | [Bekannte Probleme](analysen/bekannte-probleme.md) | Gefundene Fehler mit Stand: 0 offen, 3 erledigt                   |
 
 ## Entitäten
@@ -25,20 +25,20 @@ Pflege: [CLAUDE.md](CLAUDE.md). Verlauf: [Log](log.md). Externe Quellen ablegen:
 
 ## Konzepte
 
-| Seite                                                    | Zusammenfassung                                                  |
-| -------------------------------------------------------- | ---------------------------------------------------------------- |
-| [REST-Vertrag](konzepte/rest-vertrag.md)                 | Ressourcen, Listen mit `q`, Fehlerformen                         |
-| [Query-Engine](konzepte/query-engine.md)                 | `QueryObject` → Ergebnis, Semantik, Unterschiede Java ↔ Referenz |
-| [Zeitbereiche](konzepte/zeitbereiche.md)                 | Grammatik, Anker, eine Grammatik an drei Orten                   |
-| [Determinismus](konzepte/determinismus.md)               | festes „jetzt“, Seed, UTC, Testmodus; Cache auf der Systemuhr    |
-| [Orakel-Tests](konzepte/orakel-tests.md)                 | 85 exportierte Fälle sichern Gleichheit der Backends             |
-| [Dashboard-Layout](konzepte/dashboard-layout.md)         | `position_json`, `json_metadata`, Verknüpfung Chart ↔ Dashboard  |
-| [Native Filter](konzepte/native-filter.md)               | Filterkonfiguration, Wirkung auf Charts, Spaltenwerte            |
-| [Viz-Plugins](konzepte/viz-plugins.md)                   | Plugin-Bestandteile, Datenfluss, eigene Viz-Typen                |
-| [Ergebnis-Cache](konzepte/ergebnis-cache.md)             | LRU mit TTL im Java-Backend, Simulation im Mock-Backend          |
-| [Entwicklungsumgebung](konzepte/entwicklungsumgebung.md) | Ports, Dev-Proxy, CORS, Stolperfallen wie das überschriebene JAR |
-| [Abhängigkeitsregeln](konzepte/abhaengigkeitsregeln.md)  | wer wen importieren darf und warum                               |
-| [Teststrategie](konzepte/teststrategie.md)               | Unit, Komponenten, E2E, Backend; bemerkenswerte Entscheidungen   |
+| Seite                                                    | Zusammenfassung                                                                           |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| [REST-Vertrag](konzepte/rest-vertrag.md)                 | Regeln, Ressourcen und ihr Pflichtverhalten, Listen mit `q`, Fehlerformen, Anbindungswege |
+| [Query-Engine](konzepte/query-engine.md)                 | Verarbeitung in sieben Schritten, Operatoren, Antwortformat, Unterschiede Java ↔ Referenz |
+| [Zeitbereiche](konzepte/zeitbereiche.md)                 | Grammatik, Anker, eine Grammatik an drei Orten                                            |
+| [Determinismus](konzepte/determinismus.md)               | festes „jetzt“, Seed, UTC, Testmodus; Cache auf der Systemuhr                             |
+| [Orakel-Tests](konzepte/orakel-tests.md)                 | 85 exportierte Fälle sichern Gleichheit der Backends                                      |
+| [Dashboard-Layout](konzepte/dashboard-layout.md)         | `position_json`, `json_metadata`, Verknüpfung Chart ↔ Dashboard                           |
+| [Native Filter](konzepte/native-filter.md)               | Filterkonfiguration, Wirkung auf Charts, Spaltenwerte                                     |
+| [Viz-Plugins](konzepte/viz-plugins.md)                   | Plugin-Bestandteile, Datenfluss, eigene Viz-Typen                                         |
+| [Ergebnis-Cache](konzepte/ergebnis-cache.md)             | LRU mit TTL im Java-Backend, Simulation im Mock-Backend                                   |
+| [Entwicklungsumgebung](konzepte/entwicklungsumgebung.md) | Ports, Dev-Proxy, CORS, Stolperfallen wie das überschriebene JAR                          |
+| [Abhängigkeitsregeln](konzepte/abhaengigkeitsregeln.md)  | wer wen importieren darf und warum                                                        |
+| [Teststrategie](konzepte/teststrategie.md)               | Unit, Komponenten, E2E, Backend; bemerkenswerte Entscheidungen                            |
 
 ## Quellen
 
@@ -47,5 +47,6 @@ Pflege: [CLAUDE.md](CLAUDE.md). Verlauf: [Log](log.md). Externe Quellen ablegen:
 | [README](quellen/readme.md)                                                                 | `README.md`                                                             |
 | [ADRs](quellen/decisions.md)                                                                | `docs/DECISIONS.md` (ADR-001 … ADR-026)                                 |
 | [Entwicklerhandbuch: Architektur](quellen/entwicklerhandbuch-architektur.md)                | `docs/developer-guide/02-architektur.md`                                |
+| [Entwicklerhandbuch: Backend-Anbindung](quellen/entwicklerhandbuch-backend-anbindung.md)    | `docs/developer-guide/11-backend-anbindung.md`                          |
 | [Backend-Handbuch: Überblick](quellen/backend-handbuch-ueberblick.md)                       | `docs/backend-handbuch/01-ueberblick.md`                                |
 | [Backend-Handbuch: Architekturentscheidungen](quellen/backend-architekturentscheidungen.md) | `docs/backend-handbuch/14-architekturentscheidungen.md` (BE-01 … BE-22) |

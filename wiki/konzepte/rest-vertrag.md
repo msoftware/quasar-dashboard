@@ -4,6 +4,7 @@ quellen:
   - docs/developer-guide/11-backend-anbindung.md
   - docs/developer-guide/referenz/rest-api.md
   - docs/backend-handbuch/01-ueberblick.md
+  - packages/mock-backend/src/handlers/util.ts
   - backend/quasar-dashboard-backend/src/main/java/de/jentsch/quasardashboard/web/ApiExceptionHandler.java
   - backend/quasar-dashboard-backend/src/test/java/de/jentsch/quasardashboard/ListApiTest.java
 aktualisiert: 2026-10-21
@@ -14,12 +15,28 @@ tags: [rest, vertrag, api]
 
 Die einzige Verbindung zwischen Frontend und Backend: eine Superset-ähnliche JSON-API unter
 `/api/v1`. Das [Mock-Backend](../entitaeten/mock-backend.md) definiert sie, das
-[Spring-Boot-Backend](../entitaeten/spring-boot-backend.md) setzt sie um. Die vollständige Referenz
-steht in [referenz/rest-api.md](../../docs/developer-guide/referenz/rest-api.md).
+[Spring-Boot-Backend](../entitaeten/spring-boot-backend.md) setzt sie um. Wer ein eigenes Backend
+baut, findet die Regeln in [Entwicklerhandbuch, Kap. 11](../../docs/developer-guide/11-backend-anbindung.md),
+die vollständige Endpunktliste in [referenz/rest-api.md](../../docs/developer-guide/referenz/rest-api.md).
+Die Abfragesemantik von `POST /chart/data` steht auf der Seite [Query-Engine](query-engine.md).
+
+## Allgemeine Regeln
+
+- Basis-URL `{baseUrl}{apiPrefix}`, Standard `/api/v1`; JSON als `application/json; charset=utf-8`.
+- Keine Cookies, kein CSRF: der Client sendet mit `credentials: 'omit'`, Anmeldung läuft über Header
+  (z. B. `Authorization`). Bei anderem Origin muss CORS diese Header erlauben.
+- `params`, `position_json`, `json_metadata` und `query_context` sind **JSON-Objekte**, keine
+  Strings (Superset nutzt Strings).
+- Einzelobjekt: `{"id": 1, "result": {…}}`. POST und PUT liefern das **vollständige** Objekt zurück.
+- Liste: `{"count": 42, "ids": […], "result": […]}`; `count` ist die Gesamtzahl vor der Paginierung.
+- Zeitwerte in Abfrageergebnissen sind **Epoch-Millisekunden (UTC)**; `changed_on` ist ein
+  ISO-String mit Millisekunden.
+
+Quelle: [Kap. 11, Allgemeine Regeln](../../docs/developer-guide/11-backend-anbindung.md).
 
 ## Ressourcen
 
-| Ressource   | Endpunkte (Auswahl)                                                                                                  | Schreibbar |
+| Ressource   | Endpunkte                                                                                                            | Schreibbar |
 | ----------- | -------------------------------------------------------------------------------------------------------------------- | ---------- |
 | Datenbanken | `GET /database/`, `GET /database/{id}`                                                                               | nein       |
 | Datasets    | `GET /dataset/`, `GET /dataset/{id}`, `GET /dataset/{id}/column/{name}/values`                                       | nein       |
@@ -30,29 +47,75 @@ steht in [referenz/rest-api.md](../../docs/developer-guide/referenz/rest-api.md)
 Datenbanken und Datasets sind über REST nur lesbar, wie bei Superset (BE-16). Eine Host-Anwendung
 registriert sie im Code oder per Migration.
 
+### Verhalten, das ein Backend einhalten muss
+
+| Endpunkt                                   | Erwartung                                                                                                                                                                                         |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /dataset/`                            | Einträge **ohne** `columns`/`metrics`, dafür mit `column_count`                                                                                                                                   |
+| `GET /dataset/{id}/column/{col}/values`    | eindeutige Werte aufsteigend, ohne `null`; `search` (enthält, ohne Groß-/Kleinschreibung), `limit`, `filters` (JSON-Array von `QueryFilter`, für kaskadierende Filter); Antwort `{result, count}` |
+| `POST /chart/` mit `dashboards: [id]`      | Chart anlegen **und** unten im Dashboard mit Standardgröße anfügen ([Dashboard-Layout](dashboard-layout.md))                                                                                      |
+| `DELETE /chart/{id}`                       | Chart löschen und aus allen Dashboards entfernen                                                                                                                                                  |
+| `GET /dashboard/{idOrSlug}` und `…/charts` | per ID **oder** Slug; der Client lädt beide parallel                                                                                                                                              |
+| `PUT /dashboard/{id}`                      | vollständiges Layout, Metadaten und Eigenschaften                                                                                                                                                 |
+| `PUT /dashboard/{id}/filters`              | ersetzt nur `native_filter_configuration` ([Native Filter](native-filter.md))                                                                                                                     |
+| `DELETE /dashboard/{id}`                   | Dashboard löschen, Charts bleiben                                                                                                                                                                 |
+
+Validierung: `slice_name` 1–250 Zeichen, `dashboard_title` 1–500, `slug` passt auf
+`^[a-z0-9-]{1,255}$` und ist eindeutig (sonst 409).
+
 ## Listen
 
 Listen nehmen URL-kodiertes JSON im Parameter `q` (Superset nutzt Rison):
-`{"filters":[{"col","opr","value"}],"order_column","order_direction","page","page_size"}`.
-Operatoren `eq`, `neq`, `ct`, `sw`, `gt`, `lt`, `in`; `ct`/`sw` ignorieren Groß-/Kleinschreibung,
-Text sortiert ohne Beachtung der Schreibung, `NULL` zuletzt, Gleichstände nach `id`. `page_size`
-höchstens 100. Antwort: `{"count", "ids", "result"}`
-([ListApiTest](../../backend/quasar-dashboard-backend/src/test/java/de/jentsch/quasardashboard/ListApiTest.java)).
+
+```json
+{
+  "filters": [{ "col": "slice_name", "opr": "ct", "value": "revenue" }],
+  "order_column": "changed_on",
+  "order_direction": "desc",
+  "page": 0,
+  "page_size": 25
+}
+```
+
+- Operatoren `eq`, `neq`, `ct`, `sw`, `gt`, `lt`, `in`; `ct`/`sw` ignorieren Groß-/Kleinschreibung.
+- Text sortiert ohne Beachtung der Schreibung, `NULL` zuletzt, Gleichstände nach `id`.
+- `page` beginnt bei 0, `page_size` höchstens 100
+  ([ListApiTest](../../backend/quasar-dashboard-backend/src/test/java/de/jentsch/quasardashboard/ListApiTest.java)).
+
+Vom Client tatsächlich genutzt werden diese Filter: Datasets `table_name` (`ct`) und `database`
+(`eq`), Charts `slice_name` (`ct`), `viz_type` (`eq`), `datasource_id` (`eq`), Dashboards
+`dashboard_title` (`ct`) und `published` (`eq`).
 
 ## Fehler
 
-| Status | Wann                                  | Körper                                                 |
-| ------ | ------------------------------------- | ------------------------------------------------------ |
-| 400    | ungültiger Body oder Parameter        | `{"message": "…"}` oder `{"message": {"feld": ["…"]}}` |
-| 404    | Ressource fehlt                       | `{"message": "Chart not found"}`                       |
-| 409    | Slug eines Dashboards schon vergeben  | `{"message": {"slug": ["Slug already exists."]}}`      |
-| 422    | semantisch ungültige Abfrage          | Fehler mit `error_type`, z. B. `INVALID_COLUMN_ERROR`  |
-| 500    | Datenbankfehler / unerwarteter Fehler | `GENERIC_DB_ENGINE_ERROR` / `GENERIC_BACKEND_ERROR`    |
+| Status | Wann                                | Körper (beide Backends)                                                      | Anzeige im Client              |
+| ------ | ----------------------------------- | ---------------------------------------------------------------------------- | ------------------------------ |
+| 400    | ungültiges `q` oder ungültiger Body | `{"message": "…"}` oder Feldfehler `{"message": {"feld": ["…"]}}`            | Validierungsmeldung            |
+| 404    | Ressource fehlt                     | `{"message": "Chart not found"}`                                             | „nicht gefunden“               |
+| 409    | Slug schon vergeben                 | `{"message": {"slug": ["Slug already exists."]}}`                            | Konfliktmeldung                |
+| 422    | semantisch ungültige Abfrage        | `{"message": "…", "errors": [{"message", "error_type", "level", "extra"}]}`  | Fehlerkarte mit Server-Meldung |
+| 500    | Datenbank- oder unerwarteter Fehler | wie 422, `error_type` `GENERIC_DB_ENGINE_ERROR` bzw. `GENERIC_BACKEND_ERROR` | „Serverfehler (500)“ + Retry   |
 
-Das Fehlerformat gilt nur für die eigenen Controller (BE-17). Ein Fehler, der kein
+Das Feld `errors` gibt es nur bei 422 und 500. Kapitel 11 stellt es als allgemeines Fehlerformat dar
+und nennt Feldfehler für 400/422, siehe
+[Widersprüche, W-02](../analysen/widersprueche.md). Belege:
+[util.ts](../../packages/mock-backend/src/handlers/util.ts),
+[ApiExceptionHandler.java](../../backend/quasar-dashboard-backend/src/main/java/de/jentsch/quasardashboard/web/ApiExceptionHandler.java).
+
+Im Java-Backend gilt das Fehlerformat nur für die eigenen Controller (BE-17). Ein Fehler, der kein
 `RuntimeException` ist (etwa `NoClassDefFoundError`), erreicht die Fehlerbehandlung nicht und
 erscheint als Spring-Standardantwort `{"timestamp","status","error","path"}`, siehe
 [Entwicklungsumgebung](entwicklungsumgebung.md#jar-datei-im-laufenden-betrieb-ersetzt).
+
+## Möglichkeiten der Anbindung
+
+| Szenario                         | Vorgehen                                                                             |
+| -------------------------------- | ------------------------------------------------------------------------------------ |
+| Java / Spring Boot               | fertige Bibliothek: [Spring-Boot-Backend](../entitaeten/spring-boot-backend.md)      |
+| eigenes Backend (Node, Python …) | Vertrag umsetzen, Mock-Engine als Spezifikation und [Orakel](orakel-tests.md) nutzen |
+| echtes Apache Superset           | Proxy, der übersetzt, siehe [Superset](../entitaeten/superset.md)                    |
+| andere BI-API                    | Adapter-Backend, das auf diesen Vertrag abbildet                                     |
+| Prototyp ohne Backend            | Mock-Backend im Browser                                                              |
 
 ## Siehe auch
 
@@ -60,3 +123,4 @@ erscheint als Spring-Standardantwort `{"timestamp","status","error","path"}`, si
 - [Dashboard-Layout](dashboard-layout.md)
 - [Native Filter](native-filter.md)
 - [Superset](../entitaeten/superset.md)
+- [Quelle: Kap. 11](../quellen/entwicklerhandbuch-backend-anbindung.md)

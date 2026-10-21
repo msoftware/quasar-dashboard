@@ -4,6 +4,7 @@ quellen:
   - packages/mock-backend/src/shared/time-range.ts
   - backend/quasar-dashboard-backend/src/main/java/de/jentsch/quasardashboard/time/TimeRange.java
   - docs/DECISIONS.md (ADR-007, ADR-008, ADR-009)
+  - docs/developer-guide/11-backend-anbindung.md
   - docs/developer-guide/02-architektur.md (2.1)
 aktualisiert: 2026-10-21
 tags: [zeit, query-engine, gemeinsam]
@@ -19,7 +20,10 @@ der Bibliothek (Vorschau im Zeitbereichs-Picker) und im Java-Backend.
 
 - `No filter`, leer oder `null`: kein Filter
 - `Last day|week|month|quarter|year`
-- `Last <n> <einheit>`, `Next <n> <einheit>`
+- `Last <n> <einheit>`, `Next <n> <einheit>`; Einheiten `second(s)`, `minute(s)`, `hour(s)`,
+  `day(s)`, `week(s)`, `month(s)`, `quarter(s)`, `year(s)` und Kürzel wie `s`, `min`, `h`, `d`, `w`,
+  `y`. Kapitel 11 des Entwicklerhandbuchs nennt Quartale und Kürzel nicht, der Code akzeptiert sie
+  ([time-range.ts](../../packages/mock-backend/src/shared/time-range.ts)).
 - `<since> : <until>`; jede Seite ist ISO-8601, `today`, `now`, `<n> <einheit> ago`,
   `<n> <einheit> later` oder leer (offen)
 
@@ -35,6 +39,10 @@ mit `since > until` ist ungültig ([ADR-008](../../docs/DECISIONS.md),
 | Mock-Backend | `packages/mock-backend/src/shared/time-range.ts` (Original)                                    |
 | Bibliothek   | bettet dieselbe Datei beim Build ein, einzige erlaubte Abhängigkeit zum Mock-Backend (ADR-007) |
 | Java-Backend | `TimeRange.java`, Nachbau mit identischer Grammatik, geprüft von `TimeRangeTest` (40 Fälle)    |
+
+Kapitel 11 empfiehlt eigenen Backends, dieselbe abhängigkeitsfreie Datei zu übernehmen, damit
+Vorschau und Server nie auseinanderlaufen. Das Java-Backend kann TypeScript nicht nutzen und baut
+die Grammatik deshalb nach.
 
 ## Das „jetzt“
 

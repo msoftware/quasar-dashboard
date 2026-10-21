@@ -2,6 +2,7 @@
 typ: konzept
 quellen:
   - docs/DECISIONS.md (ADR-008, ADR-026)
+  - docs/developer-guide/11-backend-anbindung.md
   - docs/backend-handbuch/01-ueberblick.md
   - docs/backend-handbuch/14-architekturentscheidungen.md (BE-03, BE-07 … BE-12)
   - backend/quasar-dashboard-backend/src/main/java/de/jentsch/quasardashboard/query/QueryCompiler.java
@@ -35,6 +36,71 @@ flowchart LR
 
 Im Java-Backend wird daraus **ein** parametrisiertes SQL-Statement
 ([ADR-026](../../docs/DECISIONS.md)).
+
+## Verarbeitung je Abfrage
+
+Nach [Entwicklerhandbuch, Kap. 11](../../docs/developer-guide/11-backend-anbindung.md), gilt für
+beide Implementierungen:
+
+1. **Zeitfilter:** Ist `time_range` nicht `No filter`, wird auf `granularity` (sonst die
+   `main_dttm_col` des Datasets) mit `[since, until)` gefiltert. Hat das Dataset keine zeitliche
+   Spalte, landet ein Eintrag mit Grund `no_temporal_column` in `rejected_filters`.
+2. **Filter**, UND-verknüpft, 17 Operatoren:
+
+   | Gruppe         | Operatoren                                                     |
+   | -------------- | -------------------------------------------------------------- |
+   | Vergleich      | `==`, `!=`, `>`, `<`, `>=`, `<=`                               |
+   | Mengen         | `IN`, `NOT IN`                                                 |
+   | Muster         | `LIKE`, `NOT LIKE` (`%`, `_`), `ILIKE`, `NOT ILIKE`            |
+   | NULL, Boolesch | `IS NULL`, `IS NOT NULL`, `IS TRUE`, `IS FALSE`                |
+   | Zeit           | `TEMPORAL_RANGE` (Wert ist ein [Zeitbereich](zeitbereiche.md)) |
+
+   Unbekannte Operatoren oder Spalten ergeben 422.
+
+3. **Zeitraster:** `time_grain` (`PT1S` … `P1Y`) schneidet die erste zeitliche Spalte in `columns`
+   auf den Periodenbeginn in UTC ab; Wochen beginnen montags.
+4. **Aggregation** mit SQL-NULL-Semantik: `COUNT(*)` zählt Zeilen, `COUNT(col)` Nicht-NULL-Werte,
+   `SUM`/`AVG`/`MIN`/`MAX` nur über numerische Spalten (sonst 422), leere Menge → `null`. Ohne
+   `columns` entsteht eine Gesamtzeile, `metrics: null` liefert Rohzeilen.
+5. **Series-Limit:** nur die Top-N-Serien; die Rangmetrik wird über alle Zeilen einer Serie
+   berechnet, nicht als Summe der Einzelwerte.
+6. **Sortierung** nach Spalten, Metrik-Labels oder Metrik-Objekten, `NULL` zuletzt.
+7. **Paginierung:** `row_offset`, dann `row_limit` (0 … 50 000).
+
+### Metriken
+
+- Ein **String** ist der `metric_name` einer gespeicherten Metrik. Ihr `expression` wertet der
+  Server aus; der Client sendet nie SQL.
+- Ein **Objekt** ist eine Ad-hoc-Metrik `SIMPLE` mit `aggregate` (`COUNT`, `COUNT_DISTINCT`, `SUM`,
+  `AVG`, `MIN`, `MAX`) und `column` (`null` nur für `COUNT(*)`).
+- Die Ergebnisspalte heißt wie das Label (`metric_name` bzw. `label`); Labels sind je Abfrage
+  eindeutig.
+
+### Antwort
+
+```json
+{
+  "colnames": ["order_date", "region", "SUM(revenue)"],
+  "coltypes": [2, 1, 0],
+  "rowcount": 24,
+  "data": [{ "order_date": 1735689600000, "region": "EMEA", "SUM(revenue)": 182340.5 }],
+  "applied_filters": [{ "column": "region" }],
+  "rejected_filters": [],
+  "from_dttm": 1704067200000,
+  "to_dttm": 1735689600000,
+  "query": "SELECT …",
+  "is_cached": false,
+  "queried_dttm": "…"
+}
+```
+
+- `coltypes`: `0` numerisch, `1` Text, `2` zeitlich, `3` boolesch; Metriken sind `0`.
+- Eine Antwort je `QueryObject`, in derselben Reihenfolge. Pivot-Tabellen schicken vier und mehr.
+- `result_type`: `full` liefert aggregierte Daten mit `rowcount` = gelieferte Zeilen; `samples`
+  Rohzeilen (Metriken ignoriert) mit `rowcount` = Gesamtzahl vor der Paginierung; `query` nur das
+  SQL mit `data: []`.
+- **CSV** (`result_format: "csv"`): RFC 4180 mit Komma und CRLF, Kopfzeile aus `colnames`, Zeiten als
+  ISO-8601, bei mehreren Abfragen nur die erste. Das UTF-8-BOM setzt der Client.
 
 ## Festgelegte Semantik (ADR-008)
 

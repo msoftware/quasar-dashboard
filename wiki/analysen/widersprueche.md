@@ -3,6 +3,7 @@ typ: analyse
 quellen:
   - docs/DECISIONS.md
   - docs/developer-guide/02-architektur.md
+  - docs/developer-guide/11-backend-anbindung.md
   - packages/dashboard/vite.config.ts
 aktualisiert: 2026-10-21
 tags: [pflege, widersprueche]
@@ -16,7 +17,19 @@ Einträge wandern nach unten.
 
 ## Offen
 
-_Keine._
+### W-02 Fehlerformat: wann gibt es `errors[]`?
+
+| Quelle                                                                                                                                   | Aussage                                                                                                        |
+| ---------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| [Entwicklerhandbuch, Kap. 11](../../docs/developer-guide/11-backend-anbindung.md)                                                        | Fehlerformat `{message, errors: [{message, error_type, level}]}`; Feldfehler (400/422) als Objekt in `message` |
+| [util.ts](../../packages/mock-backend/src/handlers/util.ts) (Mock)                                                                       | 400, 404, 409: nur `message`; 422 und 500: `message` (String) plus `errors`                                    |
+| [ApiExceptionHandler.java](../../backend/quasar-dashboard-backend/src/main/java/de/jentsch/quasardashboard/web/ApiExceptionHandler.java) | wie das Mock-Backend; `errors` fehlt bei 400/404/409 (`NON_NULL`)                                              |
+
+**Befund:** Beide Backends stimmen überein, das Kapitel ist ungenau. `errors` gibt es nur bei 422
+und 500; Feldfehler als Objekt in `message` kommen bei 400 und 409 vor, nie bei 422.
+
+**Vorschlag:** Abschnitt „Fehlerformat“ in Kapitel 11 präzisieren. Gefunden beim Ingest von
+Kapitel 11 am 2026-10-21.
 
 ## Erledigt
 

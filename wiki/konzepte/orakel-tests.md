@@ -5,6 +5,7 @@ quellen:
   - docs/backend-handbuch/01-ueberblick.md (1.7)
   - docs/backend-handbuch/09-testen.md
   - README.md
+  - docs/developer-guide/11-backend-anbindung.md
 aktualisiert: 2026-10-21
 tags: [tests, backend, mock-backend]
 ---
@@ -36,6 +37,18 @@ eingebettet, ohne Docker.
   ([ADR-026](../../docs/DECISIONS.md)).
 - Gespeicherte Metriken sind im Java-Backend SQL, in der Referenz eine eigene Ausdruckssprache
   (BE-10). Beide müssen für die Fixtures dasselbe Ergebnis liefern.
+
+## Für eigene Backends
+
+Das Muster funktioniert in jeder Sprache: dieselben `QueryObject`s an das eigene Backend und an die
+Referenz schicken und vergleichen ([Entwicklerhandbuch, Kap. 11](../../docs/developer-guide/11-backend-anbindung.md)).
+
+```ts
+import { createDb, executeQuery } from '@jentsch/mock-backend'
+
+const db = createDb()
+const expected = executeQuery(db.datasets.get(1)!, db.rows(1), query, db.now())
+```
 
 ## Wann neu exportieren
 

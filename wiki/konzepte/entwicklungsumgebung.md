@@ -5,6 +5,8 @@ quellen:
   - docs/backend-handbuch/12-am-backend-entwickeln.md
   - docs/backend-handbuch/14-architekturentscheidungen.md (BE-22)
   - apps/demo/quasar.config.ts
+  - backend/quasar-dashboard-backend-demo/src/main/resources/application.yml
+  - docs/developer-guide/11-backend-anbindung.md
 aktualisiert: 2026-10-21
 tags: [entwicklung, ports, proxy]
 ---
@@ -33,7 +35,8 @@ als Cross-Origin, und schreibende Anfragen bekämen sonst 403
 ([quasar.config.ts](../../apps/demo/quasar.config.ts)).
 
 Ohne Proxy (`VITE_API_BASE_URL`) braucht das Backend den Origin des Frontends in
-`quasar-dashboard.cors.allowed-origins`. Die Demo erlaubt nur `http://localhost:9000`. Läuft das
+`quasar-dashboard.cors.allowed-origins`. Die Demo erlaubt `http://localhost:9000` und `http://127.0.0.1:9000`
+(`application.yml` der Demo). Läuft das
 Frontend auf 9001, antwortet jede API-Anfrage mit 403 (Gespräch, 2026-10-21).
 
 ## PowerShell

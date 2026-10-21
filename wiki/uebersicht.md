@@ -50,9 +50,10 @@ flowchart LR
 
 ## Wo es hakt
 
-- [Widersprüche](analysen/widersprueche.md) und [Bekannte Probleme](analysen/bekannte-probleme.md):
-  derzeit nichts offen. Die erledigten Einträge erklären, warum Cache, Slug-Prüfung und
-  `JsonMapper`-Ersatz so gebaut sind.
+- [Widersprüche](analysen/widersprueche.md): W-02, Kapitel 11 des Entwicklerhandbuchs beschreibt das
+  Fehlerformat ungenauer, als beide Backends es umsetzen.
+- [Bekannte Probleme](analysen/bekannte-probleme.md): derzeit nichts offen. Die erledigten Einträge
+  erklären, warum Cache, Slug-Prüfung und `JsonMapper`-Ersatz so gebaut sind.
 - Noch nicht eingelesen: Benutzerhandbuch, die meisten Kapitel des Entwickler- und
   Backend-Handbuchs, `CHANGELOG.md`, `IMPLEMENTATION_REPORT.md`, die README des Reporting-Service.
   Vorschläge für die nächsten Ingests stehen im [Log](log.md).

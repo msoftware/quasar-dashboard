@@ -43,3 +43,26 @@ extern, und der `JsonMapper`-Ersatz der Backend-Auto-Konfiguration funktioniert.
 [Dashboard-Bibliothek](entitaeten/dashboard-bibliothek.md),
 [Spring-Boot-Backend](entitaeten/spring-boot-backend.md), [Teststrategie](konzepte/teststrategie.md)
 (501 Tests), [ADRs](quellen/decisions.md), [Übersicht](uebersicht.md), Index.
+
+## [2026-10-21] ingest | Entwicklerhandbuch, Kapitel 11 „Backend-Anbindung“
+
+Quelle: [Entwicklerhandbuch: Backend-Anbindung](quellen/entwicklerhandbuch-backend-anbindung.md).
+Alle prüfbaren Aussagen am Code abgeglichen (Mock-Backend und Java-Backend).
+
+Aktualisiert: [REST-Vertrag](konzepte/rest-vertrag.md) (Regeln, Pflichtverhalten der Endpunkte,
+Fehlertabelle, Anbindungswege), [Query-Engine](konzepte/query-engine.md) (sieben
+Verarbeitungsschritte, Operatoren, Metriken, Antwortformat, CSV),
+[Zeitbereiche](konzepte/zeitbereiche.md) (alle Einheiten), [Orakel-Tests](konzepte/orakel-tests.md)
+(`executeQuery` für eigene Backends), [Superset](entitaeten/superset.md) (Proxy-Übersetzungen),
+[Entwicklungsumgebung](konzepte/entwicklungsumgebung.md), Index.
+
+Befunde:
+
+- **W-02 (neu):** Kapitel 11 beschreibt `errors[]` als allgemeines Fehlerformat und Feldfehler für
+  400/422. Beide Backends liefern `errors` nur bei 422 und 500, Feldfehler bei 400 und 409.
+- **Korrektur im Wiki:** Die Demo erlaubt als CORS-Origins `localhost:9000` **und**
+  `127.0.0.1:9000`; die Seite Entwicklungsumgebung nannte nur `localhost`.
+- **Lücke in der Quelle:** Quartale und Einheiten-Kürzel fehlen in der Zeitbereichstabelle.
+
+Nächster Vorschlag: `docs/developer-guide/referenz/rest-api.md` (vervollständigt die Endpunkte)
+oder `docs/backend-handbuch/06-query-engine.md` (SQL-Übersetzung im Detail).

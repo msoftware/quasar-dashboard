@@ -4,6 +4,7 @@ quellen:
   - docs/developer-guide/02-architektur.md (2.7)
   - docs/backend-handbuch/01-ueberblick.md (1.2)
   - docs/DECISIONS.md (ADR-008)
+  - docs/developer-guide/11-backend-anbindung.md
 aktualisiert: 2026-10-21
 tags: [extern, vorbild]
 ---
@@ -32,8 +33,24 @@ ist kein Superset-Client, sondern übernimmt dessen Datenmodell und Semantik dor
 | SQL Lab, freies SQL       | ja                   | nein, der Client schickt nie SQL |
 | Asynchrone Abfragen       | ja                   | nein, der Vertrag ist synchron   |
 
-Quelle: [Backend-Handbuch 1.2](../../docs/backend-handbuch/01-ueberblick.md). Für ein echtes
-Superset beschreibt Kapitel 11 des Entwicklerhandbuchs einen Proxy-Ansatz.
+Quelle: [Backend-Handbuch 1.2](../../docs/backend-handbuch/01-ueberblick.md).
+
+## Anbindung an ein echtes Superset
+
+Die Bibliothek kann mit Superset arbeiten, wenn ein schlanker Proxy übersetzt
+([Entwicklerhandbuch, Kap. 11](../../docs/developer-guide/11-backend-anbindung.md)):
+
+| Thema                                                       | Übersetzung                                                                             |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `q`                                                         | JSON → Rison (Superset akzeptiert meist auch JSON)                                      |
+| `params`, `position_json`, `json_metadata`, `query_context` | Objekte ↔ JSON-Strings                                                                  |
+| `position_json`                                             | Raster (`items` + `layout`) ↔ Supersets Baum (`ROOT_ID`, `GRID_ID`, `ROW-…`, `CHART-…`) |
+| Anmeldung                                                   | Login/JWT und CSRF-Token im Proxy ergänzen                                              |
+| `PUT /dashboard/{id}/filters`                               | in `json_metadata.native_filter_configuration` übersetzen                               |
+| Ad-hoc-Metriken                                             | kompatibel (`expressionType: 'SIMPLE'`)                                                 |
+
+Der aufwendigste Teil ist das Layout: Superset speichert einen Komponentenbaum, dieses Projekt ein
+flaches Raster ([Dashboard-Layout](../konzepte/dashboard-layout.md)).
 
 ## Siehe auch
 
