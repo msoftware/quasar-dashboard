@@ -49,8 +49,8 @@ flowchart LR
 ## Qualität
 
 - Kompiliert mit `-Xlint:all -Werror` (BE-20).
-- Tests auf H2 und eingebettetem PostgreSQL 18 (BE-19), 85 Orakel-Fälle aus dem Mock-Backend.
-- Stand 2026-10-21: 501 Tests, Abdeckung 99,9 % der Anweisungen und 99 % der Zweige (Commits
+- Tests auf H2 und eingebettetem PostgreSQL 18 (BE-19), 86 Orakel-Fälle aus dem Mock-Backend.
+- Stand 2026-10-21: 503 Tests, Abdeckung 99,9 % der Anweisungen und 99 % der Zweige (Commits
   `3cdddde`, `409349c`, [Backend-Handbuch Kap. 9](../../docs/backend-handbuch/09-testen.md)).
 
 ## Bekannte Punkte

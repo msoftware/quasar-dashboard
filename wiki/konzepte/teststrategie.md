@@ -20,7 +20,7 @@ Welche Testarten es gibt, wo sie laufen und was sie absichern. Alle Ergebnisse l
 | Unit (Bibliothek) | Vitest-Projekt `unit`            | Node, `msw/node`                   | API-Client, Stores, reine Viz-Funktionen, Utils                 |
 | Komponenten       | Vitest-Projekt `browser`         | Chromium, MSW-Worker               | Komponenten, Screenshot-Baselines aller Viz-Typen (hell/dunkel) |
 | E2E               | Playwright mit `@msw/playwright` | Demo auf Port 9010                 | E-01 … E-20, axe-Prüfungen, visuelle Regression, NFR-4-Timing   |
-| Backend           | JUnit 5, MockMvc                 | H2 und eingebettetes PostgreSQL 18 | jeden Endpunkt, Zeitbereiche, SQL-Erzeugung, 85 Orakel-Fälle    |
+| Backend           | JUnit 5, MockMvc                 | H2 und eingebettetes PostgreSQL 18 | jeden Endpunkt, Zeitbereiche, SQL-Erzeugung, 86 Orakel-Fälle    |
 
 ## Bemerkenswerte Entscheidungen
 
@@ -35,7 +35,7 @@ Welche Testarten es gibt, wo sie laufen und was sie absichern. Alle Ergebnisse l
 
 ## Backend in Zahlen
 
-Stand 2026-10-21: 501 Tests, davon 85 Orakel-Fälle je Datenbank. Abdeckung der Bibliothek 99,9 %
+Stand 2026-10-21: 503 Tests, davon 86 Orakel-Fälle je Datenbank. Abdeckung der Bibliothek 99,9 %
 der Anweisungen und 99 % der Zweige. Der Build bricht unter 90 % Zeilen- oder 80 % Zweigabdeckung
 ab ([Kap. 9](../../docs/backend-handbuch/09-testen.md), Commits `3cdddde`, `409349c`).
 

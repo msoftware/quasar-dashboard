@@ -26,7 +26,7 @@ flowchart LR
   lib -->|REST /api/v1| api{{REST-Vertrag}}
   api --> mock[Mock-Backend<br/>TypeScript, im Browser]
   api --> java[Spring-Boot-Backend<br/>Java, SQL]
-  mock -. Orakel: 85 Fälle .-> java
+  mock -. Orakel: 86 Fälle .-> java
 ```
 
 ## Die tragenden Ideen
@@ -50,9 +50,9 @@ flowchart LR
 
 ## Wo es hakt
 
-- [Bekannte Probleme](analysen/bekannte-probleme.md): P-04, Referenz und Java-Backend lösen einen
-  Gleichstand im Rang des Series-Limits unterschiedlich auf (selten, per Versuch belegt).
-- [Widersprüche](analysen/widersprueche.md): derzeit nichts offen.
+- [Widersprüche](analysen/widersprueche.md) und [Bekannte Probleme](analysen/bekannte-probleme.md):
+  derzeit nichts offen. Die erledigten Einträge erklären, warum Cache, Slug-Prüfung,
+  `JsonMapper`-Ersatz und Serien-Rang so gebaut sind und wo die Doku nachgebessert wurde.
 - Noch nicht eingelesen: Benutzerhandbuch, die meisten Kapitel des Entwickler- und
   Backend-Handbuchs, `CHANGELOG.md`, `IMPLEMENTATION_REPORT.md`, die README des Reporting-Service.
   Vorschläge für die nächsten Ingests stehen im [Log](log.md).

@@ -10,7 +10,7 @@ Pflege: [CLAUDE.md](CLAUDE.md). Verlauf: [Log](log.md). Externe Quellen ablegen:
 | -------------------------------------------------- | ----------------------------------------------------------------- |
 | [Übersicht](uebersicht.md)                         | Das Projekt in einem Bild: Teile, tragende Ideen, offene Punkte   |
 | [Widersprüche](analysen/widersprueche.md)          | Wo Quellen sich oder dem Code widersprechen (0 offen, 4 erledigt) |
-| [Bekannte Probleme](analysen/bekannte-probleme.md) | Gefundene Fehler mit Stand: 1 offen (P-04), 3 erledigt            |
+| [Bekannte Probleme](analysen/bekannte-probleme.md) | Gefundene Fehler mit Stand: 0 offen, 4 erledigt                   |
 
 ## Entitäten
 
@@ -31,7 +31,7 @@ Pflege: [CLAUDE.md](CLAUDE.md). Verlauf: [Log](log.md). Externe Quellen ablegen:
 | [Query-Engine](konzepte/query-engine.md)                 | Verarbeitungsschritte, Antwortformat, SQL-Übersetzung im Java-Backend, Unterschiede zur Referenz |
 | [Zeitbereiche](konzepte/zeitbereiche.md)                 | Grammatik, Anker, aufgelöste Beispiele, eine Grammatik an drei Orten                             |
 | [Determinismus](konzepte/determinismus.md)               | festes „jetzt“, Seed, UTC, Testmodus; Cache auf der Systemuhr                                    |
-| [Orakel-Tests](konzepte/orakel-tests.md)                 | 85 exportierte Fälle sichern Gleichheit der Backends                                             |
+| [Orakel-Tests](konzepte/orakel-tests.md)                 | 86 exportierte Fälle sichern Gleichheit der Backends                                             |
 | [Dashboard-Layout](konzepte/dashboard-layout.md)         | `position_json`, `json_metadata`, Verknüpfung Chart ↔ Dashboard                                  |
 | [Native Filter](konzepte/native-filter.md)               | Filterkonfiguration, Wirkung auf Charts, Spaltenwerte                                            |
 | [Viz-Plugins](konzepte/viz-plugins.md)                   | Plugin-Bestandteile, Datenfluss, eigene Viz-Typen                                                |

@@ -16,33 +16,37 @@ bleiben als Wissen stehen: Sie erklären, warum der Code so aussieht, wie er aus
 
 ## Offen
 
-### P-04 Series-Limit: Gleichstand im Rang wird unterschiedlich aufgelöst
+_Keine._
+
+## Erledigt
+
+### P-04 Series-Limit: Gleichstand im Rang wurde unterschiedlich aufgelöst
 
 - **Wo:** Referenz `packages/mock-backend/src/engine/aggregate.ts` (Schritt 5) gegenüber Java
   `QueryCompiler` (Unterabfrage `qd_top`).
-- **Was:** Haben zwei Serien denselben Rangwert, behält Java die mit dem kleineren Serienwert
-  (`ORDER BY <rang> DESC NULLS LAST, 1 ASC NULLS LAST`). Die Referenz vergleicht dagegen den
+- **Was:** Hatten zwei Serien denselben Rangwert, behielt Java die mit dem kleineren Serienwert
+  (`ORDER BY <rang> DESC NULLS LAST, 1 ASC NULLS LAST`). Die Referenz verglich dagegen den
   **JSON-Text** der Serienwerte (`compareValues(a.key, b.key)` mit `key = JSON.stringify([...])`),
   also Strings nach Codepoints.
 - **Beleg:** Versuch mit der Referenz-Engine am 2026-10-21, `series_limit: 1`, gleicher `COUNT` je
   Serie:
 
-  | Serienwerte          | Referenz behält                   | Java behält |
+  | Serienwerte          | Referenz behielt                  | Java behält |
   | -------------------- | --------------------------------- | ----------- |
   | Zahlen `9` und `10`  | `10`, weil `"[10]" < "[9]"`       | `9`         |
   | Texte `"A"`, `"A B"` | `"A B"`, weil Leerzeichen `<` `"` | `"A"`       |
 
-  Bei Texten ohne solche Präfixfälle stimmen beide überein.
+  Bei Texten ohne solche Präfixfälle stimmten beide überein.
 
 - **Auswirkung:** gering, nur bei exakt gleichem Rang an der Grenze des Limits. Die
-  [Orakel-Tests](../konzepte/orakel-tests.md) enthalten offenbar keinen solchen Fall.
+  [Orakel-Tests](../konzepte/orakel-tests.md) enthielten keinen solchen Fall.
   [Backend-Handbuch 6.8](../../docs/backend-handbuch/06-query-engine.md) beschreibt das
   Java-Verhalten („bei Gleichstand gewinnt der kleinere Serienwert“).
-- **Lösungsidee:** Die Referenz vergleicht die Serienwerte elementweise mit `compareValues` statt den
-  JSON-Text, `NULL` zuletzt wie `NULLS LAST`. Danach Fixtures neu exportieren und einen Orakel-Fall
-  mit Gleichstand ergänzen. Das ist eine Vertragsänderung und läuft deshalb über das Mock-Backend.
-
-## Erledigt
+- **Behoben:** Commit `ca4446d`. Die Referenz vergleicht die Serienwerte elementweise mit
+  `compareNullable` (Werte statt Text, `NULL` zuletzt). Von 208 probeweise geprüften
+  Series-Limit-Abfragen auf den Beispieldaten änderten sich 6, alle mit Zahlen als Serienwerten; die
+  85 bestehenden Orakel-Fälle blieben gleich. Ein neuer Orakel-Fall und ein Unit-Test im Mock-Backend
+  halten die Regel fest; ADR-008 und Kapitel 11 nennen sie.
 
 ### P-01 `JsonMapper`-Ersatz der Auto-Konfiguration startete nicht
 

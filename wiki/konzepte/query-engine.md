@@ -157,8 +157,8 @@ Boolesch aus `true`/`false`, `"true"`/`"false"` und `1`/`0`; sonst 422.
 
 - Das Series-Limit wird ein `JOIN` auf die Unterabfrage `qd_top` mit den Top-N-Serien;
   `IS NOT DISTINCT FROM` lässt auch eine `NULL`-Serie zu. Bei gleichem Rang gewinnt der kleinere
-  Serienwert (`ORDER BY <rang> DESC, 1 ASC`). Die Referenz löst diesen Gleichstand anders auf, siehe
-  [Bekannte Probleme, P-04](../analysen/bekannte-probleme.md).
+  Serienwert (`ORDER BY <rang> DESC, 1 ASC`), `NULL` zuletzt. Die Referenz macht es seit Commit
+  `ca4446d` genauso ([Bekannte Probleme, P-04](../analysen/bekannte-probleme.md)).
 - Aggregierte Abfragen: erst die `orderby`-Einträge, dann alle Gruppierungsspalten aufsteigend als
   Tie-Breaker, immer `NULLS LAST`. Rohdaten nur nach Dataset-Spalten (sonst 422
   `INVALID_ORDERBY_ERROR`); ohne `orderby` entscheidet die Datenbank.

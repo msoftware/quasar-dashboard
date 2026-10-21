@@ -33,7 +33,7 @@ REST-Vertrags. Ordner: `packages/mock-backend`.
 - **Unit- und Komponententests** der Bibliothek (`msw/node` bzw. Worker im Browser).
 - **E2E-Tests**: `@msw/playwright` beantwortet Anfragen im Node-Prozess mit einer frischen DB je
   Test (ADR-010).
-- **Orakel für das Java-Backend**: `export:backend-fixtures` exportiert Beispieldaten und 85
+- **Orakel für das Java-Backend**: `export:backend-fixtures` exportiert Beispieldaten und 86
   Abfragefälle samt Ergebnis nach `backend/`.
 
 ## Festgelegte Semantik

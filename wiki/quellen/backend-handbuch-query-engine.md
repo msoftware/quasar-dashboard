@@ -41,9 +41,9 @@ Datei: [docs/backend-handbuch/06-query-engine.md](../../docs/backend-handbuch/06
   Verständnis unerheblich.
 - **Nicht genannt:** Ein `TEMPORAL_RANGE` mit einem Wert, der kein String ist, wirkt im Java-Backend
   wie `No filter` (`IS NOT NULL`).
-- **Abweichung zur Referenz (P-04):** „Bei Gleichstand gewinnt der kleinere Serienwert“ gilt für Java.
-  Die Referenz vergleicht den JSON-Text der Serienwerte und behält bei Zahlen `10` vor `9`. Per Versuch
-  belegt, siehe [Bekannte Probleme](../analysen/bekannte-probleme.md).
+- **Abweichung zur Referenz (P-04):** „Bei Gleichstand gewinnt der kleinere Serienwert“ galt nur für
+  Java; die Referenz verglich den JSON-Text der Serienwerte. Behoben in `ca4446d`, siehe
+  [Bekannte Probleme](../analysen/bekannte-probleme.md).
 
 ## Betroffene Wiki-Seiten
 

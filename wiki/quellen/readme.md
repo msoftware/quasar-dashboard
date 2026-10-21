@@ -25,7 +25,7 @@ Datei: [README.md](../../README.md)
   `VITE_MOCK_API=false QD_API_PROXY=http://localhost:8080 pnpm dev`. Der Dev-Server leitet `/api`
   weiter, CORS ist dann unnötig.
 - Tests: Vitest in zwei Projekten (`unit` in Node, `browser` in Chromium), Playwright-E2E auf
-  Port 9010 mit `@msw/playwright`, JUnit im Backend mit 85 Orakel-Fällen auf H2 und PostgreSQL 18.
+  Port 9010 mit `@msw/playwright`, JUnit im Backend mit 86 Orakel-Fällen auf H2 und PostgreSQL 18.
 - Repository-Regeln: Bibliothek importiert nie aus `apps/` oder dem Mock-Backend (Ausnahme
   Zeitbereiche), keine hartcodierten UI-Texte, das Mock-Backend ist die Spezifikation des
   REST-Vertrags, Conventional Commits.

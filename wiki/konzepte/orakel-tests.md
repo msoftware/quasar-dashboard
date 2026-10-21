@@ -20,7 +20,7 @@ ausgibt, gilt als richtig (BE-02).
 
 ```mermaid
 flowchart LR
-  mb[Mock-Backend<br/>Query-Engine] -->|pnpm --filter @jentsch/mock-backend<br/>export:backend-fixtures| fx[Fixtures in backend/<br/>Beispieldaten + 85 Fälle]
+  mb[Mock-Backend<br/>Query-Engine] -->|pnpm --filter @jentsch/mock-backend<br/>export:backend-fixtures| fx[Fixtures in backend/<br/>Beispieldaten + 86 Fälle]
   fx --> h2[OracleTest<br/>H2]
   fx --> pg[PostgresOracleTest<br/>PostgreSQL 18 eingebettet]
 ```
@@ -49,6 +49,14 @@ import { createDb, executeQuery } from '@jentsch/mock-backend'
 const db = createDb()
 const expected = executeQuery(db.datasets.get(1)!, db.rows(1), query, db.now())
 ```
+
+## Gleichstände im Series-Limit
+
+Seit Commit `ca4446d` lösen beide Backends einen Gleichstand im Rang gleich auf: der kleinere
+Serienwert gewinnt, `NULL` zuletzt. Der Fall „series limit breaks rank ties by the series value“
+(Umsätze nach `region` und `quantity`, die Mengen 2 und 14 teilen sich Rang 2) hält die Regel fest
+und wird in exakter Reihenfolge verglichen. Vorher wich die Referenz ab, siehe
+[Bekannte Probleme, P-04](../analysen/bekannte-probleme.md).
 
 ## Wann neu exportieren
 

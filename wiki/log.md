@@ -121,3 +121,12 @@ Befunde:
 
 Nächster Vorschlag: `docs/backend-handbuch/13-implementierungsdetails.md` oder
 `docs/developer-guide/09-native-filter-und-refresh.md`.
+
+## [2026-10-21] lint | P-04 erledigt
+
+Die Referenz-Engine löst Gleichstände im Series-Limit jetzt wie das Java-Backend auf (Commit
+`ca4446d`): Werte statt JSON-Text, `NULL` zuletzt. Neuer Orakel-Fall, damit 86 Fälle je Datenbank
+und 503 Backend-Tests. Aktualisiert: [Bekannte Probleme](analysen/bekannte-probleme.md),
+[Orakel-Tests](konzepte/orakel-tests.md), [Query-Engine](konzepte/query-engine.md),
+[Teststrategie](konzepte/teststrategie.md), [Spring-Boot-Backend](entitaeten/spring-boot-backend.md),
+[Mock-Backend](entitaeten/mock-backend.md), Quellenseiten, [Übersicht](uebersicht.md), Index.

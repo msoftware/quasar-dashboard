@@ -38,7 +38,7 @@ Datei: [docs/DECISIONS.md](../../docs/DECISIONS.md)
   dasselbe Intervall rechnen.
 - **ADR-024**: `VizType` ist offen (`BuiltinVizType | string`), eigene Viz-Typen brauchen keinen Cast.
 - **ADR-026**: Das Java-Backend übersetzt `QueryObject` in ein SQL-Statement, sortiert Text binär,
-  löst Gleichstände über Gruppenschlüssel auf und wird gegen 85 Orakel-Fälle getestet.
+  löst Gleichstände über Gruppenschlüssel auf und wird gegen 86 Orakel-Fälle getestet.
 
 ## Auffälligkeiten
 
