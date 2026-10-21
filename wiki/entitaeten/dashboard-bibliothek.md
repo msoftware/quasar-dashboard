@@ -48,8 +48,8 @@ ist `VizType` offen, und Slots erlauben eigene Aktionen ohne Fork
 - Peers: `vue`, `quasar`, `pinia`, `vue-i18n`, `echarts`, optional `vue-router`.
 - Reguläre Abhängigkeiten: `vue-echarts`, `grid-layout-plus`, `markdown-it`, `dompurify`. Gebündelt
   werden `grid-layout-plus`, `markdown-it` und `dompurify`; `vue-echarts` bleibt extern
-  ([vite.config.ts](../../packages/dashboard/vite.config.ts)). ADR-021 sagt dazu etwas anderes, siehe
-  [Widersprüche, W-01](../analysen/widersprueche.md).
+  ([vite.config.ts](../../packages/dashboard/vite.config.ts)). ADR-021 sagte bis 2026-10-21 etwas
+  anderes ([Widersprüche, W-01](../analysen/widersprueche.md)).
 - `dist/style.css` enthält alle Styles. `size-check` erlaubt höchstens 250 kB gzip für
   `dist/index.js`, aktuell etwa 161 kB.
 - Viz-Komponenten sind `defineAsyncComponent` und landen in eigenen Chunks (ADR-012).

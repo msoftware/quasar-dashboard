@@ -42,8 +42,8 @@ Datei: [docs/DECISIONS.md](../../docs/DECISIONS.md)
 
 ## Auffälligkeiten
 
-- ADR-021 nennt `vue-echarts` als gebündelte Abhängigkeit. Der Build hält es extern, siehe
-  [Widersprüche, W-01](../analysen/widersprueche.md).
+- ADR-021 nannte `vue-echarts` als gebündelte Abhängigkeit, der Build hält es aber extern. Korrigiert in
+  `409349c` ([Widersprüche, W-01](../analysen/widersprueche.md)).
 
 ## Betroffene Wiki-Seiten
 

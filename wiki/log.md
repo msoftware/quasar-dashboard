@@ -34,3 +34,12 @@ Vorschläge für die nächsten Ingests, nach Nutzen geordnet:
    [Native Filter](konzepte/native-filter.md).
 4. `CHANGELOG.md` und `docs/IMPLEMENTATION_REPORT.md`: Zeitachse und Stand der Umsetzung.
 5. `docs/benutzerhandbuch/`: die Sicht der Anwender.
+
+## [2026-10-21] lint | W-01 und P-01 erledigt
+
+Beide Befunde des ersten Ingests sind behoben (Commit `409349c`): ADR-021 nennt `vue-echarts` jetzt
+extern, und der `JsonMapper`-Ersatz der Backend-Auto-Konfiguration funktioniert. Aktualisiert:
+[Widersprüche](analysen/widersprueche.md), [Bekannte Probleme](analysen/bekannte-probleme.md),
+[Dashboard-Bibliothek](entitaeten/dashboard-bibliothek.md),
+[Spring-Boot-Backend](entitaeten/spring-boot-backend.md), [Teststrategie](konzepte/teststrategie.md)
+(501 Tests), [ADRs](quellen/decisions.md), [Übersicht](uebersicht.md), Index.

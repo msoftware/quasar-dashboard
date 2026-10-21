@@ -16,22 +16,23 @@ Einträge wandern nach unten.
 
 ## Offen
 
-### W-01 `vue-echarts`: gebündelt oder extern?
-
-| Quelle                                                                       | Aussage                                                                                         |
-| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| [DECISIONS.md, ADR-021](../../docs/DECISIONS.md)                             | `vue-echarts`, `grid-layout-plus`, `markdown-it`, DOMPurify werden in `dist/index.js` gebündelt |
-| [Entwicklerhandbuch 2.9](../../docs/developer-guide/02-architektur.md)       | Peers und `vue-echarts` bleiben extern, der Rest wird gebündelt                                 |
-| [packages/dashboard/vite.config.ts](../../packages/dashboard/vite.config.ts) | `vue-echarts` steht in `rollupOptions.external`                                                 |
-
-**Befund:** Der Code bestätigt das Entwicklerhandbuch. ADR-021 ist an dieser Stelle veraltet.
-`vue-echarts` ist eine reguläre Abhängigkeit in `package.json`, wird also beim Host mitinstalliert.
-
-**Vorschlag:** ADR-021 korrigieren (eine Zeile). Gefunden beim ersten Ingest am 2026-10-21.
+_Keine._
 
 ## Erledigt
 
-_Noch keine._
+### W-01 `vue-echarts`: gebündelt oder extern?
+
+| Quelle                                                                       | Aussage                                                                                          |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| [DECISIONS.md, ADR-021](../../docs/DECISIONS.md)                             | (vor der Korrektur) `vue-echarts`, `grid-layout-plus`, `markdown-it`, DOMPurify werden gebündelt |
+| [Entwicklerhandbuch 2.9](../../docs/developer-guide/02-architektur.md)       | Peers und `vue-echarts` bleiben extern, der Rest wird gebündelt                                  |
+| [packages/dashboard/vite.config.ts](../../packages/dashboard/vite.config.ts) | `vue-echarts` steht in `rollupOptions.external`                                                  |
+
+**Befund:** Der Code bestätigte das Entwicklerhandbuch. ADR-021 war an dieser Stelle veraltet.
+`vue-echarts` ist eine reguläre Abhängigkeit in `package.json`, wird also beim Host mitinstalliert.
+
+**Aufgelöst:** ADR-021 korrigiert in Commit `409349c`; es nennt `vue-echarts` jetzt extern. Gefunden
+beim ersten Ingest am 2026-10-21.
 
 ## Siehe auch
 

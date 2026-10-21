@@ -50,10 +50,9 @@ flowchart LR
 
 ## Wo es hakt
 
-- [Widersprüche](analysen/widersprueche.md): ADR-021 und der Build sind sich bei `vue-echarts`
-  uneinig.
-- [Bekannte Probleme](analysen/bekannte-probleme.md): der `JsonMapper`-Ersatz der
-  Backend-Auto-Konfiguration ist wirkungslos.
+- [Widersprüche](analysen/widersprueche.md) und [Bekannte Probleme](analysen/bekannte-probleme.md):
+  derzeit nichts offen. Die erledigten Einträge erklären, warum Cache, Slug-Prüfung und
+  `JsonMapper`-Ersatz so gebaut sind.
 - Noch nicht eingelesen: Benutzerhandbuch, die meisten Kapitel des Entwickler- und
   Backend-Handbuchs, `CHANGELOG.md`, `IMPLEMENTATION_REPORT.md`, die README des Reporting-Service.
   Vorschläge für die nächsten Ingests stehen im [Log](log.md).

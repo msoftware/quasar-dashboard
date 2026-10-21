@@ -35,9 +35,9 @@ Welche Testarten es gibt, wo sie laufen und was sie absichern. Alle Ergebnisse l
 
 ## Backend in Zahlen
 
-Stand 2026-10-21: 500 Tests, davon 85 Orakel-Fälle je Datenbank. Abdeckung der Bibliothek 99,9 %
+Stand 2026-10-21: 501 Tests, davon 85 Orakel-Fälle je Datenbank. Abdeckung der Bibliothek 99,9 %
 der Anweisungen und 99 % der Zweige. Der Build bricht unter 90 % Zeilen- oder 80 % Zweigabdeckung
-ab ([Kap. 9](../../docs/backend-handbuch/09-testen.md), Commit `3cdddde`).
+ab ([Kap. 9](../../docs/backend-handbuch/09-testen.md), Commits `3cdddde`, `409349c`).
 
 ## Siehe auch
 

@@ -50,13 +50,13 @@ flowchart LR
 
 - Kompiliert mit `-Xlint:all -Werror` (BE-20).
 - Tests auf H2 und eingebettetem PostgreSQL 18 (BE-19), 85 Orakel-Fälle aus dem Mock-Backend.
-- Stand 2026-10-21: 500 Tests, Abdeckung 99,9 % der Anweisungen und 99 % der Zweige (Commit
-  `3cdddde`, [Backend-Handbuch Kap. 9](../../docs/backend-handbuch/09-testen.md)).
+- Stand 2026-10-21: 501 Tests, Abdeckung 99,9 % der Anweisungen und 99 % der Zweige (Commits
+  `3cdddde`, `409349c`, [Backend-Handbuch Kap. 9](../../docs/backend-handbuch/09-testen.md)).
 
 ## Bekannte Punkte
 
-Siehe [Bekannte Probleme](../analysen/bekannte-probleme.md), unter anderem der nicht funktionierende
-`JsonMapper`-Ersatz der Auto-Konfiguration.
+Derzeit keine offenen. Behobene Fehler mit Hintergrund (Cache mit `fixed-now`, Slug-Konflikt,
+`JsonMapper`-Ersatz) stehen in [Bekannte Probleme](../analysen/bekannte-probleme.md).
 
 ## Siehe auch
 

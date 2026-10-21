@@ -14,23 +14,27 @@ bleiben als Wissen stehen: Sie erklären, warum der Code so aussieht, wie er aus
 
 ## Offen
 
-### P-01 `JsonMapper`-Ersatz der Auto-Konfiguration startet nicht
+_Keine._
 
-- **Wo:** `QuasarDashboardAutoConfiguration.quasarDashboardJsonMapper`
+## Erledigt
+
+### P-01 `JsonMapper`-Ersatz der Auto-Konfiguration startete nicht
+
+- **Wo:** `QuasarDashboardAutoConfiguration`, Bean `quasarDashboardJsonMapper`
   ([Datei](../../backend/quasar-dashboard-backend/src/main/java/de/jentsch/quasardashboard/autoconfigure/QuasarDashboardAutoConfiguration.java)).
-- **Was:** Die Bean fragt per `ObjectProvider<JsonMapper>` nach dem `JsonMapper` der Anwendung und
-  will sonst einen eigenen bauen. Hat die Anwendung keinen (keine Jackson-Auto-Konfiguration),
-  findet der Provider nur die Bean selbst. Der Kontextstart scheitert mit „Requested bean is
+- **Was:** Die Bean fragte per `ObjectProvider<JsonMapper>` nach dem `JsonMapper` der Anwendung und
+  wollte sonst einen eigenen bauen. Hat die Anwendung keinen (keine Jackson-Auto-Konfiguration),
+  fand der Provider nur die Bean selbst. Der Kontextstart scheiterte mit „Requested bean is
   currently in creation“.
-- **Auswirkung:** gering, Spring Boot bringt Jackson normalerweise mit. Der vorgesehene Ersatz greift
+- **Auswirkung:** gering, Spring Boot bringt Jackson normalerweise mit. Der vorgesehene Ersatz griff
   aber nie.
 - **Gefunden:** 2026-10-21 beim Ausbau der Tests (Gespräch; Commit `3cdddde` enthält deshalb keinen
   Test dafür).
-- **Lösungsidee:** zwei Bean-Methoden mit demselben Bean-Namen: eine mit `@ConditionalOnBean(JsonMapper.class)`
-  übernimmt den der Anwendung, eine mit `@ConditionalOnMissingBean(JsonMapper.class)` baut einen
-  eigenen.
-
-## Erledigt
+- **Behoben:** Commit `409349c`. Zwei Bean-Methoden mit demselben Bean-Namen: eine mit
+  `@ConditionalOnBean(JsonMapper.class)` übernimmt den `JsonMapper` der Anwendung, eine mit
+  `@ConditionalOnMissingBean(JsonMapper.class)` baut einen eigenen. Eine eigene Bean
+  `quasarDashboardJsonMapper` der Anwendung hat weiter Vorrang. `AutoConfigurationTest` prüft alle
+  drei Fälle.
 
 ### P-02 Cache lief mit `fixed-now` nie ab
 
