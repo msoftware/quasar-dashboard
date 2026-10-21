@@ -191,3 +191,22 @@ begrenzt die angebotenen Elternfilter, der Dialog entfernt unbrauchbare beim Spe
 [Bekannte Probleme](analysen/bekannte-probleme.md), [Native Filter](konzepte/native-filter.md),
 [Quelle Kap. 9](quellen/entwicklerhandbuch-native-filter-und-refresh.md), [Übersicht](uebersicht.md),
 Index.
+
+## [2026-10-21] ingest | Entwicklerhandbuch, Kapitel 8 „Visualisierungen“
+
+Quelle: [Entwicklerhandbuch: Visualisierungen](quellen/entwicklerhandbuch-visualisierungen.md)
+(vier Dateien). Abgeglichen mit `types/viz.ts`, `viz/registry.ts`, `viz/echarts.ts`, `keys.ts`,
+`utils/colors.ts`, `utils/grid.ts`, `viz/shared/chart-options.ts`, `TableChart.vue`, `PieChart.vue`
+und den genannten Testdateien.
+
+Neu geschrieben: [Viz-Plugins](konzepte/viz-plugins.md) (Schnittstelle, Lebenszyklus, Typ- und
+Dataset-Wechsel, Registry, die acht Typen, Zahlenformate, Regeln für Autoren, Wege A und B); damit
+ist der offene Punkt der Seite erledigt. Aktualisiert: Index, Übersicht.
+
+Befunde:
+
+- **W-06 (neu):** „Eigenen Typ erstellen“ nennt für eingebaute Typen `VizType` statt
+  `BuiltinVizType` und die Namensregel ohne die Grenze von 64 Zeichen.
+- Hinweis ohne Eintrag: die Unit-Test-Vorlage nutzt `fixtureResult`, das es so nicht gibt.
+
+Nächster Vorschlag: `docs/developer-guide/06-stores.md` oder das Benutzerhandbuch.

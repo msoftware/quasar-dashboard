@@ -9,7 +9,7 @@ Pflege: [CLAUDE.md](CLAUDE.md). Verlauf: [Log](log.md). Externe Quellen ablegen:
 | Seite                                              | Zusammenfassung                                                   |
 | -------------------------------------------------- | ----------------------------------------------------------------- |
 | [Übersicht](uebersicht.md)                         | Das Projekt in einem Bild: Teile, tragende Ideen, offene Punkte   |
-| [Widersprüche](analysen/widersprueche.md)          | Wo Quellen sich oder dem Code widersprechen (0 offen, 5 erledigt) |
+| [Widersprüche](analysen/widersprueche.md)          | Wo Quellen sich oder dem Code widersprechen (1 offen, 5 erledigt) |
 | [Bekannte Probleme](analysen/bekannte-probleme.md) | Gefundene Fehler mit Stand: 0 offen, 5 erledigt                   |
 
 ## Entitäten
@@ -35,7 +35,7 @@ Pflege: [CLAUDE.md](CLAUDE.md). Verlauf: [Log](log.md). Externe Quellen ablegen:
 | [Dashboard-Layout](konzepte/dashboard-layout.md)         | `position_json`, `json_metadata`, Verknüpfung Chart ↔ Dashboard                                  |
 | [Native Filter](konzepte/native-filter.md)               | Filtertypen, Konfiguration, Anwenden, Wirkung auf Charts, Kaskaden, URL                          |
 | [Auto-Refresh](konzepte/auto-refresh.md)                 | Intervalle, Taktung, Ausnahmen, CSV-Export aus Dashboards                                        |
-| [Viz-Plugins](konzepte/viz-plugins.md)                   | Plugin-Bestandteile, Datenfluss, eigene Viz-Typen                                                |
+| [Viz-Plugins](konzepte/viz-plugins.md)                   | Schnittstelle, Lebenszyklus, Registry, die acht Typen, Zahlenformate, eigene Typen               |
 | [Ergebnis-Cache](konzepte/ergebnis-cache.md)             | LRU mit TTL im Java-Backend, Simulation im Mock-Backend                                          |
 | [Metadaten-Speicher](konzepte/metadaten-speicher.md)     | Tabellen `qd_*`, `MetadataStore`, Repositories, Zustand pro Instanz                              |
 | [Entwicklungsumgebung](konzepte/entwicklungsumgebung.md) | Ports, Dev-Proxy, CORS, Stolperfallen wie das überschriebene JAR                                 |
@@ -49,6 +49,7 @@ Pflege: [CLAUDE.md](CLAUDE.md). Verlauf: [Log](log.md). Externe Quellen ablegen:
 | [README](quellen/readme.md)                                                                              | `README.md`                                                             |
 | [ADRs](quellen/decisions.md)                                                                             | `docs/DECISIONS.md` (ADR-001 … ADR-026)                                 |
 | [Entwicklerhandbuch: Architektur](quellen/entwicklerhandbuch-architektur.md)                             | `docs/developer-guide/02-architektur.md`                                |
+| [Entwicklerhandbuch: Visualisierungen](quellen/entwicklerhandbuch-visualisierungen.md)                   | `docs/developer-guide/08-visualisierungen/` (4 Dateien)                 |
 | [Entwicklerhandbuch: Backend-Anbindung](quellen/entwicklerhandbuch-backend-anbindung.md)                 | `docs/developer-guide/11-backend-anbindung.md`                          |
 | [Entwicklerhandbuch: Native Filter und Refresh](quellen/entwicklerhandbuch-native-filter-und-refresh.md) | `docs/developer-guide/09-native-filter-und-refresh.md`                  |
 | [Referenz REST-API](quellen/referenz-rest-api.md)                                                        | `docs/developer-guide/referenz/rest-api.md`                             |

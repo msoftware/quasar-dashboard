@@ -50,10 +50,9 @@ flowchart LR
 
 ## Wo es hakt
 
-- [Widersprüche](analysen/widersprueche.md) und [Bekannte Probleme](analysen/bekannte-probleme.md):
-  derzeit nichts offen. Die erledigten Einträge erklären, warum Cache, Slug-Prüfung,
-  `JsonMapper`-Ersatz, Serien-Rang und Kaskaden-Filter so gebaut sind und wo die Doku nachgebessert
-  wurde.
+- [Widersprüche](analysen/widersprueche.md): W-06, die Anleitung „Eigenen Typ erstellen“ nennt eine
+  veraltete Typliste und lässt die Längengrenze der Typnamen weg.
+- [Bekannte Probleme](analysen/bekannte-probleme.md): derzeit nichts offen.
 - Noch nicht eingelesen: Benutzerhandbuch, die meisten Kapitel des Entwickler- und
   Backend-Handbuchs, `CHANGELOG.md`, `IMPLEMENTATION_REPORT.md`, die README des Reporting-Service.
   Vorschläge für die nächsten Ingests stehen im [Log](log.md).
