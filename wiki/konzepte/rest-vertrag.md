@@ -1,6 +1,7 @@
 ---
 typ: konzept
 quellen:
+  - docs/backend-handbuch/13-implementierungsdetails.md (13.2)
   - docs/developer-guide/11-backend-anbindung.md
   - docs/developer-guide/referenz/rest-api.md
   - packages/mock-backend/src/handlers
@@ -79,6 +80,15 @@ Request- und Antworttypen ([Referenz](../../docs/developer-guide/referenz/rest-a
 
 Validierung: `slice_name` 1–250 Zeichen, `dashboard_title` 1–500, `slug` passt auf
 `^[a-z0-9-]{1,255}$` und ist eindeutig (sonst 409).
+
+### Robustheit der Schnittstelle (Java-Backend)
+
+- Der `Content-Type` eines Bodys spielt keine Rolle, auch `text/plain` funktioniert (wie in der
+  Referenz). Leere oder ungültige Bodys ergeben `400 "Request body must be valid JSON"`.
+- IDs, die keine positive Ganzzahl sind (`/chart/abc`, `/chart/0`), ergeben **404**, nicht 400.
+- Listen und Anlegen funktionieren mit und ohne Schrägstrich am Ende.
+
+Quelle: [Backend-Handbuch 13.2](../../docs/backend-handbuch/13-implementierungsdetails.md).
 
 ## Listen
 

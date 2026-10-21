@@ -1,6 +1,7 @@
 ---
 typ: konzept
 quellen:
+  - docs/backend-handbuch/13-implementierungsdetails.md (13.3, 13.4)
   - docs/DECISIONS.md (ADR-008, ADR-026)
   - docs/developer-guide/11-backend-anbindung.md
   - docs/backend-handbuch/01-ueberblick.md
@@ -110,6 +111,16 @@ Details in [Backend-Handbuch, Kap. 6](../../docs/backend-handbuch/06-query-engin
 `QueryObject` (Struktur), `QueryCompiler` (Prüfung gegen das Dataset, SQL), `QueryExecutor`
 (Ausführung, Wertabbildung), `ResultCache`.
 
+### Validierung in zwei Stufen
+
+| Stufe    | Wo                                                                                    | Fehler | Verhalten                             |
+| -------- | ------------------------------------------------------------------------------------- | ------ | ------------------------------------- |
+| Umschlag | `ChartDataService.validate` (`datasource`, `queries`, `result_format`, `result_type`) | 400    | sammelt alle Feldfehler, wirft einmal |
+| Abfrage  | `QueryObject.parse`, `QueryCompiler.compile`                                          | 422    | bricht beim ersten Fehler ab          |
+
+Auch strukturelle Fehler in einem `QueryObject` (`"columns" must be an array`) ergeben 422, wie in
+der Referenz ([Kap. 13.3](../../docs/backend-handbuch/13-implementierungsdetails.md)).
+
 ### Grundprinzip
 
 - **Bezeichner** kommen nur aus den Dataset-Metadaten, werden vorher geprüft und gequotet.
@@ -118,6 +129,21 @@ Details in [Backend-Handbuch, Kap. 6](../../docs/backend-handbuch/06-query-engin
 - Interne Aliase: `qd_c0` (Spalten), `qd_m0` (Metriken), `qd_h0` (versteckte Metriken), `qd_s0` und
   `qd_top` (Top-N-Unterabfrage). Sortiert wird über Positionen (`ORDER BY 2 DESC`).
 - Fehler bis zur SQL-Erzeugung ergeben 422, bevor die Datenbank etwas sieht.
+
+### Innenleben
+
+- `QueryCompiler.compile` erzeugt je Aufruf eine Instanz mit `dataset`, `dialect` und `now`, ohne
+  weiteren Zustand.
+- Der **`Where`-Sammler** hält die Bedingungen, die angewendeten Filter, die abgelehnten Filter
+  (`no_temporal_column`, `not_in_datasource`) und die Schnittmenge der Zeitgrenzen für
+  `from_dttm`/`to_dttm`. Reihenfolge: Zeitbereich der Abfrage, `TEMPORAL_RANGE`-Filter, übrige
+  Filter.
+- Unmögliche Bedingungen werden `1=0` (`IN []`, `IS TRUE` auf Nicht-Boolean, Vergleich mit `null`),
+  `NOT IN []` wird `IS NOT NULL`; das SQL bleibt immer gültig.
+- **Ergebnisnamen** entstehen nicht im SQL, sondern aus der `Output`-Liste von `CompiledQuery` (Name,
+  `type_generic`, versteckt ja/nein). Metrik-Labels dürfen dadurch beliebige Zeichen enthalten.
+- Die Top-N-Unterabfrage nutzt dieselben `WHERE`-Bedingungen; ihre Parameter erscheinen deshalb
+  zweimal.
 
 ### Abfragearten
 

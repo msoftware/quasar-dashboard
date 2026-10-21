@@ -1,6 +1,7 @@
 ---
 typ: konzept
 quellen:
+  - docs/backend-handbuch/13-implementierungsdetails.md (13.7, 13.9)
   - docs/DECISIONS.md (ADR-008, ADR-018)
   - docs/backend-handbuch/01-ueberblick.md (1.6)
   - backend/quasar-dashboard-backend/src/main/java/de/jentsch/quasardashboard/dashboard/Positions.java
@@ -56,6 +57,17 @@ speichert die UI sofort über `PUT /dashboard/{id}/filters`, alle anderen Eigens
 `DashboardGrid.vue` ist die einzige Komponente, die `grid-layout-plus` importiert. Jede Drag- oder
 Resize-Aktion ist ein Undo-Schritt, Kacheln lassen sich per Tastatur verschieben, unter 600 px
 Viewport-Breite werden sie gestapelt (ADR-018).
+
+## Speicherung im Java-Backend
+
+- `DashboardRepository` leitet `charts` bei jedem Lesen aus `position_json` ab und schreibt
+  `qd_dashboard_chart` bei jedem Speichern komplett neu (`DELETE` und `INSERT` je Chart).
+- `qd_dashboard_chart.chart_id` hat keinen Fremdschlüssel, weil `position_json` auf gelöschte
+  Charts zeigen kann; `dashboard_id` kaskadiert.
+- Teil-Updates mischen `json_metadata` flach: Schlüssel aus dem Body ersetzen gleichnamige
+  vollständig. `params.viz_type` wird bei jedem Schreiben eines Charts auf `viz_type` gesetzt.
+
+Mehr: [Metadaten-Speicher](metadaten-speicher.md), [Kap. 13.9](../../docs/backend-handbuch/13-implementierungsdetails.md).
 
 ## Siehe auch
 

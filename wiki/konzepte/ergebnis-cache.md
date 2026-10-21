@@ -1,6 +1,7 @@
 ---
 typ: konzept
 quellen:
+  - docs/backend-handbuch/13-implementierungsdetails.md (13.6)
   - docs/DECISIONS.md (ADR-008, ADR-026)
   - docs/backend-handbuch/14-architekturentscheidungen.md (BE-13)
   - docs/backend-handbuch/06-query-engine.md (6.11)
@@ -32,6 +33,15 @@ die Datenbank nicht bei jedem Aufruf erneut belasten.
 
 Quellen: [ADR-026](../../docs/DECISIONS.md),
 [ChartDataService.java](../../backend/quasar-dashboard-backend/src/main/java/de/jentsch/quasardashboard/service/ChartDataService.java).
+
+### Umsetzung
+
+`ResultCache` ist eine `LinkedHashMap` mit `accessOrder = true` und überschriebenem
+`removeEldestEntry` (LRU), alle Methoden `synchronized`. Abgelaufene Einträge verschwinden erst beim
+nächsten `get`, es gibt keinen Hintergrund-Thread. Ein Treffer ist eine Kopie mit `is_cached: true`,
+`queried_dttm` bleibt der Zeitpunkt der ursprünglichen Ausführung. `force: true` überspringt nur das
+Lesen, das neue Ergebnis ersetzt den Eintrag. `clear()` leert alles, etwa nach einem ETL-Lauf
+([Kap. 13.6](../../docs/backend-handbuch/13-implementierungsdetails.md)).
 
 ## Mock-Backend
 

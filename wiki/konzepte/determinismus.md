@@ -1,6 +1,7 @@
 ---
 typ: konzept
 quellen:
+  - docs/backend-handbuch/13-implementierungsdetails.md (13.9, 13.10)
   - README.md (Tests)
   - docs/DECISIONS.md (ADR-008, ADR-009, ADR-022)
   - docs/backend-handbuch/14-architekturentscheidungen.md (BE-11, BE-20)
@@ -33,6 +34,8 @@ Lebensdauer der Cache-Einträge misst das Java-Backend dagegen mit der **Systemu
 
 ## Folgen
 
+- `changed_on` kommt aus `quasarDashboardClock`. Mit `fixed-now` tragen deshalb alle Änderungen
+  denselben Zeitstempel ([Kap. 13.9](../../docs/backend-handbuch/13-implementierungsdetails.md)).
 - Die Beispieldaten enden am 2026-06-30. Wer `fixed-now` leert, sieht bei „Last week“ leere Charts.
 - Mock-Backend und Java-Backend zeigen in der Demo dieselben Zahlen, weil beide denselben Seed und
   dasselbe „jetzt“ nutzen.

@@ -130,3 +130,25 @@ und 503 Backend-Tests. Aktualisiert: [Bekannte Probleme](analysen/bekannte-probl
 [Orakel-Tests](konzepte/orakel-tests.md), [Query-Engine](konzepte/query-engine.md),
 [Teststrategie](konzepte/teststrategie.md), [Spring-Boot-Backend](entitaeten/spring-boot-backend.md),
 [Mock-Backend](entitaeten/mock-backend.md), Quellenseiten, [Übersicht](uebersicht.md), Index.
+
+## [2026-10-21] ingest | Backend-Handbuch, Kapitel 13 „Implementierungsdetails“
+
+Quelle: [Backend-Handbuch: Implementierungsdetails](quellen/backend-handbuch-implementierungsdetails.md).
+Abgeglichen mit Auto-Konfiguration, Controllern, `ApiExceptionHandler`, Dialekten, `QueryResult`,
+`DatasetService` und `schema.sql`.
+
+Neu: [Metadaten-Speicher](konzepte/metadaten-speicher.md) (Schema, `MetadataStore`, Repositories,
+Zustand pro Instanz). Aktualisiert: [Spring-Boot-Backend](entitaeten/spring-boot-backend.md)
+(Verdrahtung, HTTP-Schicht), [Query-Engine](konzepte/query-engine.md) (zwei Validierungsstufen,
+Innenleben des Compilers), [REST-Vertrag](konzepte/rest-vertrag.md) (Robustheit: `Content-Type`,
+404 bei ungültigen IDs, Schrägstrich), [Ergebnis-Cache](konzepte/ergebnis-cache.md) (Umsetzung),
+[Dashboard-Layout](konzepte/dashboard-layout.md) (Speicherung),
+[Determinismus](konzepte/determinismus.md) (`changed_on` mit `fixed-now`), Index, Übersicht.
+
+Befund:
+
+- **W-05 (neu):** 13.1 beschreibt den `JsonMapper`-Ersatz wie vor Commit `409349c`; 13.2 nennt
+  `errors` in der Tabelle der Antwort-Hüllen für alle Fehler.
+
+Nächster Vorschlag: `docs/developer-guide/09-native-filter-und-refresh.md` (offene Punkte bei Native
+Filter) oder `docs/developer-guide/08-visualisierungen/` (Viz-Plugins).

@@ -1,6 +1,7 @@
 ---
 typ: entitaet
 quellen:
+  - docs/backend-handbuch/13-implementierungsdetails.md
   - docs/backend-handbuch/01-ueberblick.md
   - docs/backend-handbuch/14-architekturentscheidungen.md
   - docs/DECISIONS.md (ADR-026)
@@ -45,6 +46,42 @@ flowchart LR
 - **Keine Sicherheitsschicht** (BE-14): Anmeldung und Rechte regelt Spring Security der Host-App.
 - Metadaten (`qd_*`) und Analysedaten können in getrennten Datenbanken liegen
   (`AnalyticsDataSourceProvider`).
+
+## Verdrahtung
+
+Die Bibliothek nutzt **kein Component Scanning**. `QuasarDashboardAutoConfiguration` erzeugt alles
+über `@Bean`-Methoden mit Konstruktor-Injektion, Controller kommen per `@Import` hinzu; ihr Pfad ist
+der Platzhalter `${quasar-dashboard.api-prefix:/api/v1}`. Repositories, Services, Compiler und
+Executor tragen keine Spring-Annotationen und lassen sich ohne Kontext testen
+([Kap. 13.1](../../docs/backend-handbuch/13-implementierungsdetails.md)).
+
+- Ersetzbare Beans sind `@ConditionalOnMissingBean`; Uhr und `JsonMapper` werden **per Name**
+  (`quasarDashboardClock`, `quasarDashboardJsonMapper`) und `@Qualifier` gebunden, damit eine
+  gleichartige Bean der Anwendung nicht versehentlich greift.
+- Fehlt ein `PlatformTransactionManager`, nimmt die Bibliothek einen `DataSourceTransactionManager`.
+  Fehlt ein `JsonMapper`, legt sie einen eigenen an (seit `409349c` über zwei bedingte
+  Bean-Methoden).
+- Eigene `SqlDialect`-Beans mit `@Order` kommen vor die eingebauten.
+- CORS entsteht nur, wenn `quasar-dashboard.cors.allowed-origins` gesetzt ist.
+- Kein `@Transactional`: Transaktionen laufen sichtbar über `TransactionTemplate` (BE-15). Die
+  Validierung läuft davor; einen gleichzeitig vergebenen Slug fängt `DashboardService.writing` ab
+  und meldet 409.
+
+## HTTP-Schicht
+
+- Bodies kommen als `String` und werden selbst geparst: der `Content-Type` ist egal (auch
+  `text/plain`), und es gibt keine Spring-Fehler in fremdem Format.
+- IDs kommen als `String`: alles außer positiven Ganzzahlen ergibt **404**, nicht 400; Dashboards
+  versuchen zuerst eine ID, dann einen Slug.
+- Listen und Anlegen sind mit und ohne Schrägstrich am Ende gemappt (`/chart/` und `/chart`).
+- Antwort-Hüllen sind Records in `web/Responses` (`Single`, `Page`, `Result`, `ColumnValues`,
+  `Message`, `Error`). CSV-Dateinamen stehen in `Content-Disposition`, Nicht-ASCII nach RFC 6266.
+
+## Interna im Detail
+
+[Metadaten-Speicher](../konzepte/metadaten-speicher.md) (Schema, Repositories, Zustand),
+[Query-Engine](../konzepte/query-engine.md) (Compiler und Wertabbildung),
+[Ergebnis-Cache](../konzepte/ergebnis-cache.md).
 
 ## Qualität
 
