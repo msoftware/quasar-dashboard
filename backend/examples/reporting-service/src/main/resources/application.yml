@@ -1,0 +1,33 @@
+spring:
+  datasource:
+    # metadata (qd_* tables) and the application's own tables
+    url: jdbc:h2:mem:app;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ''
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # keys of the identity provider (fetched on the first request)
+          jwk-set-uri: https://idp.example.com/realms/bi/protocol/openid-connect/certs
+          # "roles": ["EDITOR"] in the token → ROLE_EDITOR
+          authorities-claim-name: roles
+          authority-prefix: ROLE_
+
+app:
+  warehouse:
+    # analytic data, read-only user in production
+    jdbc-url: jdbc:h2:mem:warehouse;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ''
+
+quasar-dashboard:
+  api-prefix: /api/v1
+  metadata:
+    # the qd_* tables are created by Flyway (db/migration/V1__quasar_dashboard_metadata.sql)
+    initialize-schema: never
+  cache:
+    time-to-live: 2m
+  cors:
+    allowed-origins: https://bi.example.com
+    allowed-headers: Content-Type, Authorization

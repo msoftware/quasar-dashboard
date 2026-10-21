@@ -1,8 +1,10 @@
 # 8. Erweitern
 
 Die Bibliothek ist auf Erweiterung über Beans ausgelegt: eigene Dialekte, eigenes Routing, eigene
-Endpunkte, die die Engine nutzen, und Zugriffsregeln vor der API. Die Beispiele dieses Kapitels sind
-wie im Integrationsguide in einer Beispiel-Anwendung getestet.
+Endpunkte, die die Engine nutzen, und Zugriffsregeln vor der API. Die Beispiele dieses Kapitels
+stammen wie die des Integrationsguides aus der getesteten Beispielanwendung
+[`backend/examples/reporting-service`](../../backend/examples/reporting-service/README.md)
+(`DuckDbDialect`, `WarehouseConfiguration`, `RevenueReport`, `DatasetAccessFilter`).
 
 ## 8.1 Eigener SQL-Dialekt
 

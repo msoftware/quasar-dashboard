@@ -9,9 +9,11 @@ produktionsreifen Dashboard-API. Am Ende hat deine Anwendung:
 - versionierte Dataset-Definitionen,
 - Integrationstests für Rechte, CORS und Abfragen.
 
-> **Alle Code-Beispiele dieses Kapitels sind geprüft.** Sie stammen aus einer Beispiel-Host-Anwendung
-> (`com.example.reporting`), die gegen die veröffentlichte Bibliothek gebaut wurde und deren
-> Integrationstests (Schritt 8) grün sind.
+> **Die Code-Beispiele dieses Kapitels sind geprüft.** Sie stammen aus der Beispielanwendung
+> [`backend/examples/reporting-service`](../../backend/examples/reporting-service/README.md)
+> (`com.example.reporting`), teils gekürzt. Dort findest du jede Datei vollständig, und
+> `./gradlew -p examples/reporting-service build` (im Verzeichnis `backend/`) führt ihre Tests aus.
+> Das Projekt eignet sich auch als Vorlage für eine neue Anwendung.
 
 ```mermaid
 flowchart LR
@@ -517,8 +519,9 @@ Hinweise:
 
 ## Schritt 6: Konfiguration zusammenführen
 
-Die vollständige `application.yml` der Beispiel-Anwendung (lokal mit H2, in Produktion per Profil
-oder Umgebungsvariablen auf PostgreSQL umgestellt):
+Die `application.yml` der
+[Beispielanwendung](../../backend/examples/reporting-service/src/main/resources/application.yml)
+(lokal mit H2, in Produktion per Profil oder Umgebungsvariablen auf PostgreSQL umgestellt):
 
 ```yaml
 spring:
@@ -668,7 +671,9 @@ class DashboardApiIntegrationTest {
 Imports: `SecurityMockMvcRequestPostProcessors.jwt`, `MockMvcRequestBuilders.get/post/options`,
 `MockMvcResultMatchers.status/jsonPath/header` sowie
 `org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc` (Paket von Spring Boot 4).
-Weitere Muster: [Kapitel 9.4](09-testen.md#94-tests-in-der-host-anwendung).
+Weitere Muster: [Kapitel 9.4](09-testen.md#94-tests-in-der-host-anwendung). Der vollständige Test
+mit Dataset-Rechten, Flyway-Prüfung und Metrik-Check steht in
+[`DashboardApiIntegrationTest`](../../backend/examples/reporting-service/src/test/java/com/example/reporting/DashboardApiIntegrationTest.java).
 
 ## Schritt 9: In Betrieb nehmen
 

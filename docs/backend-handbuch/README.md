@@ -16,6 +16,7 @@ die empfohlene Integration.
 | Ich möchte …                                     | Lies                                                                                                                         |
 | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
 | das Backend in fünf Minuten ausprobieren         | [Schnellstart](02-schnellstart.md)                                                                                           |
+| eine fertige Host-Anwendung als Vorlage          | [`backend/examples/reporting-service`](../../backend/examples/reporting-service/README.md)                                   |
 | die Bibliothek in mein Spring-Boot-Backend bauen | [Integrationsguide](03-integrationsguide.md) → [Konfiguration](04-konfiguration.md) → [Best Practices](10-best-practices.md) |
 | einen Endpunkt oder ein Feld nachschlagen        | [REST-API](05-rest-api.md) → [Query-Engine](06-query-engine.md)                                                              |
 | verstehen, wie der Code arbeitet                 | [Überblick](01-ueberblick.md) → [Architektur und Code](07-architektur-und-code.md)                                           |
@@ -40,6 +41,8 @@ die empfohlene Integration.
 Verwandte Dokumente:
 
 - [`backend/README.md`](../../backend/README.md) – Kurzreferenz im Modul
+- [`backend/examples/reporting-service`](../../backend/examples/reporting-service/README.md) – getestete
+  Beispielanwendung zum Integrationsguide
 - [Entwicklerhandbuch, Kapitel 11 „Backend-Anbindung“](../developer-guide/11-backend-anbindung.md) – der
   REST-Vertrag aus Sicht des Frontends
 - [ADR-026](../DECISIONS.md#adr-026-spring-boot-backend-library) – Entwurfsentscheidungen und

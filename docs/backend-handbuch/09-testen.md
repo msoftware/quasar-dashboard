@@ -113,7 +113,18 @@ Die Bibliothek ist getestet. In der Anwendung lohnt es sich, die **Nahtstellen**
 | Dataset-Rechte (falls vorhanden) | verbotene Abfrage, Spaltenwerte und gespeicherter Chart → 403                                   |
 
 Ein vollständiges Beispiel steht im
-[Integrationsguide, Schritt 8](03-integrationsguide.md#schritt-8-integration-testen).
+[Integrationsguide, Schritt 8](03-integrationsguide.md#schritt-8-integration-testen) und lauffähig in
+der Beispielanwendung
+[`backend/examples/reporting-service`](../../backend/examples/reporting-service/README.md):
+
+```bash
+cd backend
+./gradlew -p examples/reporting-service build   # 13 Tests, gegen den aktuellen Bibliothekscode
+```
+
+Die Beispielanwendung ist ein eigener Gradle-Build und läuft nicht in `./gradlew build` mit. Nach
+Änderungen an öffentlichen Klassen der Bibliothek (`DatasetRepository`, `ChartDataService`,
+`SqlDialect`, Modelle) solltest du sie zusätzlich bauen.
 
 **Alle gespeicherten Metriken prüfen.** Dieser Test fragt jede registrierte Metrik einmal ab:
 

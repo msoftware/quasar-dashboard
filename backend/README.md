@@ -72,6 +72,17 @@ the metadata tables and wires all beans under names starting with `quasarDashboa
 List and create routes answer with and without a trailing slash. Errors use the Superset-like format
 (`{ "message": …, "errors": [{ "error_type": … }] }`) with 400, 404, 409, 422 and 500.
 
+### Example host application
+
+[`examples/reporting-service`](examples/reporting-service/README.md) is a complete Spring Boot
+application around the library: Flyway migrations for the `qd_*` tables, a separate warehouse
+connection, dataset registration in SQL and Java, JWT roles, CORS, dataset permissions, a DuckDB
+dialect and integration tests. It is a separate Gradle build that includes this one:
+
+```bash
+./gradlew -p examples/reporting-service build
+```
+
 ### Properties
 
 | Property                                      | Default                               | Meaning                                                          |
