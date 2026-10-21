@@ -10,7 +10,7 @@ Pflege: [CLAUDE.md](CLAUDE.md). Verlauf: [Log](log.md). Externe Quellen ablegen:
 | -------------------------------------------------- | ----------------------------------------------------------------- |
 | [Übersicht](uebersicht.md)                         | Das Projekt in einem Bild: Teile, tragende Ideen, offene Punkte   |
 | [Widersprüche](analysen/widersprueche.md)          | Wo Quellen sich oder dem Code widersprechen (0 offen, 5 erledigt) |
-| [Bekannte Probleme](analysen/bekannte-probleme.md) | Gefundene Fehler mit Stand: 1 offen (P-05), 4 erledigt            |
+| [Bekannte Probleme](analysen/bekannte-probleme.md) | Gefundene Fehler mit Stand: 0 offen, 5 erledigt                   |
 
 ## Entitäten
 

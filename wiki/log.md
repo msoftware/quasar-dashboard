@@ -182,3 +182,12 @@ Befunde:
 
 Nächster Vorschlag: `docs/developer-guide/08-visualisierungen/` (offener Punkt bei Viz-Plugins) oder
 `docs/developer-guide/06-stores.md`.
+
+## [2026-10-21] lint | P-05 erledigt
+
+Kaskaden über Datasets hinweg sind behoben (Commit `ba98cac`, nur Frontend): `canCascadeFrom()`
+begrenzt die angebotenen Elternfilter, der Dialog entfernt unbrauchbare beim Speichern, und
+`cascadeFilters()` überspringt sie in älteren Konfigurationen. Aktualisiert:
+[Bekannte Probleme](analysen/bekannte-probleme.md), [Native Filter](konzepte/native-filter.md),
+[Quelle Kap. 9](quellen/entwicklerhandbuch-native-filter-und-refresh.md), [Übersicht](uebersicht.md),
+Index.

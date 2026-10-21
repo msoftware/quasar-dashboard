@@ -18,31 +18,36 @@ bleiben als Wissen stehen: Sie erklären, warum der Code so aussieht, wie er aus
 
 ## Offen
 
-### P-05 Kaskadierender Filter mit Elternfilter aus einem anderen Dataset zeigt keine Werte
+_Keine._
+
+## Erledigt
+
+### P-05 Kaskadierender Filter mit Elternfilter aus einem anderen Dataset zeigte keine Werte
 
 - **Wo:** `packages/dashboard/src/utils/native-filters.ts` (`cascadeFilters`),
   `components/filters/FilterConfigDialog.vue` (`parentOptions`),
   `components/filters/NativeFilterControl.vue` (`loadOptions`).
-- **Was:** Der Dialog bietet **jeden** `filter_select` des Dashboards als Elternfilter an, auch einen
-  auf einem anderen Dataset. `cascadeFilters()` schickt die Auswahl der Elternfilter an
-  `GET /dataset/{id}/column/{col}/values`, entfernt dabei aber `isExtra`. Kennt das Dataset des
-  Kindfilters die Spalte des Elternfilters nicht, antwortet das Backend mit 422
-  (`Unknown column "…" (filters)`). `loadOptions` fängt den Fehler ab und zeigt eine **leere**
-  Werteliste, ohne Hinweis. Dasselbe gilt für das Vorauswählen mit `defaultToFirstItem`
+- **Was:** Der Dialog bot **jeden** `filter_select` des Dashboards als Elternfilter an, auch einen
+  auf einem anderen Dataset. `cascadeFilters()` schickte die Auswahl der Elternfilter an
+  `GET /dataset/{id}/column/{col}/values` und entfernte dabei `isExtra`. Kennt das Dataset des
+  Kindfilters die Spalte des Elternfilters nicht, antwortete das Backend mit 422
+  (`Unknown column "…" (filters)`). `loadOptions` fing den Fehler ab und zeigte eine **leere**
+  Werteliste, ohne Hinweis. Dasselbe galt für das Vorauswählen mit `defaultToFirstItem`
   (`stores/dashboard-view.ts`).
 - **Beleg:** Probe gegen die Referenz-Engine am 2026-10-21 (Dataset `sales`, Filter auf `device` aus
   `web_traffic`): ohne `isExtra` „Unknown column "device" (filters)“, mit `isExtra` 15 Länder und
   `rejected_filters: [{"column":"device","reason":"not_in_datasource"}]`.
 - **Auswirkung:** mittel bis gering; nur bei Kaskaden über Datasets hinweg, dann aber eine stumm
   leere Auswahl.
-- **Lösungsideen:**
-  1. Im Dialog nur Elternfilter anbieten, deren Spalte im Dataset des Kindfilters existiert (rein im
-     Frontend, keine Vertragsänderung).
-  2. `isExtra` in `cascadeFilters()` behalten. Das reicht für die Referenz, das Java-Backend
-     ignoriert `isExtra` beim Werte-Endpunkt aber (`QueryCompiler.columnValues` prüft jede
-     Filterspalte) und müsste nachziehen; das wäre eine Vertragsänderung.
-
-## Erledigt
+- **Behoben:** Commit `ba98cac`, rein im Frontend (Weg 1, keine Vertragsänderung). Neue Funktion
+  `canCascadeFrom(parent, child, childDataset)`: ein anderer Auswahlfilter, dessen Spalte im Dataset
+  des Kindfilters existiert; solange dieses Dataset nicht geladen ist, nur Elternfilter auf demselben
+  Dataset. Der Dialog bietet nur solche Elternfilter an und entfernt beim Speichern unbrauchbare.
+  `cascadeFilters()` überspringt sie zusätzlich bei älteren Konfigurationen, sobald das Dataset des
+  Kindfilters bekannt ist. Unit-Test „offers only parents whose column exists in the child dataset
+  (P-05)“; Kapitel 9 des Entwicklerhandbuchs beschreibt die Regel.
+- **Verworfen:** `isExtra` in `cascadeFilters()` behalten. Das hätte eine Änderung des Java-Backends
+  verlangt, das `isExtra` beim Werte-Endpunkt nicht beachtet.
 
 ### P-04 Series-Limit: Gleichstand im Rang wurde unterschiedlich aufgelöst
 

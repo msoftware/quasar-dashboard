@@ -101,9 +101,12 @@ Die Werte-Abfrage eines Kindfilters enthält die aktuelle Auswahl seiner Elternf
 unterstützt `GET /dataset/{id}/column/{col}/values` den Parameter `filters`. `NULL` wird nie
 geliefert.
 
-Achtung: `cascadeFilters()` entfernt `isExtra`, und der Dialog bietet jeden `filter_select` als
-Elternfilter an, auch aus einem anderen Dataset. Kennt das Dataset des Kindfilters die Spalte des
-Elternfilters nicht, ist die Werteliste leer, siehe
+Als Elternfilter kommen nur Auswahlfilter in Frage, deren Spalte im Dataset des Kindfilters
+existiert (`canCascadeFrom()`). Der Grund: `cascadeFilters()` schickt die Elternauswahl ohne
+`isExtra`, und der Werte-Endpunkt lehnt unbekannte Filterspalten mit 422 ab. Der Dialog bietet nur
+passende Elternfilter an und entfernt unbrauchbare beim Speichern; ältere Konfigurationen
+überspringt `cascadeFilters()`, sobald das Dataset des Kindfilters bekannt ist. Bis Commit `ba98cac`
+blieb die Werteliste in diesem Fall stumm leer, siehe
 [Bekannte Probleme, P-05](../analysen/bekannte-probleme.md).
 
 ## URL und eigene Seiten

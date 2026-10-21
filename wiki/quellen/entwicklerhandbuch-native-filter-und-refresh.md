@@ -33,8 +33,8 @@ Datei:
   Intervalle, `setTimeout`-Kette und Pause bei verstecktem Tab, `timed_refresh_immune_slices`,
   Dateiname und BOM.
 - **Präzisiert:** `<slug>` im Dateinamen ist der slugifizierte Chart-Name.
-- **P-05, neu:** Der Dialog bietet jeden Auswahlfilter als Elternfilter an, auch aus einem anderen
-  Dataset. `cascadeFilters()` schickt die Elternauswahl ohne `isExtra`; kennt das Dataset des
+- **P-05:** Der Dialog bot jeden Auswahlfilter als Elternfilter an, auch aus einem anderen
+  Dataset (behoben in `ba98cac`, Kapitel 9 beschreibt jetzt die Regel). `cascadeFilters()` schickt die Elternauswahl ohne `isExtra`; kennt das Dataset des
   Kindfilters die Spalte nicht, antwortet der Werte-Endpunkt mit 422 und die Liste bleibt leer. Per
   Probe gegen die Referenz-Engine belegt, siehe
   [Bekannte Probleme](../analysen/bekannte-probleme.md).
