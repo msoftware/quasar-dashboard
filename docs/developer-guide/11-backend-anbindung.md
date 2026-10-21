@@ -29,6 +29,19 @@ Detail ausführbar. Die vollständige Endpunktliste steht in [Referenz › REST-
 
 ### Fehlerformat
 
+Jeder Fehler hat ein Feld `message`. Bei 400, 404 und 409 ist es das einzige Feld: ein Text oder,
+bei Feldfehlern (400, 409), ein Objekt mit Fehlerlisten je Feld:
+
+```json
+{ "message": "Dashboard not found" }
+```
+
+```json
+{ "message": { "slug": ["Slug already exists."] } }
+```
+
+Bei 422 und 500 ist `message` immer ein Text, dazu kommt `errors` mit dem Fehlertyp:
+
 ```json
 {
   "message": "Column \"foo\" is not part of the dataset",
@@ -36,15 +49,18 @@ Detail ausführbar. Die vollständige Endpunktliste steht in [Referenz › REST-
 }
 ```
 
-Bei Feldfehlern (400/422) ist `message` ein Objekt: `{ "slug": ["Slug already exists."] }`.
+| Status | Bedeutung                                                                | Körper                           | Anzeige im Client              |
+| ------ | ------------------------------------------------------------------------ | -------------------------------- | ------------------------------ |
+| 400    | ungültiges `q` oder Payload                                              | `message` (Text oder Feldfehler) | Validierungsmeldung            |
+| 404    | nicht gefunden                                                           | `message` (Text)                 | „nicht gefunden“               |
+| 409    | Slug existiert bereits                                                   | `message` (Feldfehler)           | Konfliktmeldung                |
+| 422    | semantisch ungültige Query (unbekannte Spalte/Metrik, falscher Operator) | `message` + `errors`             | Fehlerkarte mit Server-Meldung |
+| 500    | Serverfehler                                                             | `message` + `errors`             | „Serverfehler (500)“ + Retry   |
 
-| Status | Bedeutung                                                                | Anzeige im Client              |
-| ------ | ------------------------------------------------------------------------ | ------------------------------ |
-| 400    | ungültiges `q` oder Payload                                              | Validierungsmeldung            |
-| 404    | nicht gefunden                                                           | „nicht gefunden“               |
-| 409    | Slug existiert bereits                                                   | Konfliktmeldung                |
-| 422    | semantisch ungültige Query (unbekannte Spalte/Metrik, falscher Operator) | Fehlerkarte mit Server-Meldung |
-| 500    | Serverfehler                                                             | „Serverfehler (500)“ + Retry   |
+`error_type` bei 422: `INVALID_COLUMN_ERROR`, `INVALID_METRIC_ERROR`, `INVALID_OPERATOR_ERROR`,
+`INVALID_TIME_GRAIN_ERROR`, `INVALID_TIME_RANGE_ERROR`, `INVALID_ORDERBY_ERROR`,
+`DUPLICATE_METRIC_LABEL_ERROR` oder `INVALID_QUERY_ERROR`; bei 500 `GENERIC_DB_ENGINE_ERROR` (nur
+Spring-Boot-Backend) oder `GENERIC_BACKEND_ERROR`.
 
 ## Listen (`?q=`)
 
