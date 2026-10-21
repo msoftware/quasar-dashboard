@@ -5,7 +5,9 @@ Sie Daten erkunden, daraus Charts bauen und Charts zu Dashboards zusammenstellen
 sind nicht nötig.
 
 > Für Entwicklerinnen und Entwickler, die die Bibliothek in eine eigene App einbauen, gibt es das
-> [Entwicklerhandbuch](../developer-guide/README.md).
+> [Entwicklerhandbuch](../developer-guide/README.md). Wer den mitgelieferten Server (das
+> Spring-Boot-Backend) betreiben oder in ein eigenes Backend einbauen möchte, findet alles im
+> [Backend-Handbuch](../backend-handbuch/README.md).
 
 ![Startseite der Demo-App](bilder/start.png)
 
@@ -29,17 +31,17 @@ flowchart LR
 
 ## Inhalt
 
-| Kapitel                                                                    | Darum geht es                                                             |
-| -------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| [1. Erste Schritte](01-erste-schritte.md)                                  | Demo starten, Oberfläche, Sprache, Dunkelmodus, Daten zurücksetzen        |
-| [2. Datasets](02-datasets.md)                                              | Datasets finden und ansehen; die vier mitgelieferten Datasets im Detail   |
-| [3. Chart-Builder](03-chart-builder.md)                                    | Aufbau, Metriken, Dimensionen, Filter, Zeitbereiche, Ausführen, Speichern |
-| [4. Visualisierungstypen](04-visualisierungstypen.md)                      | Alle acht Typen mit Einstellungen und Beispielen                          |
-| [5. Charts verwalten](05-charts-verwalten.md)                              | Chart-Liste: suchen, öffnen, duplizieren, exportieren, löschen            |
-| [6. Dashboards](06-dashboards.md)                                          | Ansehen, anlegen, bearbeiten, Layout, Textblöcke, Eigenschaften           |
-| [7. Filter, Aktualisierung und Export](07-filter-aktualisierung-export.md) | Dashboard-Filter, Auto-Refresh, CSV-Export, Links teilen                  |
-| [8. Schritt-für-Schritt-Anleitungen](08-anleitungen.md)                    | Vier vollständige Beispiele zum Nachklicken                               |
-| [9. Tipps, Formate und FAQ](09-tipps-und-faq.md)                           | Zeitbereich-Ausdrücke, Zahlenformate, Tastenkürzel, Problemlösungen       |
+| Kapitel                                                                    | Darum geht es                                                                |
+| -------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| [1. Erste Schritte](01-erste-schritte.md)                                  | Demo starten (mit oder ohne Server), Oberfläche, Sprache, Daten zurücksetzen |
+| [2. Datasets](02-datasets.md)                                              | Datasets finden und ansehen; die vier mitgelieferten Datasets im Detail      |
+| [3. Chart-Builder](03-chart-builder.md)                                    | Aufbau, Metriken, Dimensionen, Filter, Zeitbereiche, Ausführen, Speichern    |
+| [4. Visualisierungstypen](04-visualisierungstypen.md)                      | Alle acht Typen mit Einstellungen und Beispielen                             |
+| [5. Charts verwalten](05-charts-verwalten.md)                              | Chart-Liste: suchen, öffnen, duplizieren, exportieren, löschen               |
+| [6. Dashboards](06-dashboards.md)                                          | Ansehen, anlegen, bearbeiten, Layout, Textblöcke, Eigenschaften              |
+| [7. Filter, Aktualisierung und Export](07-filter-aktualisierung-export.md) | Dashboard-Filter, Auto-Refresh, CSV-Export, Links teilen                     |
+| [8. Schritt-für-Schritt-Anleitungen](08-anleitungen.md)                    | Vier vollständige Beispiele zum Nachklicken                                  |
+| [9. Tipps, Formate und FAQ](09-tipps-und-faq.md)                           | Zeitbereich-Ausdrücke, Zahlenformate, Tastenkürzel, Problemlösungen          |
 
 **Schnell zum Ziel:**
 

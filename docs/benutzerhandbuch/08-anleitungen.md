@@ -4,8 +4,9 @@ Die vier Anleitungen bauen aufeinander auf. Am Ende haben Sie drei eigene Charts
 Dashboard „Mein Vertrieb“ mit Filter. Planen Sie etwa 15 Minuten ein.
 
 > **Ausgangslage:** Auslieferungszustand der Demo. Falls Sie schon experimentiert haben, setzen Sie die
-> Daten auf der Startseite mit **„Mock-Daten zurücksetzen“** zurück
-> ([Erste Schritte](01-erste-schritte.md#auslieferungszustand-wiederherstellen)).
+> Daten auf der Startseite mit **„Mock-Daten zurücksetzen“** zurück bzw. starten den Demo-Server neu
+> ([Erste Schritte](01-erste-schritte.md#auslieferungszustand-wiederherstellen)). Mit Demo-Server
+> erhalten Sie dieselben Zahlen.
 >
 > Die Abläufe werden automatisch geprüft (`pnpm --filter demo docs:screenshots`). Zahlen und Bilder
 > entsprechen genau dem, was Sie sehen werden.

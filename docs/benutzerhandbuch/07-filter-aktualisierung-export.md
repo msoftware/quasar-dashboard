@@ -79,6 +79,8 @@ Browsers springt dagegen nicht durch einzelne Filteränderungen, sondern zur vor
 
 > Im Mock-Modus der Demo sieht der Empfänger allerdings seine eigenen Daten im Browser – eigene
 > Dashboards existieren bei ihm nicht ([Erste Schritte](01-erste-schritte.md#wo-werden-meine-änderungen-gespeichert)).
+> Mit Demo-Server sehen alle dieselben Dashboards, geteilte Links funktionieren dann auch für
+> selbst angelegte Dashboards, sofern der Empfänger dieselbe Demo-App erreicht.
 
 ### Filter anlegen und ändern
 

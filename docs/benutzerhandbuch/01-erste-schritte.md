@@ -17,6 +17,39 @@ ein Tablet) erreichen sie über die Netzwerkadresse, die beim Start angezeigt wi
 > beantwortet alle Anfragen direkt im Browser mit erzeugten Beispieldaten. Das orangefarbene Abzeichen
 > **„Mock-API“** in der Kopfzeile zeigt diesen Modus an.
 
+### Mit dem Demo-Server starten
+
+Die Demo kann statt des Mock-Backends auch einen echten Server mit Datenbank verwenden: das
+mitgelieferte **Spring-Boot-Backend**. Es enthält dieselben Beispieldaten, Charts und Dashboards, und
+„heute“ ist ebenfalls der 30.06.2026. Alle Anleitungen dieses Handbuchs funktionieren damit genauso.
+
+Dafür brauchen Sie zusätzlich ein Java 21 (JDK) und zwei Fenster der Kommandozeile:
+
+```bash
+# Fenster 1: den Server starten (im Projektordner)
+cd backend
+./gradlew :quasar-dashboard-backend-demo:bootRun
+```
+
+```bash
+# Fenster 2: die Demo-App mit dem Server verbinden
+cd apps/demo
+VITE_MOCK_API=false QD_API_PROXY=http://localhost:8080 pnpm quasar dev
+```
+
+Unter Windows in der PowerShell lautet die zweite Zeile im zweiten Fenster:
+
+```powershell
+$env:VITE_MOCK_API = "false"; $env:QD_API_PROXY = "http://localhost:8080"; pnpm quasar dev
+```
+
+Die App ist wieder unter <http://localhost:9000/> erreichbar. Das Abzeichen **„Mock-API“** fehlt
+jetzt, und die Schaltfläche **„Mock-Daten zurücksetzen“** auf der Startseite ist ausgeblendet. Was
+sich beim Speichern ändert, steht unter
+[Wo werden meine Änderungen gespeichert?](#wo-werden-meine-änderungen-gespeichert). Einrichtung,
+weitere Einstellungen und Problemlösungen für den Server beschreibt das
+[Backend-Handbuch](../backend-handbuch/02-schnellstart.md).
+
 ## Die Oberfläche
 
 ![Startseite](bilder/start.png)
@@ -64,6 +97,19 @@ Die Vorschau „Aufgelöstes Intervall“ im Zeitbereichs-Dialog zeigt die genau
 
 ## Wo werden meine Änderungen gespeichert?
 
+Das hängt davon ab, wie die Demo gestartet wurde:
+
+| Modus                                 | Gespeichert in          | Wer sieht die Änderungen?           | Wie lange?                                          |
+| ------------------------------------- | ----------------------- | ----------------------------------- | --------------------------------------------------- |
+| **Mock-Modus** (Abzeichen „Mock-API“) | Speicher Ihres Browsers | nur dieser Browser auf diesem Gerät | bis Sie zurücksetzen oder die Website-Daten löschen |
+| **Mit Demo-Server**                   | Datenbank des Servers   | alle, die dieselbe Demo-App öffnen  | bis zum Neustart des Servers*                       |
+
+\* Der Demo-Server hält seine Datenbank standardmäßig nur im Arbeitsspeicher. Nach einem Neustart
+beginnt er wieder mit dem Auslieferungszustand. Mit einer PostgreSQL-Datenbank bleiben die Daten
+dauerhaft erhalten ([Backend-Handbuch](../backend-handbuch/02-schnellstart.md#24-mit-postgresql)).
+
+### Im Mock-Modus
+
 Im Mock-Modus speichert die Demo neue und geänderte Charts und Dashboards im **Speicher Ihres
 Browsers** (`localStorage`). Daraus folgt:
 
@@ -83,6 +129,10 @@ Sie haben Charts gelöscht oder ein Dashboard verändert und wollen von vorn beg
 
 > **Achtung:** Das Zurücksetzen entfernt **alle** eigenen Charts und Dashboards in diesem Browser
 > unwiderruflich.
+
+**Mit Demo-Server** gibt es die Schaltfläche nicht. Starten Sie stattdessen den Server neu (im
+Server-Fenster **Strg+C**, dann den Startbefehl wiederholen) und laden Sie die Seite neu. Das
+entfernt die eigenen Inhalte für **alle**, die mit diesem Server arbeiten.
 
 ## Sprache und Zahlenformate
 

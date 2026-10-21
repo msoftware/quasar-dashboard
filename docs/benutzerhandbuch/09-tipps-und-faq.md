@@ -183,6 +183,28 @@ Im Mock-Modus liegen Ihre Änderungen im Speicher **dieses Browsers**. In einem 
 privaten Fenster oder nach dem Löschen der Website-Daten sehen Sie den Auslieferungszustand. Auch
 „Mock-Daten zurücksetzen“ entfernt alle eigenen Inhalte.
 
+Mit Demo-Server liegen sie in der Datenbank des Servers. Hält der Server sie nur im Arbeitsspeicher
+(Standard), sind sie nach jedem Neustart des Servers weg.
+
+### Woran erkenne ich, ob die Demo mit Mock-Backend oder mit Server läuft?
+
+Am Abzeichen **„Mock-API“** in der Kopfzeile: Ist es zu sehen, beantwortet das Mock-Backend die
+Anfragen im Browser. Fehlt es, arbeitet die Demo mit einem Server. Dann fehlt auch die Schaltfläche
+„Mock-Daten zurücksetzen“ auf der Startseite ([Erste Schritte](01-erste-schritte.md#mit-dem-demo-server-starten)).
+
+### Mit Demo-Server erscheint „Netzwerkfehler“ oder keine Daten
+
+Der Server läuft nicht oder ist nicht erreichbar. Prüfen Sie, ob im Server-Fenster eine Meldung wie
+`Started DemoApplication` steht und keine Fehlermeldung folgt. Starten Sie den Server bei Bedarf neu
+und laden Sie die Seite. Weitere Ursachen und Lösungen stehen im
+[Backend-Handbuch](../backend-handbuch/12-am-backend-entwickeln.md#1212-probleme-in-der-entwicklungsumgebung).
+
+### Zeilen mit gleichen Werten stehen mit Demo-Server in anderer Reihenfolge
+
+Die Zahlen sind in beiden Modi gleich. Haben mehrere Zeilen denselben Sortierwert, ordnet der Server
+sie zusätzlich nach den Gruppierungsspalten, das Mock-Backend nach seiner internen Reihenfolge. Wenn
+es auf die Reihenfolge ankommt, verlassen Sie sich bei Gleichstand nicht darauf.
+
 ### Die CSV-Datei steht in Excel in einer einzigen Spalte
 
 Die Datei verwendet Kommas als Trennzeichen. Öffnen Sie sie über **Daten → Aus Text/CSV** und wählen

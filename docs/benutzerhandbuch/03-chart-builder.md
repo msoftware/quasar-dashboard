@@ -297,11 +297,11 @@ Achsen zeigen große Zahlen kompakt („1,5 Mio. €“), Tabellen und Tooltips 
 
 Unter dem Chart stehen drei Reiter. Rechts daneben: Anzahl der Ergebniszeilen und Abfragezeit.
 
-| Reiter       | Inhalt                                                                                                 |
-| ------------ | ------------------------------------------------------------------------------------------------------ |
-| **Ergebnis** | Die berechneten Werte als Tabelle – ungerundet und mit technischen Spaltennamen. Ideal zum Nachprüfen. |
-| **Query**    | Die Abfrage als SQL-ähnlicher Text. Zeigt, was genau berechnet wird.                                   |
-| **Samples**  | Bis zu 100 **Rohzeilen**, die in die Berechnung eingehen (mit allen Filtern des Charts).               |
+| Reiter       | Inhalt                                                                                                                                       |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Ergebnis** | Die berechneten Werte als Tabelle – ungerundet und mit technischen Spaltennamen. Ideal zum Nachprüfen.                                       |
+| **Query**    | Die Abfrage als SQL-ähnlicher Text. Zeigt, was genau berechnet wird. Mit Demo-Server ist es das SQL, das die Datenbank tatsächlich ausführt. |
+| **Samples**  | Bis zu 100 **Rohzeilen**, die in die Berechnung eingehen (mit allen Filtern des Charts).                                                     |
 
 ![Reiter Query](bilder/ergebnis-query.png)
 

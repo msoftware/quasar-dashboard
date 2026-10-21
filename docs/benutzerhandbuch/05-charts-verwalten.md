@@ -41,8 +41,8 @@ zuletzt geänderte Chart steht oben.
 
 > **Löschen ist endgültig.** Prüfen Sie vorher die Spalte **Dashboards**. Steht dort eine Zahl
 > größer 0, fehlt der Chart danach in diesen Dashboards. In der Demo hilft im Notfall nur
-> [„Mock-Daten zurücksetzen“](01-erste-schritte.md#auslieferungszustand-wiederherstellen) – das setzt
-> aber alles zurück.
+> [„Mock-Daten zurücksetzen“](01-erste-schritte.md#auslieferungszustand-wiederherstellen) bzw. mit
+> Demo-Server ein Neustart des Servers – das setzt aber alles zurück.
 
 ## Die mitgelieferten Charts
 
