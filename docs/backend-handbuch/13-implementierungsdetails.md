@@ -40,10 +40,14 @@ Die Bibliothek nutzt **kein Component Scanning**. Alles entsteht in
 - **Ersetzbare Beans** sind mit `@ConditionalOnMissingBean` markiert. Uhr und `JsonMapper` werden
   **per Name** gesucht (`quasarDashboardClock`, `quasarDashboardJsonMapper`) und per `@Qualifier`
   injiziert. Eine `Clock`-Bean der Anwendung für andere Zwecke greift so nicht versehentlich.
-- **Fallbacks für fehlende Infrastruktur:** Fehlt ein `JsonMapper`, baut die Bibliothek einen eigenen
-  (`JsonMapper.builder().build()`). Fehlt ein `PlatformTransactionManager`, nutzt sie einen
-  `DataSourceTransactionManager` auf der primären `DataSource`. Beides geschieht über
-  `ObjectProvider.getIfAvailable(…)`, ohne zusätzliche Bedingungen.
+- **Fallbacks für fehlende Infrastruktur:** Fehlt ein `PlatformTransactionManager`, nutzt die
+  Bibliothek einen `DataSourceTransactionManager` auf der primären `DataSource`
+  (`ObjectProvider.getIfAvailable(…)`). Für den `JsonMapper` gibt es zwei Bean-Methoden mit demselben
+  Bean-Namen `quasarDashboardJsonMapper`: Mit `@ConditionalOnBean(JsonMapper.class)` übernimmt die
+  eine den `JsonMapper` der Anwendung, mit `@ConditionalOnMissingBean(JsonMapper.class)` baut die
+  andere einen eigenen (`JsonMapper.builder().build()`). Ein `ObjectProvider` taugt hier nicht: Ohne
+  `JsonMapper` der Anwendung fände er nur die Bean selbst, und der Kontextstart scheiterte. Eine
+  eigene Bean `quasarDashboardJsonMapper` der Anwendung hat weiterhin Vorrang.
 - **Dialekte** sammelt `ObjectProvider<SqlDialect>.orderedStream()` ein. Dadurch landen eigene Dialekte
   mit `@Order` vor den eingebauten.
 - **CORS** registriert ein `WebMvcConfigurer`, aber nur, wenn
@@ -73,14 +77,14 @@ sind beide Varianten gemappt.
 
 **Antwort-Hüllen** sind Records in `web/Responses`:
 
-| Record               | JSON                                               | Verwendet für                    |
-| -------------------- | -------------------------------------------------- | -------------------------------- |
-| `Single<T>`          | `{"id": …, "result": …}`                           | Einzelressource, Anlegen, Ändern |
-| `Page<T>`            | `{"count": …, "ids": […], "result": […]}`          | Listen                           |
-| `Result<T>`          | `{"result": …}`                                    | `POST /chart/data`, `/charts`    |
-| `ColumnValues`       | `{"result": […], "count": …}`                      | Spaltenwerte                     |
-| `Message`            | `{"message": "OK"}`                                | Löschen                          |
-| `Error`, `ErrorItem` | `{"message": …, "errors": [{"error_type": …, …}]}` | Alle Fehler                      |
+| Record               | JSON                                                                        | Verwendet für                    |
+| -------------------- | --------------------------------------------------------------------------- | -------------------------------- |
+| `Single<T>`          | `{"id": …, "result": …}`                                                    | Einzelressource, Anlegen, Ändern |
+| `Page<T>`            | `{"count": …, "ids": […], "result": […]}`                                   | Listen                           |
+| `Result<T>`          | `{"result": …}`                                                             | `POST /chart/data`, `/charts`    |
+| `ColumnValues`       | `{"result": […], "count": …}`                                               | Spaltenwerte                     |
+| `Message`            | `{"message": "OK"}`                                                         | Löschen                          |
+| `Error`, `ErrorItem` | `{"message": …}`, bei 422/500 zusätzlich `"errors": [{"error_type": …, …}]` | Alle Fehler                      |
 
 **CSV-Antworten** baut `RequestSupport.csv` als `ResponseEntity<byte[]>` mit
 `text/csv; charset=utf-8`. Der Dateiname steht in `Content-Disposition`: Bei reinem ASCII als
