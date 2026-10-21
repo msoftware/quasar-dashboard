@@ -29,10 +29,12 @@ Frontend against it (second terminal, from the repository root):
 
 ```bash
 cd apps/demo
-VITE_MOCK_API=false VITE_API_BASE_URL=http://localhost:8080 pnpm quasar dev
+VITE_MOCK_API=false QD_API_PROXY=http://localhost:8080 pnpm quasar dev
 ```
 
-The demo allows `http://localhost:9000` as CORS origin and fixes "now" at `2026-06-30T00:00:00Z` like
+The dev server forwards `/api` to the backend, so the browser stays on one origin. Calling the backend
+directly (`VITE_API_BASE_URL=http://localhost:8080`) works too: the demo allows `http://localhost:9000`
+as CORS origin. The demo fixes "now" at `2026-06-30T00:00:00Z` like
 the mock backend, so relative ranges ("Last week") show the same numbers.
 
 PostgreSQL instead of H2:

@@ -230,7 +230,7 @@ Lokal gegen die Demo-App:
 
 ```bash
 cd backend && ./gradlew :quasar-dashboard-backend-demo:bootRun   # :8080, H2 mit den Beispieldaten
-cd apps/demo && VITE_MOCK_API=false VITE_API_BASE_URL=http://localhost:8080 pnpm quasar dev
+cd apps/demo && VITE_MOCK_API=false QD_API_PROXY=http://localhost:8080 pnpm quasar dev   # /api → :8080
 ```
 
 Die Ergebnisse stimmen mit der Mock-Engine überein (85 Orakel-Fälle auf H2 und PostgreSQL).

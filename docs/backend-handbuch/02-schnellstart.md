@@ -145,15 +145,33 @@ In einem zweiten Terminal, aus dem Repository-Wurzelverzeichnis:
 
 ```bash
 cd apps/demo
-VITE_MOCK_API=false VITE_API_BASE_URL=http://localhost:8080 pnpm quasar dev
+VITE_MOCK_API=false QD_API_PROXY=http://localhost:8080 pnpm quasar dev
 ```
 
-Die Demo-App läuft auf `http://localhost:9000`. Der Demo-Server erlaubt diesen Origin per CORS
-(`quasar-dashboard.cors.allowed-origins` in `application.yml`). Läuft das Frontend auf einem anderen
-Port, gib den Origin beim Start mit:
+In PowerShell:
+
+```powershell
+cd apps/demo
+$env:VITE_MOCK_API = "false"; $env:QD_API_PROXY = "http://localhost:8080"; pnpm quasar dev
+```
+
+Die Demo-App läuft auf `http://localhost:9000` (oder dem nächsten freien Port). Der Dev-Server leitet
+alle Anfragen an `/api` an das Backend weiter, der Browser sieht nur einen Origin. CORS spielt deshalb
+keine Rolle, und es ist egal, auf welchem Port das Frontend landet. Läuft das Backend auf einem
+anderen Port (`bootRun --args='--server.port=8082'`), passe `QD_API_PROXY` an.
+
+Der Proxy entfernt den `Origin`-Header des Browsers. Ohne das würde Spring POST- und PUT-Anfragen
+(Abfragen, Speichern) als Cross-Origin-Anfragen ansehen, weil der weitergeleitete `Host` auf das
+Backend zeigt, und mit 403 ablehnen.
+
+**Alternative ohne Proxy:** Das Frontend ruft das Backend direkt auf
+(`VITE_API_BASE_URL=http://localhost:8080` statt `QD_API_PROXY`). Dann muss das Backend den Origin
+des Frontends per CORS erlauben. Der Demo-Server erlaubt `http://localhost:9000`
+(`quasar-dashboard.cors.allowed-origins` in `application.yml`). Landet das Frontend auf einem anderen
+Port, antwortet das Backend mit 403. Gib den Origin dann beim Start mit:
 
 ```bash
-./gradlew :quasar-dashboard-backend-demo:bootRun --args='--quasar-dashboard.cors.allowed-origins=http://localhost:9020'
+./gradlew :quasar-dashboard-backend-demo:bootRun --args='--quasar-dashboard.cors.allowed-origins=http://localhost:9001'
 ```
 
 > **Hinweis:** Gespeicherte Charts und Dashboards liegen in der In-Memory-Datenbank und sind nach

@@ -20,6 +20,7 @@ All notable changes to `@jentsch/quasar-dashboard` are documented here. The form
 - Backend handbook (German) in `docs/backend-handbuch/`: REST reference with examples, query engine,
   code architecture, a step-by-step integration guide (Flyway, separate analytics database,
   Spring Security, CORS, dataset permissions), extension, testing, best practices and FAQ.
+- Demo app: `QD_API_PROXY` forwards `/api` of the dev server to a real backend (no CORS needed).
 - Example host application `backend/examples/reporting-service`: the integration guide as a tested
   Spring Boot project (Flyway, warehouse routing, JWT roles, CORS, dataset permissions, DuckDB
   dialect), built against the library sources through a composite build.

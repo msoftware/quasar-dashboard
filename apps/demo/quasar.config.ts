@@ -14,6 +14,12 @@ const libSrc = (path: string) =>
  */
 const useDist = process.env.QD_USE_DIST === 'true'
 
+/**
+ * `QD_API_PROXY=http://localhost:8080` forwards `/api` of the dev server to a real backend (e.g. the
+ * Spring Boot demo), so the browser stays on one origin and no CORS configuration is needed.
+ */
+const apiProxy = process.env.QD_API_PROXY
+
 export default defineConfig((ctx) => {
   return {
     boot: ['i18n', 'msw', 'dashboard'],
@@ -73,6 +79,17 @@ export default defineConfig((ctx) => {
 
     devServer: {
       open: false,
+      ...(apiProxy && {
+        proxy: {
+          '/api': {
+            target: apiProxy,
+            changeOrigin: true,
+            // browsers send Origin on same-origin POST/PUT too; with the rewritten Host header the
+            // backend would treat them as cross-origin requests and reject them (403)
+            configure: (proxy) => proxy.on('proxyReq', (req) => req.removeHeader('origin')),
+          },
+        },
+      }),
     },
 
     framework: {
