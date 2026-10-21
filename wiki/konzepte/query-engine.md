@@ -4,8 +4,10 @@ quellen:
   - docs/DECISIONS.md (ADR-008, ADR-026)
   - docs/developer-guide/11-backend-anbindung.md
   - docs/backend-handbuch/01-ueberblick.md
+  - docs/backend-handbuch/06-query-engine.md
   - docs/backend-handbuch/14-architekturentscheidungen.md (BE-03, BE-07 … BE-12)
   - backend/quasar-dashboard-backend/src/main/java/de/jentsch/quasardashboard/query/QueryCompiler.java
+  - packages/mock-backend/src/engine/aggregate.ts
 aktualisiert: 2026-10-21
 tags: [query-engine, backend, mock-backend]
 ---
@@ -101,6 +103,80 @@ beide Implementierungen:
   SQL mit `data: []`.
 - **CSV** (`result_format: "csv"`): RFC 4180 mit Komma und CRLF, Kopfzeile aus `colnames`, Zeiten als
   ISO-8601, bei mehreren Abfragen nur die erste. Das UTF-8-BOM setzt der Client.
+
+## SQL-Übersetzung im Java-Backend
+
+Details in [Backend-Handbuch, Kap. 6](../../docs/backend-handbuch/06-query-engine.md). Vier Klassen im Paket `query`:
+`QueryObject` (Struktur), `QueryCompiler` (Prüfung gegen das Dataset, SQL), `QueryExecutor`
+(Ausführung, Wertabbildung), `ResultCache`.
+
+### Grundprinzip
+
+- **Bezeichner** kommen nur aus den Dataset-Metadaten, werden vorher geprüft und gequotet.
+- **Werte** (Filter, Zeitgrenzen, Suchmuster) sind immer gebundene Parameter.
+- **Aggregate** stammen aus einer Whitelist oder aus registrierten Metriken.
+- Interne Aliase: `qd_c0` (Spalten), `qd_m0` (Metriken), `qd_h0` (versteckte Metriken), `qd_s0` und
+  `qd_top` (Top-N-Unterabfrage). Sortiert wird über Positionen (`ORDER BY 2 DESC`).
+- Fehler bis zur SQL-Erzeugung ergeben 422, bevor die Datenbank etwas sieht.
+
+### Abfragearten
+
+| Art             | Auslöser                                   | SQL                                                                     |
+| --------------- | ------------------------------------------ | ----------------------------------------------------------------------- |
+| Aggregiert      | `metrics` ist ein Array (auch leer)        | `SELECT … GROUP BY <Spalten>`                                           |
+| Rohdaten        | `metrics: null`                            | `SELECT <Spalten>`, ohne Spalten alle des Datasets                      |
+| Samples         | `result_type: "samples"`                   | Rohdaten plus `SELECT COUNT(*)`; mit Metriken alle Spalten des Datasets |
+| Nur SQL         | `result_type: "query"`                     | wird erzeugt, nicht ausgeführt                                          |
+| Konstante Zeile | aggregiert, ohne Spalten und ohne Metriken | kein SQL, eine leere Zeile `{}`                                         |
+
+### Filter in SQL
+
+| Operator                  | SQL                     | Besonderheit                                                                                   |
+| ------------------------- | ----------------------- | ---------------------------------------------------------------------------------------------- |
+| `==`, `!=`                | `"c" = ?`, `"c" <> ?`   | `NULL`-Zeilen fallen bei beiden heraus                                                         |
+| `>`, `<`, `>=`, `<=`      | `"c" > ?` …             | Text binär (PostgreSQL `COLLATE "C"`)                                                          |
+| `LIKE`, `ILIKE` (+ `NOT`) | `"c" LIKE ? ESCAPE '\'` | `%` und `_` sind Platzhalter, Nicht-Text wird zu Text gecastet                                 |
+| `IN`, `NOT IN`            | `"c" IN (?, ?)`         | `null`-Einträge entfallen; leeres `IN` trifft nichts, leeres `NOT IN` alle Nicht-`NULL`-Zeilen |
+| `IS TRUE`, `IS FALSE`     | `"c" IS TRUE`           | auf nicht-booleschen Spalten trifft der Filter nichts (`1=0`)                                  |
+| `TEMPORAL_RANGE`          | `"c" >= ? AND "c" < ?`  | mit dem Zeitbereich geschnitten; `No filter` ergibt `IS NOT NULL`                              |
+
+`TEMPORAL_RANGE`-Filter laufen vor den übrigen. Ein Einzelwert-Operator mit `val: null` trifft nichts;
+fehlt `val` oder ist es ein Array oder Objekt, gibt es 422. Werte werden in den Spaltentyp
+umgewandelt: Zahlen auch aus Text (`" 12.5 "`), Zeiten aus Epoch-Millisekunden oder ISO-8601,
+Boolesch aus `true`/`false`, `"true"`/`"false"` und `1`/`0`; sonst 422.
+
+### Zeitraster je Dialekt
+
+| Raster            | PostgreSQL                                                           | H2                                                         |
+| ----------------- | -------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Sekunde … Jahr    | `date_trunc('<einheit>', CAST(c AS TIMESTAMP))`                      | `DATE_TRUNC('<EINHEIT>', CAST(c AS TIMESTAMP))`            |
+| Woche (ab Montag) | `date_trunc('week', …)`                                              | `DATE_TRUNC('ISO_WEEK', …)`                                |
+| 5, 15, 30 Minuten | `date_bin(INTERVAL 'n minutes', …, TIMESTAMP '2000-01-01 00:00:00')` | `DATEADD(MINUTE, … FLOOR(DATEDIFF(MINUTE, …) / n) * n, …)` |
+
+### Top-N-Serien und Sortierung
+
+- Das Series-Limit wird ein `JOIN` auf die Unterabfrage `qd_top` mit den Top-N-Serien;
+  `IS NOT DISTINCT FROM` lässt auch eine `NULL`-Serie zu. Bei gleichem Rang gewinnt der kleinere
+  Serienwert (`ORDER BY <rang> DESC, 1 ASC`). Die Referenz löst diesen Gleichstand anders auf, siehe
+  [Bekannte Probleme, P-04](../analysen/bekannte-probleme.md).
+- Aggregierte Abfragen: erst die `orderby`-Einträge, dann alle Gruppierungsspalten aufsteigend als
+  Tie-Breaker, immer `NULLS LAST`. Rohdaten nur nach Dataset-Spalten (sonst 422
+  `INVALID_ORDERBY_ERROR`); ohne `orderby` entscheidet die Datenbank.
+
+### Ergebniswerte
+
+`TIMESTAMP` gilt als Wandzeit in UTC, `TIMESTAMPTZ` als Zeitpunkt, `DATE` als Mitternacht UTC, alle
+als Epoch-Millisekunden. Ganzzahlige `NUMERIC`-Werte bis 18 Stellen werden Ganzzahlen, andere Zahlen
+auf 15 signifikante Stellen gerundet (ganzzahlige unter 2^53 als Ganzzahl), `NaN` und `±Infinity`
+werden `null`, `CLOB` wird Text. `query` ist das SQL mit eingesetzten Werten (`Sql.display()`), nur
+zur Anzeige.
+
+### Sicherheit
+
+Namen nur aus Metadaten, Werte immer gebunden, Suchtexte maskieren `%` und `_`, Aggregate per
+Whitelist, `expressionType` nur `SIMPLE`, gespeicherte Metriken nur aus der Registrierung,
+`row_limit` höchstens 50 000. Die Host-Anwendung bleibt verantwortlich für das Review der
+Metrik-Ausdrücke und einen lesenden Datenbankbenutzer.
 
 ## Festgelegte Semantik (ADR-008)
 

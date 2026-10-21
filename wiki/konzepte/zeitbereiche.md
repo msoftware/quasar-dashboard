@@ -5,6 +5,7 @@ quellen:
   - backend/quasar-dashboard-backend/src/main/java/de/jentsch/quasardashboard/time/TimeRange.java
   - docs/DECISIONS.md (ADR-007, ADR-008, ADR-009)
   - docs/developer-guide/11-backend-anbindung.md
+  - docs/backend-handbuch/06-query-engine.md (6.7)
   - docs/developer-guide/02-architektur.md (2.1)
 aktualisiert: 2026-10-21
 tags: [zeit, query-engine, gemeinsam]
@@ -31,6 +32,28 @@ Intervalle sind halboffen `[since, until)`, alles in UTC. Einheiten unter einem 
 Minuten, Stunden) zählen ab `now`, alle anderen ab `today` (UTC-Mitternacht von `now`). Ein Bereich
 mit `since > until` ist ungültig ([ADR-008](../../docs/DECISIONS.md),
 [TimeRange.java](../../backend/quasar-dashboard-backend/src/main/java/de/jentsch/quasardashboard/time/TimeRange.java)).
+
+## Beispiele
+
+Aufgelöst mit „jetzt“ = 2026-06-30T14:30:00Z ([Backend-Handbuch 6.7](../../docs/backend-handbuch/06-query-engine.md)):
+
+| Ausdruck                          | `since`           | `until`           |
+| --------------------------------- | ----------------- | ----------------- |
+| `Last day`                        | 2026-06-29T00:00Z | 2026-06-30T00:00Z |
+| `Last week`, `Last 7 days`        | 2026-06-23T00:00Z | 2026-06-30T00:00Z |
+| `Last quarter`, `Last 3 months`   | 2026-03-30T00:00Z | 2026-06-30T00:00Z |
+| `Last 24 hours`                   | 2026-06-29T14:30Z | 2026-06-30T14:30Z |
+| `30 days ago : now`               | 2026-05-31T00:00Z | 2026-06-30T14:30Z |
+| `2 hours ago : 30 min later`      | 2026-06-30T12:30Z | 2026-06-30T15:00Z |
+| ` : 2025-12-31`                   | offen             | 2025-12-31T00:00Z |
+| `2026-06-01T08:00:00+02:00 : now` | 2026-06-01T06:00Z | 2026-06-30T14:30Z |
+
+- Monate, Quartale und Jahre werden am Monatsende gekappt: `Last month` am 31. März ergibt
+  `[2026-02-28, 2026-03-31)`.
+- Ungültig (422 `INVALID_TIME_RANGE_ERROR`): `yesterday`, ein einzelnes Datum ohne Doppelpunkt,
+  `Last 0 days`, umgekehrte Grenzen, unbekannte Einheiten.
+- `time_range` wirkt auf `granularity`, sonst auf `main_dttm_col`. Weitere `TEMPORAL_RANGE`-Filter
+  werden mit ihm geschnitten; `from_dttm` und `to_dttm` zeigen die engste Grenze.
 
 ## Eine Grammatik, drei Orte
 

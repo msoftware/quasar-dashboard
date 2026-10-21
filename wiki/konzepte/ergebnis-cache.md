@@ -3,6 +3,7 @@ typ: konzept
 quellen:
   - docs/DECISIONS.md (ADR-008, ADR-026)
   - docs/backend-handbuch/14-architekturentscheidungen.md (BE-13)
+  - docs/backend-handbuch/06-query-engine.md (6.11)
   - backend/quasar-dashboard-backend/src/main/java/de/jentsch/quasardashboard/query/ResultCache.java
   - backend/quasar-dashboard-backend/src/main/java/de/jentsch/quasardashboard/service/ChartDataService.java
 aktualisiert: 2026-10-21
@@ -18,9 +19,11 @@ die Datenbank nicht bei jedem Aufruf erneut belasten.
 
 - In-Memory-**LRU mit TTL**, Standard 5 Minuten und 500 Einträge (`quasar-dashboard.cache.*`).
   TTL 0 schaltet ihn ab.
-- Schlüssel: Dataset-ID, `result_type`, das `QueryObject` wie gesendet und die aufgelösten
-  Zeitgrenzen. Relative Bereiche wie „Last week“ bekommen so mit fortschreitender Zeit neue
-  Einträge.
+- Schlüssel: `datasetId|resultType|<QueryObject als JSON>|from|to`, also das `QueryObject` wie
+  gesendet plus die aufgelösten Zeitgrenzen. Relative Bereiche wie „Last week“ bekommen so mit
+  fortschreitender Zeit neue Einträge. Zwei Abfragen, die sich nur in der Reihenfolge der JSON-Felder
+  unterscheiden, sind verschiedene Einträge; das Frontend erzeugt `QueryObject`s aber deterministisch
+  ([Backend-Handbuch 6.11](../../docs/backend-handbuch/06-query-engine.md)).
 - `force: true` umgeht den Cache. Treffer melden `is_cached: true`.
 - Änderungen an Fakten-Tabellen werden erst nach Ablauf der TTL sichtbar.
 - Die TTL läuft auf der **Systemuhr**, nicht auf der fachlichen Uhr `quasarDashboardClock`. Sonst

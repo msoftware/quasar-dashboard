@@ -98,3 +98,26 @@ Die REST-Referenz ist korrigiert (Commit `f1a214e`): Fehlerkörper je Status sta
 Zeitgrenzen des Beispiels passend zu „Last year“ am 2026-06-30. Aktualisiert:
 [Widersprüche](analysen/widersprueche.md), [Quelle Referenz](quellen/referenz-rest-api.md),
 [Übersicht](uebersicht.md), Index.
+
+## [2026-10-21] ingest | Backend-Handbuch, Kapitel 6 „Query-Engine“
+
+Quelle: [Backend-Handbuch: Query-Engine](quellen/backend-handbuch-query-engine.md). Abgeglichen mit
+`QueryCompiler`, `QueryExecutor`, `ResultCache` und der Referenz-Engine
+(`packages/mock-backend/src/engine/aggregate.ts`).
+
+Aktualisiert: [Query-Engine](konzepte/query-engine.md) (neuer Abschnitt „SQL-Übersetzung im
+Java-Backend“: Grundprinzip, Abfragearten, Filter-SQL, Zeitraster je Dialekt, Top-N, Sortierung,
+Ergebniswerte, Sicherheit), [Zeitbereiche](konzepte/zeitbereiche.md) (aufgelöste Beispiele,
+Kappung, ungültige Ausdrücke), [Ergebnis-Cache](konzepte/ergebnis-cache.md) (genauer Schlüssel),
+Index, Übersicht.
+
+Befunde:
+
+- **P-04 (neu):** Bei gleichem Rang im Series-Limit behält Java den kleineren Serienwert, die
+  Referenz vergleicht den JSON-Text (bei Zahlen `10` vor `9`, bei `"A"`/`"A B"` `"A B"`). Belegt mit
+  einer temporären Vitest-Probe gegen `executeQuery`, die danach wieder entfernt wurde.
+- Kleinigkeiten ohne eigenen Eintrag: H2-Formel für Minutenraster vereinfacht dargestellt;
+  `TEMPORAL_RANGE` mit Nicht-String-Wert wirkt wie `No filter` (nicht dokumentiert).
+
+Nächster Vorschlag: `docs/backend-handbuch/13-implementierungsdetails.md` oder
+`docs/developer-guide/09-native-filter-und-refresh.md`.
