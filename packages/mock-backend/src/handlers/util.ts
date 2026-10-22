@@ -34,6 +34,26 @@ export class HttpError extends Error {
 export const badRequest = (message: ApiErrorBody['message']) => new HttpError(400, { message })
 export const notFound = (what: string) => new HttpError(404, { message: `${what} not found` })
 
+/**
+ * Optimistic locking: a `version` in a `PUT` body must equal the stored one, otherwise someone else
+ * changed the resource in between (409). Without `version` the write is not checked.
+ */
+export function checkVersion(expected: unknown, current: number, what: string): void {
+  if (expected === undefined || expected === null) return
+  if (typeof expected !== 'number' || !Number.isInteger(expected))
+    throw badRequest({ version: ['Must be an integer.'] })
+  if (expected !== current)
+    throw new HttpError(409, {
+      message: { version: [`${what} was changed by someone else. Reload and try again.`] },
+    })
+}
+
+/** File name for `Content-Disposition`: without control characters, quotes and backslashes. */
+export function safeFilename(name: string): string {
+  // eslint-disable-next-line no-control-regex
+  return name.replace(/[\u0000-\u001f\u007f"\\]/g, '')
+}
+
 export function url(ctx: MockContext, path: string): string {
   return `${ctx.base}${ctx.apiPrefix}${path}`
 }

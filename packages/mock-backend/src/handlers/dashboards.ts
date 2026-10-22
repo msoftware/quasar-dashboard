@@ -12,6 +12,7 @@ import { dashboardChartIds, serializeChart, serializeDashboard } from './relatio
 import {
   applyListQuery,
   badRequest,
+  checkVersion,
   guarded,
   HttpError,
   notFound,
@@ -198,6 +199,7 @@ export const dashboardHandlers = (ctx: MockContext) => [
         json_metadata: mergeMetadata(defaultMetadata(), body.json_metadata),
         charts: [],
         changed_on: ctx.now().toISOString(),
+        version: 1,
       }
       ctx.db.dashboards.set(id, d)
       ctx.db.commit()
@@ -211,7 +213,11 @@ export const dashboardHandlers = (ctx: MockContext) => [
       const id = parseId(params.id, 'Dashboard')
       const d = ctx.db.dashboards.get(id)
       if (!d) throw notFound('Dashboard')
-      const body = await readJson<{ native_filter_configuration: NativeFilter[] }>(request)
+      const body = await readJson<{
+        native_filter_configuration: NativeFilter[]
+        version?: number
+      }>(request)
+      checkVersion(body?.version, d.version, 'Dashboard')
       if (!validateFilters(body?.native_filter_configuration)) {
         throw badRequest({ native_filter_configuration: ['Invalid filter configuration.'] })
       }
@@ -220,6 +226,7 @@ export const dashboardHandlers = (ctx: MockContext) => [
         native_filter_configuration: body.native_filter_configuration,
       }
       d.changed_on = ctx.now().toISOString()
+      d.version += 1
       ctx.db.commit()
       return HttpResponse.json({ id, result: serializeDashboard(d) })
     }),
@@ -232,6 +239,7 @@ export const dashboardHandlers = (ctx: MockContext) => [
       const existing = ctx.db.dashboards.get(id)
       if (!existing) throw notFound('Dashboard')
       const body = await readJson<Partial<DashboardCreate>>(request)
+      checkVersion(body.version, existing.version, 'Dashboard')
       validateDashboard(ctx, body, true, id)
       const d: Dashboard = {
         ...existing,
@@ -243,6 +251,7 @@ export const dashboardHandlers = (ctx: MockContext) => [
         ...(body.position_json !== undefined && { position_json: body.position_json }),
         json_metadata: mergeMetadata(existing.json_metadata, body.json_metadata),
         changed_on: ctx.now().toISOString(),
+        version: existing.version + 1,
       }
       ctx.db.dashboards.set(id, d)
       ctx.db.commit()

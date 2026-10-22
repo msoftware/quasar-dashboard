@@ -94,6 +94,7 @@ export const datasetHandlers = (ctx: MockContext) => [
           row_limit: null,
         },
         ctx.now(),
+        { unlimited: true },
       )
       const values = res.data
         .map((r) => r[columnName] ?? null)

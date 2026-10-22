@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { AdhocMetric, Dataset, DatasetColumn, QueryFilter, QueryObject } from '../src/contract'
-import { computeAggregate, executeQuery } from '../src/engine/aggregate'
+import { computeAggregate, executeQuery, MAX_ROW_LIMIT } from '../src/engine/aggregate'
 import { toCsv } from '../src/engine/csv'
 import { QueryValidationError } from '../src/engine/errors'
 import { likeToRegExp } from '../src/engine/filters'
@@ -363,6 +363,29 @@ describe('executeQuery – validation errors → 422 (U-12)', () => {
   })
 })
 
+describe('row limit', () => {
+  it('caps a missing row_limit at MAX_ROW_LIMIT unless the caller asks for all rows', () => {
+    const many: Row[] = Array.from({ length: MAX_ROW_LIMIT + 1 }, (_, i) => ({
+      ...rows[0]!,
+      qty: i,
+    }))
+    const capped = executeQuery(ds, many, q({ columns: ['qty'], metrics: null }), NOW)
+    expect(capped.data).toHaveLength(MAX_ROW_LIMIT)
+    expect(capped.query).toContain(`LIMIT ${MAX_ROW_LIMIT}`)
+    const nullLimit = executeQuery(
+      ds,
+      many,
+      q({ columns: ['qty'], metrics: null, row_limit: null }),
+      NOW,
+    )
+    expect(nullLimit.data).toHaveLength(MAX_ROW_LIMIT)
+    const all = executeQuery(ds, many, q({ columns: ['qty'], metrics: null }), NOW, {
+      unlimited: true,
+    })
+    expect(all.data).toHaveLength(MAX_ROW_LIMIT + 1)
+  })
+})
+
 describe('toCsv', () => {
   it('writes RFC-4180 CSV with header, quoting and ISO dates', () => {
     const res = run({ columns: ['ts', 'product'], metrics: null, row_limit: 1 })
@@ -377,6 +400,31 @@ describe('toCsv', () => {
       ],
     })
     expect(tricky).toBe('a,b\r\n"x,y","say ""hi"""\r\n,"line\nbreak"\r\n')
+  })
+
+  it('neutralizes text that spreadsheets would run as a formula', () => {
+    const res = run({ columns: ['product'], metrics: null, row_limit: 1 })
+    const csv = toCsv({
+      ...res,
+      colnames: ['=label', 'n'],
+      coltypes: [1, 0],
+      data: [
+        { '=label': '=HYPERLINK("http://x")', n: -5 },
+        { '=label': '+1', n: 3 },
+        { '=label': '-2', n: 0 },
+        { '=label': '@SUM(A1)', n: 1 },
+        { '=label': 'ok-text', n: 2 },
+      ],
+    })
+    expect(csv.split('\r\n')).toEqual([
+      "'=label,n",
+      `"'=HYPERLINK(""http://x"")",-5`,
+      "'+1,3",
+      "'-2,0",
+      "'@SUM(A1),1",
+      'ok-text,2',
+      '',
+    ])
   })
 })
 

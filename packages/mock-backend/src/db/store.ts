@@ -44,8 +44,9 @@ export function createDb(options: CreateDbOptions = {}): MockDb {
   function load(t: MockTables): void {
     tables.databases = toMap(clone(t.databases))
     tables.datasets = toMap(clone(t.datasets))
-    tables.charts = toMap(clone(t.charts))
-    tables.dashboards = toMap(clone(t.dashboards))
+    // data persisted before `version` existed starts at 1
+    tables.charts = toMap(clone(t.charts).map((c) => ({ ...c, version: c.version ?? 1 })))
+    tables.dashboards = toMap(clone(t.dashboards).map((d) => ({ ...d, version: d.version ?? 1 })))
   }
 
   function snapshot(): MockTables {

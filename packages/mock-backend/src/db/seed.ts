@@ -765,6 +765,7 @@ function buildCharts(): Chart[] {
     query_context: query(s.datasetId, s.queries, s.params),
     cache_timeout: null,
     changed_on: SEED_CHANGED_ON,
+    version: 1,
     dashboards: [],
   }))
 }
@@ -885,6 +886,7 @@ function salesOverview(): Dashboard {
     json_metadata: { ...defaultMetadata(), native_filter_configuration: filters },
     charts: [],
     changed_on: SEED_CHANGED_ON,
+    version: 1,
   }
 }
 
@@ -904,6 +906,7 @@ function webTraffic(): Dashboard {
     json_metadata: { ...defaultMetadata(), refresh_frequency: 30 },
     charts: [],
     changed_on: SEED_CHANGED_ON,
+    version: 1,
   }
 }
 
@@ -919,6 +922,7 @@ function emptyDashboard(): Dashboard {
     json_metadata: defaultMetadata(),
     charts: [],
     changed_on: SEED_CHANGED_ON,
+    version: 1,
   }
 }
 

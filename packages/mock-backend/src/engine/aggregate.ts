@@ -25,6 +25,7 @@ import {
 import { renderSql } from './sql'
 import { truncateToGrain, VALID_GRAINS } from './time'
 
+/** Upper bound of `row_limit`; also applies when `row_limit` is missing or `null`. */
 export const MAX_ROW_LIMIT = 50_000
 const AGGREGATES: readonly AggregateFn[] = ['COUNT', 'COUNT_DISTINCT', 'SUM', 'AVG', 'MIN', 'MAX']
 const NUMERIC_ONLY: readonly AggregateFn[] = ['SUM', 'AVG', 'MIN', 'MAX']
@@ -40,6 +41,11 @@ export interface ResolvedMetric {
 
 export interface ExecuteOptions {
   resultType?: ResultType
+  /**
+   * Internal callers only (e.g. the column values endpoint): `row_limit: null` means no limit.
+   * Requests never set it, so a client cannot fetch more than {@link MAX_ROW_LIMIT} rows.
+   */
+  unlimited?: boolean
 }
 
 const SAVED_METRIC_RE =
@@ -188,7 +194,8 @@ export function executeQuery(
   if (!Array.isArray(query.columns)) throw new QueryValidationError('"columns" must be an array')
   if (!Array.isArray(query.filters ?? []))
     throw new QueryValidationError('"filters" must be an array')
-  const rowLimit = query.row_limit ?? null
+  // a missing limit is the maximum, so no request loads a whole fact table
+  const rowLimit = query.row_limit ?? (options.unlimited ? null : MAX_ROW_LIMIT)
   if (
     rowLimit !== null &&
     (!Number.isInteger(rowLimit) || rowLimit < 0 || rowLimit > MAX_ROW_LIMIT)

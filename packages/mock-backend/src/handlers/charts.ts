@@ -10,6 +10,7 @@ import {
 import {
   applyListQuery,
   badRequest,
+  checkVersion,
   guarded,
   notFound,
   parseId,
@@ -25,7 +26,12 @@ import {
  */
 const VIZ_TYPE_PATTERN = /^[a-z][a-z0-9_]{0,63}$/
 
-function validateChart(ctx: MockContext, body: Partial<ChartCreate>, partial: boolean): void {
+function validateChart(
+  ctx: MockContext,
+  body: Partial<ChartCreate>,
+  partial: boolean,
+  existing?: Chart,
+): void {
   const errors: Record<string, string[]> = {}
   const req = (field: keyof ChartCreate) => !partial || body[field] !== undefined
   if (req('slice_name')) {
@@ -53,6 +59,18 @@ function validateChart(ctx: MockContext, body: Partial<ChartCreate>, partial: bo
   ) {
     errors.params = ['Must be an object.']
   }
+  const qc: unknown = body.query_context
+  if (qc !== undefined && qc !== null) {
+    if (typeof qc !== 'object' || Array.isArray(qc)) {
+      errors.query_context = ['Must be an object.']
+    } else {
+      // the saved data endpoint runs the context: it must query the chart's own dataset
+      const ctxDataset = (qc as { datasource?: { id?: unknown } }).datasource?.id
+      const datasetId = body.datasource_id ?? existing?.datasource_id
+      if (ctxDataset !== undefined && datasetId !== undefined && ctxDataset !== datasetId)
+        errors.query_context = ['datasource.id must equal datasource_id.']
+    }
+  }
   if (body.dashboards !== undefined) {
     if (
       !Array.isArray(body.dashboards) ||
@@ -78,6 +96,7 @@ function linkDashboards(ctx: MockContext, chart: Chart, dashboardIds: Id[] | und
     if (d && !chartDashboardIds(ctx.db, chart.id).includes(id)) {
       appendChartItem(d, chart)
       d.changed_on = ctx.now().toISOString()
+      d.version += 1
     }
   }
 }
@@ -134,7 +153,13 @@ export const chartHandlers = (ctx: MockContext) => [
         throw badRequest({ format: ['Must be "json" or "csv"'] })
       return runQueryContext(
         ctx,
-        { ...chart.query_context, result_format: format },
+        {
+          ...chart.query_context,
+          // always the chart's own dataset, whatever the stored context says
+          datasource: { id: chart.datasource_id, type: 'table' },
+          result_format: format,
+          result_type: chart.query_context.result_type ?? 'full',
+        },
         chart.slice_name,
       )
     }),
@@ -157,6 +182,7 @@ export const chartHandlers = (ctx: MockContext) => [
         query_context: body.query_context ?? null,
         cache_timeout: null,
         changed_on: ctx.now().toISOString(),
+        version: 1,
         dashboards: [],
       }
       ctx.db.charts.set(id, chart)
@@ -173,7 +199,8 @@ export const chartHandlers = (ctx: MockContext) => [
       const existing = ctx.db.charts.get(id)
       if (!existing) throw notFound('Chart')
       const body = await readJson<Partial<ChartCreate>>(request)
-      validateChart(ctx, body, true)
+      checkVersion(body.version, existing.version, 'Chart')
+      validateChart(ctx, body, true, existing)
       const vizType = body.viz_type ?? existing.viz_type
       const chart: Chart = {
         ...existing,
@@ -184,6 +211,7 @@ export const chartHandlers = (ctx: MockContext) => [
         viz_type: vizType,
         params: { ...(body.params ?? existing.params), viz_type: vizType },
         changed_on: ctx.now().toISOString(),
+        version: existing.version + 1,
       }
       ctx.db.charts.set(id, chart)
       linkDashboards(ctx, chart, body.dashboards)
@@ -199,7 +227,10 @@ export const chartHandlers = (ctx: MockContext) => [
       if (!ctx.db.charts.has(id)) throw notFound('Chart')
       ctx.db.charts.delete(id)
       for (const d of ctx.db.dashboards.values()) {
-        if (removeChartFromDashboard(d, id)) d.changed_on = ctx.now().toISOString()
+        if (removeChartFromDashboard(d, id)) {
+          d.changed_on = ctx.now().toISOString()
+          d.version += 1
+        }
       }
       ctx.db.commit()
       return HttpResponse.json({ message: 'OK' })

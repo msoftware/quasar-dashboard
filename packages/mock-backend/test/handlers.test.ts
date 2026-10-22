@@ -209,11 +209,51 @@ describe('chart data', () => {
     expect((await send('POST', '/chart/data', { queries: [] })).status).toBe(400)
   })
 
+  it('limits the queries per request and caches only results up to MAX_CACHED_ROWS rows', async () => {
+    const many = ctx({ queries: Array.from({ length: 101 }, () => ctx().queries[0]!) })
+    const tooMany = await send<{ message: Record<string, string[]> }>('POST', '/chart/data', many)
+    expect(tooMany.status).toBe(400)
+    expect(tooMany.body.message.queries).toEqual(['At most 100 queries per request.'])
+    const hundred = ctx({ queries: Array.from({ length: 100 }, () => ctx().queries[0]!) })
+    expect((await send('POST', '/chart/data', hundred)).status).toBe(200)
+
+    // 32,400 raw rows of web_traffic: answered, but not cached
+    const raw = ctx({
+      datasource: { id: 2, type: 'table' },
+      queries: [{ columns: ['ts', 'page'], metrics: null, filters: [], row_limit: null }],
+    })
+    const first = await send<{ result: Array<{ rowcount: number; is_cached: boolean }> }>(
+      'POST',
+      '/chart/data',
+      raw,
+    )
+    expect(first.body.result[0]?.rowcount).toBe(32_400)
+    const second = await send<{ result: Array<{ is_cached: boolean }> }>('POST', '/chart/data', raw)
+    expect(second.body.result[0]?.is_cached).toBe(false)
+  })
+
+  it('removes control characters and quotes from CSV file names', async () => {
+    db.charts.get(1)!.slice_name = 'Bad "name"\r\nX-Injected: 1'
+    const csv = await fetch(`${BASE}/chart/1/data?format=csv`)
+    expect(csv.headers.get('Content-Disposition')).toBe(
+      'attachment; filename="Bad nameX-Injected: 1.csv"',
+    )
+  })
+
   it('serves saved chart data as JSON and CSV', async () => {
     const json = await get<{ result: Array<{ colnames: string[] }> }>('/chart/1/data')
     expect(json.body.result[0]?.colnames).toEqual(['region', 'total_revenue'])
     const csv = await fetch(`${BASE}/chart/1/data?format=csv`)
     expect(csv.headers.get('Content-Disposition')).toContain('Revenue by Region.csv')
+  })
+
+  it('runs saved chart data on the dataset of the chart', async () => {
+    // a stored context pointing elsewhere (written before the consistency check existed)
+    const chart = db.charts.get(1)!
+    chart.query_context = { ...chart.query_context!, datasource: { id: 3, type: 'table' } }
+    const res = await get<{ result: Array<{ colnames: string[] }> }>('/chart/1/data')
+    expect(res.status).toBe(200)
+    expect(res.body.result[0]?.colnames).toEqual(['region', 'total_revenue'])
   })
 })
 
@@ -263,6 +303,51 @@ describe('chart CRUD', () => {
     expect(await del.json()).toEqual({ message: 'OK' })
     expect(db.dashboards.get(3)!.position_json.items).toEqual([])
     expect((await get(`/chart/${created.body.id}`)).status).toBe(404)
+  })
+
+  it('rejects a query_context on another dataset than datasource_id', async () => {
+    const queryContext = (id: number) => ({
+      datasource: { id, type: 'table' },
+      queries: [{ columns: [], metrics: ['count'], filters: [] }],
+      result_format: 'json',
+      result_type: 'full',
+    })
+    const post = await send<{ message: Record<string, string[]> }>('POST', '/chart/', {
+      ...create,
+      query_context: queryContext(2),
+    })
+    expect(post.status).toBe(400)
+    expect(post.body.message.query_context).toEqual(['datasource.id must equal datasource_id.'])
+    // partial update: compared with the stored datasource_id (chart 1 is on dataset 1)
+    expect((await send('PUT', '/chart/1', { query_context: queryContext(2) })).status).toBe(400)
+    expect((await send('PUT', '/chart/1', { query_context: queryContext(1) })).status).toBe(200)
+    expect(
+      (await send('PUT', '/chart/1', { datasource_id: 2, query_context: queryContext(2) })).status,
+    ).toBe(200)
+    expect((await send('PUT', '/chart/1', { query_context: [] })).status).toBe(400)
+  })
+
+  it('rejects writes based on an outdated version (optimistic locking)', async () => {
+    const before = await get<{ result: Chart }>('/chart/1')
+    expect(before.body.result.version).toBe(1)
+    const first = await send<{ result: Chart }>('PUT', '/chart/1', {
+      slice_name: 'First',
+      version: 1,
+    })
+    expect(first.status).toBe(200)
+    expect(first.body.result.version).toBe(2)
+    const stale = await send<{ message: Record<string, string[]> }>('PUT', '/chart/1', {
+      slice_name: 'Second',
+      version: 1,
+    })
+    expect(stale.status).toBe(409)
+    expect(stale.body.message.version).toEqual([
+      'Chart was changed by someone else. Reload and try again.',
+    ])
+    expect(db.charts.get(1)!.slice_name).toBe('First')
+    // without version the write is not checked
+    expect((await send('PUT', '/chart/1', { slice_name: 'Third' })).status).toBe(200)
+    expect((await send('PUT', '/chart/1', { version: 'x' })).status).toBe(400)
   })
 
   it('validates payloads with field errors', async () => {
@@ -353,6 +438,51 @@ describe('dashboard CRUD', () => {
     const del = await fetch(`${BASE}/dashboard/${created.body.id}`, { method: 'DELETE' })
     expect(del.status).toBe(200)
     expect(db.charts.has(1)).toBe(true)
+  })
+
+  it('counts versions and rejects outdated writes, also after chart changes', async () => {
+    const d = (await get<{ result: Dashboard }>('/dashboard/3')).body.result
+    expect(d.version).toBe(1)
+    const saved = await send<{ result: Dashboard }>('PUT', '/dashboard/3', {
+      description: 'mine',
+      version: 1,
+    })
+    expect(saved.body.result.version).toBe(2)
+    const filters = await send<{ result: Dashboard }>('PUT', '/dashboard/3/filters', {
+      native_filter_configuration: [],
+      version: 2,
+    })
+    expect(filters.body.result.version).toBe(3)
+    expect(
+      (
+        await send('PUT', '/dashboard/3/filters', {
+          native_filter_configuration: [],
+          version: 2,
+        })
+      ).status,
+    ).toBe(409)
+
+    // a chart appended by someone else is a change of the dashboard
+    await send('POST', '/chart/', {
+      slice_name: 'Appended',
+      viz_type: 'bar',
+      datasource_id: 1,
+      datasource_type: 'table',
+      params: { viz_type: 'bar', datasource: '1__table' },
+      dashboards: [3],
+    })
+    expect(db.dashboards.get(3)!.version).toBe(4)
+    const stale = await send<{ message: Record<string, string[]> }>('PUT', '/dashboard/3', {
+      position_json: d.position_json,
+      version: 3,
+    })
+    expect(stale.status).toBe(409)
+    expect(stale.body.message.version).toEqual([
+      'Dashboard was changed by someone else. Reload and try again.',
+    ])
+    expect(db.dashboards.get(3)!.position_json.items).toHaveLength(1)
+    await fetch(`${BASE}/chart/1`, { method: 'DELETE' })
+    expect(db.dashboards.get(1)!.version).toBe(2)
   })
 })
 
