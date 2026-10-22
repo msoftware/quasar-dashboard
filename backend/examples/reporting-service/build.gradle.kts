@@ -26,7 +26,7 @@ dependencies {
     testImplementation("org.springframework.security:spring-security-test")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     // DuckDbDialectTest: the query engine with an own SQL dialect
-    testRuntimeOnly("org.duckdb:duckdb_jdbc:1.1.3")
+    testRuntimeOnly("org.duckdb:duckdb_jdbc:1.5.6.0")
 }
 
 tasks.withType<JavaCompile>().configureEach {
