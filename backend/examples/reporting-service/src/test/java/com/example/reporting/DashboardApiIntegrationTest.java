@@ -96,16 +96,46 @@ class DashboardApiIntegrationTest {
         Number id = JsonPath.read(created, "$.id");
         mvc.perform(get("/api/v1/chart/" + id + "/data").with(ordersOnly)).andExpect(status().isForbidden());
         mvc.perform(get("/api/v1/chart/" + id).with(ordersOnly)).andExpect(status().isOk());
-        // invalid bodies still get the API's own 400
+        // fail closed: without a recognizable dataset viewers are refused, editors get the API's own 400
         mvc.perform(post("/api/v1/chart/data").with(ordersOnly).contentType(MediaType.APPLICATION_JSON).content("{"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("Access denied: the query names no dataset"));
+        mvc.perform(post("/api/v1/chart/data").with(ordersOnly).contentType(MediaType.APPLICATION_JSON)
+                        .content(REVENUE_BY_REGION.replace("\"id\": 1", "\"id\": \"2\"")))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/api/v1/chart/data").with(editor()).contentType(MediaType.APPLICATION_JSON).content("{"))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void checksPermissionsBelowAServletContextPath() throws Exception {
+        JwtRequestPostProcessor ordersOnly = jwt().authorities(new SimpleGrantedAuthority("ROLE_VIEWER"), new SimpleGrantedAuthority("dataset:1"));
+        String customers = REVENUE_BY_REGION.replace("\"id\": 1", "\"id\": 2");
+        mvc.perform(post("/app/api/v1/chart/data").contextPath("/app").with(ordersOnly).contentType(MediaType.APPLICATION_JSON)
+                        .content(customers))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/app/api/v1/dataset/2").contextPath("/app").with(ordersOnly)).andExpect(status().isForbidden());
+        mvc.perform(post("/app/api/v1/chart/data").contextPath("/app").with(ordersOnly).contentType(MediaType.APPLICATION_JSON)
+                        .content(REVENUE_BY_REGION))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void refusesOversizedQueryBodies() throws Exception {
+        byte[] huge = new byte[DatasetAccessFilter.MAX_BODY_BYTES + 1];
+        java.util.Arrays.fill(huge, (byte) ' ');
+        mvc.perform(post("/api/v1/chart/data").with(viewer()).contentType(MediaType.APPLICATION_JSON).content(huge))
+                .andExpect(status().is(413));
     }
 
     @Test
     void flywayCreatesTheMetadataInTheApplicationDatabase() {
         JdbcTemplate app = new JdbcTemplate(dataSource);
         assertThat(app.queryForObject("SELECT COUNT(*) FROM qd_dataset", Long.class)).isEqualTo(2);
-        assertThat(app.queryForObject("SELECT COUNT(*) FROM \"flyway_schema_history\" WHERE \"version\" IN ('1', '2') AND \"success\"", Long.class)).isEqualTo(2);
+        assertThat(app.queryForObject("SELECT COUNT(*) FROM \"flyway_schema_history\" WHERE \"version\" IN ('1', '2', '3') AND \"success\"", Long.class)).isEqualTo(3);
+        // V3: optimistic locking columns of the library
+        assertThat(app.queryForObject("SELECT COUNT(*) FROM information_schema.columns WHERE LOWER(table_name) IN ('qd_chart', 'qd_dashboard') "
+                + "AND LOWER(column_name) = 'version'", Long.class)).isEqualTo(2);
         assertThat(new JdbcTemplate(warehouse).queryForObject(
                 "SELECT COUNT(*) FROM information_schema.tables WHERE table_name = 'qd_dataset'", Long.class)).isZero();
     }

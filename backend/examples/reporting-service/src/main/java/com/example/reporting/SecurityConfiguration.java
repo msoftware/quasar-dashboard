@@ -1,5 +1,6 @@
 package com.example.reporting;
 
+import de.jentsch.quasardashboard.autoconfigure.QuasarDashboardProperties;
 import de.jentsch.quasardashboard.metadata.ChartRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -16,13 +17,16 @@ import tools.jackson.databind.json.JsonMapper;
 class SecurityConfiguration {
 
     @Bean
-    SecurityFilterChain dashboardApi(HttpSecurity http, ChartRepository charts, JsonMapper mapper) throws Exception {
+    SecurityFilterChain dashboardApi(HttpSecurity http, ChartRepository charts, JsonMapper mapper, QuasarDashboardProperties properties)
+            throws Exception {
+        // the same prefix as the library's controllers (quasar-dashboard.api-prefix)
+        String api = properties.getApiPrefix();
         return http
-                .securityMatcher("/api/v1/**")
+                .securityMatcher(api + "/**")
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.GET, "/api/v1/**").hasAnyRole("VIEWER", "EDITOR")
+                        .requestMatchers(HttpMethod.GET, api + "/**").hasAnyRole("VIEWER", "EDITOR")
                         // POST, but read-only: chart data and CSV export
-                        .requestMatchers(HttpMethod.POST, "/api/v1/chart/data").hasAnyRole("VIEWER", "EDITOR")
+                        .requestMatchers(HttpMethod.POST, api + "/chart/data").hasAnyRole("VIEWER", "EDITOR")
                         .anyRequest().hasRole("EDITOR"))
                 .oauth2ResourceServer(oauth -> oauth.jwt(Customizer.withDefaults()))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -31,7 +35,7 @@ class SecurityConfiguration {
                 // preflight requests are answered by the CORS mapping of quasar-dashboard.cors.*
                 .cors(Customizer.withDefaults())
                 // dataset permissions, after authentication and the role checks
-                .addFilterAfter(new DatasetAccessFilter(charts, mapper), AuthorizationFilter.class)
+                .addFilterAfter(new DatasetAccessFilter(charts, mapper, api), AuthorizationFilter.class)
                 .build();
     }
 }
