@@ -253,8 +253,13 @@ Auftretens behält (ADR-026).
 binär. Ohne `orderby` ist die Reihenfolge Sache der Datenbank. Wer Rohdaten paginiert, sollte deshalb
 immer nach einer eindeutigen Spalte sortieren.
 
-**Limit und Offset:** `row_limit` 0–50 000 (`QueryCompiler.MAX_ROW_LIMIT`), `null` = ohne Limit;
-`row_offset` ≥ 0. Beide werden als `LIMIT n OFFSET m` an das Statement gehängt.
+**Limit und Offset:** `row_limit` 0–50 000 (`QueryCompiler.MAX_ROW_LIMIT`, per
+`quasar-dashboard.query.max-row-limit` niedriger einstellbar); `null` oder fehlend bedeutet dieses
+Maximum, nicht „unbegrenzt“. `row_offset` ≥ 0. Beide werden als `LIMIT n OFFSET m` an das Statement
+gehängt, `LIMIT` also immer. Nur die Werteliste einer Spalte (`…/column/{c}/values`) hat ein eigenes
+Limit.
+
+**Abfragen je Request:** höchstens 100 `queries` (`query.max-queries-per-request`), sonst 400.
 
 ## 6.10 Ergebniswerte
 
@@ -284,7 +289,8 @@ Frontend („Query“-Tab) und wird nie ausgeführt.
 Siehe [Konfiguration, 4.7](04-konfiguration.md#47-cache). Der Schlüssel ist
 `datasetId|resultType|<QueryObject als JSON>|from|to`. Zwei Abfragen, die sich nur in der
 Reihenfolge der JSON-Felder unterscheiden, sind verschiedene Einträge. Das Frontend erzeugt
-QueryObjects deterministisch, in der Praxis trifft der Cache also.
+QueryObjects deterministisch, in der Praxis trifft der Cache also. Ergebnisse mit mehr als
+`cache.max-rows-per-entry` Zeilen (Standard 10 000) landen nicht im Cache.
 
 ## 6.12 Ein vollständiges Beispiel
 
@@ -336,7 +342,10 @@ ORDER BY 1 ASC NULLS LAST, 2 ASC NULLS LAST                                     
 | `LIKE`-Muster              | Parameter; der Escape-Charakter wird maskiert, Suchtexte (`search`, `ct`) maskieren auch `%`/`_` |
 | Aggregate                  | Whitelist (`COUNT` … `MAX`), `expressionType` nur `SIMPLE`                                       |
 | Gespeicherte Metriken      | SQL aus der Registrierung der Anwendung, nie aus dem Request                                     |
-| Datenmenge                 | `row_limit` ≤ 50 000; Laufzeit begrenzt die Datenbank (`statement_timeout`)                      |
+| Datenmenge                 | `row_limit` ≤ 50 000 (auch ohne Angabe), höchstens 100 Abfragen je Request                       |
+| Laufzeit                   | `query.timeout` je Anweisung (`Statement.setQueryTimeout`), danach 504 `BACKEND_TIMEOUT_ERROR`   |
+| Fehlermeldungen            | Datenbankmeldungen nur im Log, die Antwort nennt eine Referenz (`expose-database-errors`)        |
+| CSV-Export                 | Textzellen mit `=`, `+`, `-`, `@`, Tab, CR am Anfang bekommen ein `'` (Formel-Injektion)         |
 | Angezeigtes SQL            | Nur Text für die Oberfläche, wird nie ausgeführt                                                 |
 
 Die verbleibende Verantwortung der Anwendung: Metrik-Ausdrücke reviewen und den Analysezugriff mit

@@ -15,6 +15,13 @@ sichtbar. Mit `QD_API_PROXY=http://localhost:8080` (und `VITE_MOCK_API=false`) l
 Spring-Boot-Backend statt gegen das Mock-Backend
 ([Backend-Anbindung](11-backend-anbindung.md#die-demo-app-gegen-das-spring-boot-backend)).
 
+**CI:** `.github/workflows/ci.yml` führt bei jedem Push auf `main` und jedem Pull Request Lint,
+Typecheck, Format, Unit- und Browser-Tests, den Abgleich der Backend-Fixtures mit dem Mock-Backend,
+Build und Size-Check aus (auf Windows, weil die Screenshot-Referenzen dort entstehen) sowie den
+Gradle-Build von Bibliothek, Demo und Beispielanwendung (Ubuntu, JDK 21). Die E2E-Tests laufen
+nachts und auf Anforderung (`e2e.yml`). Pull Requests prüft zusätzlich `dependency-review.yml` auf
+neue Abhängigkeiten mit bekannten Schwachstellen; Dependabot schlägt wöchentlich Updates vor.
+
 Am Java-Backend arbeitest du in `backend/` mit Gradle. Einrichtung, Arbeitsablauf und Checklisten
 stehen im [Backend-Handbuch, Kapitel 12](../backend-handbuch/12-am-backend-entwickeln.md). `pnpm build:demo:dist` baut die Demo gegen `dist` – damit prüfst du das veröffentlichte
 Paket.
@@ -45,6 +52,7 @@ Paket.
 - [ ] CHANGELOG und dieses Handbuch aktualisiert
 - [ ] Bei Änderungen am REST-Vertrag: Orakel-Export und `./gradlew build` in `backend/` grün,
       [Backend-Handbuch](../backend-handbuch/README.md) aktualisiert
+- [ ] CI-Lauf des Pull Requests grün
 
 ## 14.3 Rezepte
 

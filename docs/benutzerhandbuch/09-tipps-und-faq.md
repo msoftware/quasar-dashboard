@@ -205,10 +205,23 @@ Die Zahlen sind in beiden Modi gleich. Haben mehrere Zeilen denselben Sortierwer
 sie zusätzlich nach den Gruppierungsspalten, das Mock-Backend nach seiner internen Reihenfolge. Wenn
 es auf die Reihenfolge ankommt, verlassen Sie sich bei Gleichstand nicht darauf.
 
+### Beim Speichern erscheint „Jemand anderes hat inzwischen gespeichert“
+
+Während Sie den Chart oder das Dashboard bearbeitet haben, hat jemand anderes (oder Sie selbst in
+einem anderen Browser-Tab) dieselbe Seite gespeichert. Damit dessen Änderungen nicht verloren gehen,
+wird Ihr Stand nicht gespeichert. Ihre Eingaben bleiben auf der Seite stehen. Merken Sie sich Ihre
+Änderungen, laden Sie die Seite neu und nehmen Sie sie erneut vor. Im Chart-Builder können Sie
+stattdessen auch **Speichern unter** wählen und eine Kopie anlegen.
+
 ### Die CSV-Datei steht in Excel in einer einzigen Spalte
 
 Die Datei verwendet Kommas als Trennzeichen. Öffnen Sie sie über **Daten → Aus Text/CSV** und wählen
 Sie **Komma** ([Kapitel 7](07-filter-aktualisierung-export.md#csv-export)).
+
+### Ein Text in der CSV-Datei beginnt mit einem Hochkomma
+
+Texte, die mit `=`, `+`, `-` oder `@` beginnen, bekommen beim Export ein `'` vorangestellt. So kann
+ein Wert wie `=HYPERLINK(…)` in Excel keine Formel auslösen. Der eigentliche Wert steht dahinter.
 
 ### Warum sind Namen englisch, obwohl die Oberfläche deutsch ist?
 
@@ -225,5 +238,6 @@ Dashboard; ein Filter auf eine Spalte, die beide haben (z. B. `product_line` in 
 ### Wie viele Zeilen kann ein Chart verarbeiten?
 
 Das **Zeilenlimit** begrenzt das Ergebnis auf höchstens 50.000 Zeilen (Standard 10.000, bei der Torte
-25). Erreicht ein Ergebnis das Limit, fehlen Zeilen – erkennbar an der Zeilenzahl neben **Ergebnis**.
+25). Auch ohne eingestelltes Limit liefert der Server nie mehr als 50.000 Zeilen. Dauert eine Abfrage
+auf dem Demo-Server länger als 30 Sekunden, bricht er sie ab und die Kachel zeigt „Serverfehler (504)“. Erreicht ein Ergebnis das Limit, fehlen Zeilen – erkennbar an der Zeilenzahl neben **Ergebnis**.
 Gruppieren Sie dann gröber (z. B. Time Grain Monat statt Tag) oder filtern Sie.

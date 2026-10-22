@@ -6,16 +6,21 @@ Alle Einstellungen liegen unter dem Präfix `quasar-dashboard` (Klasse
 `QuasarDashboardProperties`). Dank des Configuration Processors bieten IDEs Vervollständigung und
 Beschreibungen an.
 
-| Property                                      | Typ                | Standard                              | Bedeutung                                                                                                |
-| --------------------------------------------- | ------------------ | ------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `quasar-dashboard.enabled`                    | `boolean`          | `true`                                | Schaltet die gesamte Auto-Konfiguration ab (keine Beans, keine Endpunkte).                               |
-| `quasar-dashboard.api-prefix`                 | `String`           | `/api/v1`                             | Pfadpräfix aller Endpunkte; entspricht `apiPrefix` im Frontend. Gilt auch für das CORS-Mapping.          |
-| `quasar-dashboard.fixed-now`                  | `Instant`          | leer (Systemuhr, UTC)                 | Fester Zeitpunkt für relative Zeitbereiche **und** für `changed_on` beim Speichern. Nur für Demos/Tests. |
-| `quasar-dashboard.metadata.initialize-schema` | `always` / `never` | `always`                              | `always`: `schema.sql` bei jedem Start (idempotent). `never`: Schema per Flyway/Liquibase.               |
-| `quasar-dashboard.cache.time-to-live`         | `Duration`         | `5m`                                  | Lebensdauer gecachter Abfrageergebnisse; `0` schaltet den Cache ab.                                      |
-| `quasar-dashboard.cache.max-entries`          | `int`              | `500`                                 | Höchstzahl gecachter Ergebnisse (LRU-Verdrängung).                                                       |
-| `quasar-dashboard.cors.allowed-origins`       | `List<String>`     | leer                                  | Erlaubte Origins (`https://bi.example.com`). Leer = kein CORS-Mapping.                                   |
-| `quasar-dashboard.cors.allowed-headers`       | `List<String>`     | `Content-Type, Authorization, Accept` | In CORS-Requests erlaubte Header. Eigene Header (z. B. `X-Tenant`) hier ergänzen.                        |
+| Property                                         | Typ                | Standard                              | Bedeutung                                                                                                                          |
+| ------------------------------------------------ | ------------------ | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `quasar-dashboard.enabled`                       | `boolean`          | `true`                                | Schaltet die gesamte Auto-Konfiguration ab (keine Beans, keine Endpunkte).                                                         |
+| `quasar-dashboard.api-prefix`                    | `String`           | `/api/v1`                             | Pfadpräfix aller Endpunkte; entspricht `apiPrefix` im Frontend. Gilt auch für das CORS-Mapping.                                    |
+| `quasar-dashboard.fixed-now`                     | `Instant`          | leer (Systemuhr, UTC)                 | Fester Zeitpunkt für relative Zeitbereiche **und** für `changed_on` beim Speichern. Nur für Demos/Tests.                           |
+| `quasar-dashboard.metadata.initialize-schema`    | `always` / `never` | `always`                              | `always`: `schema.sql` bei jedem Start (idempotent). `never`: Schema per Flyway/Liquibase.                                         |
+| `quasar-dashboard.cache.time-to-live`            | `Duration`         | `5m`                                  | Lebensdauer gecachter Abfrageergebnisse; `0` schaltet den Cache ab.                                                                |
+| `quasar-dashboard.cache.max-entries`             | `int`              | `500`                                 | Höchstzahl gecachter Ergebnisse (LRU-Verdrängung).                                                                                 |
+| `quasar-dashboard.cache.max-rows-per-entry`      | `int`              | `10000`                               | Ergebnisse mit mehr Zeilen werden nicht gecacht, damit große Exporte den Speicher nicht füllen.                                    |
+| `quasar-dashboard.query.max-row-limit`           | `int`              | `50000`                               | Obergrenze für `row_limit`; gilt auch, wenn `row_limit` fehlt oder `null` ist. Erlaubt: 1 bis 50 000.                              |
+| `quasar-dashboard.query.max-queries-per-request` | `int`              | `100`                                 | Höchstzahl der `queries` in einem `POST /chart/data`; mehr ergibt 400.                                                             |
+| `quasar-dashboard.query.timeout`                 | `Duration`         | `30s`                                 | Zeitlimit je SQL-Anweisung (auf ganze Sekunden aufgerundet), danach 504 `BACKEND_TIMEOUT_ERROR`. `0` = kein Limit der Bibliothek.  |
+| `quasar-dashboard.expose-database-errors`        | `boolean`          | `false`                               | `true`: Meldung der Datenbank in der Antwort (Entwicklung). `false`: nur `Database error (reference …)`, die Meldung steht im Log. |
+| `quasar-dashboard.cors.allowed-origins`          | `List<String>`     | leer                                  | Erlaubte Origins (`https://bi.example.com`). Leer = kein CORS-Mapping.                                                             |
+| `quasar-dashboard.cors.allowed-headers`          | `List<String>`     | `Content-Type, Authorization, Accept` | In CORS-Requests erlaubte Header. Eigene Header (z. B. `X-Tenant`) hier ergänzen.                                                  |
 
 Ein vollständiges Beispiel:
 
@@ -29,6 +34,12 @@ quasar-dashboard:
   cache:
     time-to-live: 2m
     max-entries: 1000
+    max-rows-per-entry: 10000
+  query:
+    max-row-limit: 20000
+    max-queries-per-request: 50
+    timeout: 15s
+  # expose-database-errors: true       # nur Entwicklung
   cors:
     allowed-origins: https://bi.example.com, https://bi-staging.example.com
     allowed-headers: Content-Type, Authorization, X-Tenant
@@ -163,6 +174,8 @@ Der Ergebnis-Cache hält `QueryResult`s im Speicher der Instanz:
   Zeitgrenzen. Relative Zeitbereiche wie `Last week` treffen also nur so lange denselben Eintrag, wie
   sie dieselben Grenzen ergeben.
 - **TTL** `cache.time-to-live`, **Größe** `cache.max-entries` (LRU).
+- **Nur kleine Ergebnisse:** Ergebnisse mit mehr als `cache.max-rows-per-entry` Zeilen (Standard
+  10 000) werden nicht gespeichert. 500 Einträge à 50 000 Zeilen würden sonst leicht Gigabytes belegen.
 - **Umgehen:** `"force": true` im `QueryContext` (der Refresh-Button des Frontends) rechnet neu und
   aktualisiert den Eintrag.
 - **Treffer** tragen `is_cached: true`; `queried_dttm` bleibt der Zeitpunkt der ursprünglichen Abfrage.
@@ -174,11 +187,12 @@ ETL-Laufs.
 
 ## 4.8 Logging
 
-| Logger                                               | Level   | Inhalt                                                                |
-| ---------------------------------------------------- | ------- | --------------------------------------------------------------------- |
-| `de.jentsch.quasardashboard.query.QueryExecutor`     | `DEBUG` | Jedes ausgeführte Chart-SQL mit eingesetzten Werten                   |
-| `de.jentsch.quasardashboard.web.ApiExceptionHandler` | `WARN`  | Datenbankfehler einer Abfrage (Antwort 500 `GENERIC_DB_ENGINE_ERROR`) |
-| `de.jentsch.quasardashboard.web.ApiExceptionHandler` | `ERROR` | Unerwartete Fehler (Antwort 500 `GENERIC_BACKEND_ERROR`)              |
+| Logger                                               | Level   | Inhalt                                                                                          |
+| ---------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------- |
+| `de.jentsch.quasardashboard.query.QueryExecutor`     | `DEBUG` | Jedes ausgeführte Chart-SQL mit eingesetzten Werten                                             |
+| `de.jentsch.quasardashboard.web.ApiExceptionHandler` | `WARN`  | Datenbankfehler einer Abfrage (Antwort 500 `GENERIC_DB_ENGINE_ERROR`) mit Referenz `[a1b2c3d4]` |
+| `de.jentsch.quasardashboard.web.ApiExceptionHandler` | `WARN`  | Abgebrochene Abfrage (Antwort 504 `BACKEND_TIMEOUT_ERROR`) mit Referenz                         |
+| `de.jentsch.quasardashboard.web.ApiExceptionHandler` | `ERROR` | Unerwartete Fehler (Antwort 500 `GENERIC_BACKEND_ERROR`)                                        |
 
 ```yaml
 logging:
@@ -189,6 +203,11 @@ logging:
 ```text
 DEBUG … d.j.quasardashboard.query.QueryExecutor : Chart data query: SELECT "region" AS qd_c0, (SUM(revenue)) AS qd_m0 FROM "public"."sales" GROUP BY "region" ORDER BY 1 ASC NULLS LAST
 ```
+
+Die Antwort auf einen Datenbankfehler nennt nur die Referenz, etwa
+`Database error (reference a1b2c3d4)`. Mit ihr findest du die vollständige Meldung samt Stacktrace im
+Log (`Query failed [a1b2c3d4]`). So erfährt ein Client nichts über Tabellen, Spalten oder SQL; in der
+Entwicklung zeigt `expose-database-errors: true` die Meldung direkt.
 
 Das geloggte SQL enthält Filterwerte im Klartext. Schalte `DEBUG` in Produktion nur gezielt ein, wenn
 Filterwerte personenbezogen sein können.

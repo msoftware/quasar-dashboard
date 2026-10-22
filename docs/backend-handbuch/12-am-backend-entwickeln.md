@@ -577,7 +577,8 @@ cd backend
 
 - öffentliche Klassen und Methoden, die eine Host-Anwendung nutzt (`DatasetRepository`,
   `ChartDataService`, `SqlDialect`, `AnalyticsDataSourceProvider`, Modelle in `model`),
-- `schema.sql` (die Beispielanwendung hat eine Kopie als Flyway-Migration `V1__…`),
+- `schema.sql` (die Beispielanwendung hat eine Kopie als Flyway-Migration `V1__…`, spätere
+  Änderungen als `V3__…` usw.),
 - das Verhalten von CORS, Fehlerantworten oder Auto-Konfiguration.
 
 Die Code-Beispiele im [Integrationsguide](03-integrationsguide.md) und in [Kapitel 8](08-erweitern.md)
@@ -607,8 +608,11 @@ stammen aus der Beispielanwendung. Ändert sich dort etwas, gleiche die Doku an.
 **Änderung am Metadaten-Schema (`schema.sql`)**
 
 - [ ] Weiterhin `CREATE … IF NOT EXISTS` und portabel zwischen PostgreSQL und H2
+- [ ] Neue Spalten zusätzlich als `ALTER TABLE … ADD COLUMN IF NOT EXISTS` am Ende von `schema.sql`,
+      damit bestehende Datenbanken mit `initialize-schema: always` sie bekommen (`SchemaUpgradeTest`)
 - [ ] Migrations-SQL für Anwendungen mit `initialize-schema: never` im CHANGELOG
-- [ ] Neue Flyway-Migration in der Beispielanwendung (`V3__…`), `V1__…` nicht ändern
+- [ ] Neue Flyway-Migration in der Beispielanwendung (nächste freie Nummer, derzeit `V4__…`),
+      `V1__…` nicht ändern
 - [ ] ER-Diagramm in [Kapitel 1](01-ueberblick.md)
 
 **Vor jedem Commit**
@@ -620,6 +624,8 @@ cd .. && pnpm format:check && pnpm lint                      # Markdown, YAML, F
 ```
 
 - [ ] `CHANGELOG.md` unter `[Unreleased]`
+- [ ] Dieselben Prüfungen laufen in der CI (`.github/workflows/ci.yml`) bei jedem Push und Pull
+      Request, inklusive Beispielanwendung und Fixture-Abgleich mit dem Mock-Backend
 - [ ] Entwurfsentscheidung? Dann ein ADR in `docs/DECISIONS.md`
 - [ ] Commit-Nachricht im Format der Conventional Commits, z. B. `fix(backend): …`,
       `feat(backend): …`, `docs(backend): …`

@@ -287,3 +287,30 @@ embedded PostgreSQL 18.
 - **Details:** the individual backend decisions (BE-01 … BE-22) with context, alternatives and
   consequences are recorded in the backend handbook, chapter 14
   ([`docs/backend-handbuch/14-architekturentscheidungen.md`](backend-handbuch/14-architekturentscheidungen.md)).
+
+## ADR-027 Write safety, query limits and CI
+
+A code review found that concurrent edits silently overwrote each other, that a single request
+could ask for unlimited rows, any number of queries and unlimited run time, that database messages
+reached the client, that CSV exports could carry spreadsheet formulas and that nothing ran the
+checks automatically. The contract changes go mock backend → fixtures → Java backend as usual.
+
+- **Optimistic locking:** charts and dashboards carry `version`, incremented by every write
+  (including the filters endpoint and a chart's append/delete effects on dashboards). A `PUT` may
+  send the version it is based on; a mismatch is 409 with the field error `version`. Without
+  `version` nothing is checked, so scripts and older clients keep working. `changed_on` is not
+  usable as a version (fixed clock, millisecond resolution). The frontend sends the version on
+  every save and keeps the new one from the response (BE-23).
+- **Limits:** `row_limit` missing or `null` means the maximum (50,000) instead of "unlimited"; at
+  most 100 queries per request; the Java backend cancels statements after `query.timeout` (30 s,
+  504 `BACKEND_TIMEOUT_ERROR`) and caches only results up to 10,000 rows (BE-24).
+- **Database errors** are answered with a reference only, the message is logged
+  (`expose-database-errors` for development, BE-25).
+- **Saved chart data** always runs on the chart's `datasource_id`; a saved `query_context` must name
+  the same dataset. Dataset permission checks can therefore rely on the chart.
+- **CSV:** text cells starting with `=`, `+`, `-`, `@`, tab or CR get a leading `'`; download file
+  names are sanitized.
+- **Example service:** the dataset filter matches paths below the context path and under the
+  configured API prefix, refuses viewers when a query names no dataset and limits bodies to 1 MiB.
+- **CI:** GitHub Actions run the frontend checks on Windows (the screenshot baselines are win32),
+  the Gradle builds on Ubuntu, a fixture drift check, nightly E2E, dependency review and Dependabot.

@@ -43,21 +43,41 @@ Statuscodes und Beispiele. Die Beispiele stammen vom Demo-Server (Beispieldaten,
 | Bestätigung  | `{ "message": "OK" }`                            | `DELETE`                                               |
 
 `POST` und `PUT` liefern immer das **vollständige** Objekt nach dem Speichern, inklusive abgeleiteter
-Felder wie `changed_on`, `charts` oder `dashboards`.
+Felder wie `changed_on`, `version`, `charts` oder `dashboards`.
+
+### Gleichzeitiges Bearbeiten (`version`)
+
+Charts und Dashboards tragen eine `version` (Ganzzahl, beginnt bei 1). Jedes Schreiben erhöht sie:
+`PUT`, `PUT /dashboard/{id}/filters` und auch die Nebenwirkungen eines Charts auf Dashboards (Anhängen
+über `dashboards`, Entfernen beim Löschen).
+
+Ein `PUT` kann die Version mitsenden, auf der die Änderung beruht. Passt sie nicht mehr, weil jemand
+anderes inzwischen gespeichert hat, schreibt der Server nichts und antwortet mit **409**:
+
+```jsonc
+// PUT /chart/1 {"slice_name": "Mine", "version": 1}, gespeichert ist inzwischen Version 2
+{ "message": { "version": ["Chart was changed by someone else. Reload and try again."] } }
+```
+
+Ohne `version` wird nicht geprüft (Skripte, ältere Clients). Eine `version`, die keine Ganzzahl ist,
+ergibt 400 `{"version": ["Must be an integer."]}`. Die Prüfung läuft vor der Feldvalidierung und
+gemeinsam mit dem `UPDATE` (`… WHERE id = ? AND version = ?`), sodass auch zwei gleichzeitige
+Requests nicht beide gewinnen. Das Frontend sendet die Version bei jedem Speichern.
 
 ## 5.3 Fehler
 
 Jeder Fehler hat einen JSON-Körper mit `message`. Dessen Inhalt ist entweder ein Text oder ein
-Objekt mit Feldfehlern. Abfragefehler (422) und Serverfehler (500) enthalten zusätzlich `errors[]`
-mit einem `error_type`.
+Objekt mit Feldfehlern. Abfragefehler (422), Serverfehler (500) und Zeitüberschreitungen (504)
+enthalten zusätzlich `errors[]` mit einem `error_type`.
 
-| Status | Bedeutung                                       | `message`                              | `errors[]`                                          |
-| ------ | ----------------------------------------------- | -------------------------------------- | --------------------------------------------------- |
-| 400    | Request ungültig (Body, Felder, `q`, Parameter) | Text oder `{ "feld": ["…"] }`          | –                                                   |
-| 404    | Ressource oder Spalte nicht gefunden            | `"Chart not found"` …                  | –                                                   |
-| 409    | Konflikt (Slug vergeben)                        | `{ "slug": ["Slug already exists."] }` | –                                                   |
-| 422    | Abfrage semantisch ungültig                     | Text                                   | `[{ message, error_type, level, extra? }]`          |
-| 500    | Datenbank- oder unerwarteter Fehler             | Text                                   | `GENERIC_DB_ENGINE_ERROR` / `GENERIC_BACKEND_ERROR` |
+| Status | Bedeutung                                        | `message`                                                      | `errors[]`                                          |
+| ------ | ------------------------------------------------ | -------------------------------------------------------------- | --------------------------------------------------- |
+| 400    | Request ungültig (Body, Felder, `q`, Parameter)  | Text oder `{ "feld": ["…"] }`                                  | –                                                   |
+| 404    | Ressource oder Spalte nicht gefunden             | `"Chart not found"` …                                          | –                                                   |
+| 409    | Konflikt: Slug vergeben oder veraltete `version` | `{ "slug": ["Slug already exists."] }`, `{ "version": ["…"] }` | –                                                   |
+| 422    | Abfrage semantisch ungültig                      | Text                                                           | `[{ message, error_type, level, extra? }]`          |
+| 500    | Datenbank- oder unerwarteter Fehler              | Text                                                           | `GENERIC_DB_ENGINE_ERROR` / `GENERIC_BACKEND_ERROR` |
+| 504    | Abfrage dauerte länger als `query.timeout`       | Text mit Referenz                                              | `BACKEND_TIMEOUT_ERROR`                             |
 
 **`error_type` bei 422:**
 
@@ -120,9 +140,13 @@ Beispiele vom Demo-Server:
 }
 ```
 
-Bei 500 `GENERIC_DB_ENGINE_ERROR` enthält `message` die Meldung der Datenbank (z. B. bei einem
-fehlerhaften Metrik-Ausdruck). `GENERIC_BACKEND_ERROR` verrät keine Details; der Stacktrace steht im
-Log. Die Fehlerbehandlung gilt nur für die Controller der Bibliothek, eigene Controller der Anwendung
+Bei 500 `GENERIC_DB_ENGINE_ERROR` (z. B. ein fehlerhafter Metrik-Ausdruck) enthält `message` nur
+`Database error (reference a1b2c3d4)`. Die Meldung der Datenbank steht mit derselben Referenz im Log;
+`quasar-dashboard.expose-database-errors: true` gibt sie in der Entwicklung direkt zurück
+([Kapitel 4.8](04-konfiguration.md#48-logging)). Dauert eine Abfrage länger als
+`quasar-dashboard.query.timeout` (Standard 30 s), bricht der Server sie ab und antwortet mit 504
+`BACKEND_TIMEOUT_ERROR` (`The query took too long and was cancelled (reference …).`).
+`GENERIC_BACKEND_ERROR` verrät keine Details; der Stacktrace steht im Log. Die Fehlerbehandlung gilt nur für die Controller der Bibliothek, eigene Controller der Anwendung
 bleiben unberührt.
 
 ## 5.4 Listen mit `?q=`
@@ -329,12 +353,17 @@ curl -G 'http://localhost:8080/api/v1/dataset/1/column/country/values' \
 | `query_context`   | Objekt \| `null` | ja                | Die Abfrage des Charts; Grundlage für `GET /chart/{id}/data`               |
 | `cache_timeout`   | Zahl \| `null`   | nein              | Im Vertrag vorhanden, derzeit ohne Wirkung                                 |
 | `changed_on`      | ISO-8601         | –                 | Zeitpunkt des letzten Speicherns                                           |
+| `version`         | Zahl             | nur `PUT`         | Optimistisches Sperren, siehe [5.2](#gleichzeitiges-bearbeiten-version)    |
 | `dashboards`      | Zahl[]           | ja (`POST`/`PUT`) | Lesend: Dashboards, die den Chart enthalten. Schreibend: siehe unten.      |
 
 **`dashboards` beim Schreiben ist additiv:** Der Chart wird unten an jedes genannte Dashboard angehängt,
 in dem er noch nicht steckt (Breite 6 und Höhe 8 Rastereinheiten, bei `big_number` 3 × 4). Aus anderen
 Dashboards wird er dabei nicht entfernt; das geschieht über `PUT /dashboard/{id}` mit neuem
 `position_json`. Alle IDs müssen existieren, sonst 400.
+
+`query_context` muss ein Objekt oder `null` sein. Nennt es eine `datasource.id`, muss diese mit
+`datasource_id` übereinstimmen (bei `PUT` mit dem Wert nach dem Speichern), sonst 400
+`{"query_context": ["datasource.id must equal datasource_id."]}`.
 
 Validierungsfehler werden gesammelt und gemeinsam als 400 gemeldet:
 
@@ -378,6 +407,7 @@ curl -X POST http://localhost:8080/api/v1/chart/ -H 'Content-Type: application/j
     "query_context": { "datasource": { "id": 1, "type": "table" }, "queries": [ … ], "result_format": "json", "result_type": "full" },
     "cache_timeout": null,
     "changed_on": "2026-06-30T00:00:00.000Z",
+    "version": 1,
     "dashboards": [1]
   }
 }
@@ -386,8 +416,8 @@ curl -X POST http://localhost:8080/api/v1/chart/ -H 'Content-Type: application/j
 Dashboard 1 enthält danach am Ende die Kachel `{"id": "chart-11", "type": "chart", "chartId": 11}` mit
 dem Layout `{"i": "chart-11", "x": 0, "y": 36, "w": 6, "h": 8, "minW": 2, "minH": 2}`.
 
-**Ändern** nur des Namens: `PUT /chart/11` mit `{"slice_name": "Revenue per region"}`. Alle anderen
-Felder bleiben.
+**Ändern** nur des Namens: `PUT /chart/11` mit `{"slice_name": "Revenue per region", "version": 1}`.
+Alle anderen Felder bleiben, `version` ist danach 2.
 
 **Löschen** entfernt den Chart samt Kacheln und Layout-Einträgen aus allen Dashboards, außerdem aus
 `json_metadata.timed_refresh_immune_slices` und aus den `scope.excluded`-Listen der nativen Filter.
@@ -402,13 +432,13 @@ Alles geschieht in einer Transaktion.
 
 ### `QueryContext` (Body von `POST /chart/data`)
 
-| Feld            | Typ                                  | Regel                                                                      |
-| --------------- | ------------------------------------ | -------------------------------------------------------------------------- |
-| `datasource`    | `{ "id": 1, "type": "table" }`       | Pflicht: `id` als Ganzzahl. Unbekanntes Dataset → 404 `Dataset not found`. |
-| `queries`       | `QueryObject[]`                      | Pflicht, mindestens eins. Jedes ergibt ein `QueryResult`.                  |
-| `result_format` | `"json"` \| `"csv"`                  | Pflicht. CSV exportiert nur die **erste** Abfrage.                         |
-| `result_type`   | `"full"` \| `"samples"` \| `"query"` | Pflicht, siehe unten                                                       |
-| `force`         | Boolean                              | Optional. `true` umgeht den Cache.                                         |
+| Feld            | Typ                                  | Regel                                                                                 |
+| --------------- | ------------------------------------ | ------------------------------------------------------------------------------------- |
+| `datasource`    | `{ "id": 1, "type": "table" }`       | Pflicht: `id` als Ganzzahl. Unbekanntes Dataset → 404 `Dataset not found`.            |
+| `queries`       | `QueryObject[]`                      | Pflicht, 1 bis 100 (`query.max-queries-per-request`). Jedes ergibt ein `QueryResult`. |
+| `result_format` | `"json"` \| `"csv"`                  | Pflicht. CSV exportiert nur die **erste** Abfrage.                                    |
+| `result_type`   | `"full"` \| `"samples"` \| `"query"` | Pflicht, siehe unten                                                                  |
+| `force`         | Boolean                              | Optional. `true` umgeht den Cache.                                                    |
 
 Weitere Felder werden ignoriert.
 
@@ -423,7 +453,7 @@ Weitere Felder werden ignoriert.
 | `time_range`          | Text                                | `No filter`     | Zeitbereich, z. B. `Last week`, `2026-01-01 : 2026-04-01`                                |
 | `time_grain`          | Text                                | –               | Zeitraster der ersten zeitlichen Spalte in `columns`: `PT1S` … `P1Y`                     |
 | `orderby`             | `[key, ascending][]`                | `[]`            | `key`: Spalte, Metrik-Label oder Metrik-Objekt                                           |
-| `row_limit`           | Zahl \| `null`                      | `null`          | 0 bis 50 000; `null` = ohne Limit                                                        |
+| `row_limit`           | Zahl \| `null`                      | `null`          | 0 bis 50 000 (`query.max-row-limit`); `null` oder fehlend = dieses Maximum               |
 | `row_offset`          | Zahl                                | `0`             | Übersprungene Zeilen                                                                     |
 | `series_limit`        | Zahl                                | `0`             | Top-N-Serien (alle Spalten außer der ersten); `0` = alle                                 |
 | `series_limit_metric` | Metrik                              | erste Metrik    | Rangfolge für `series_limit`                                                             |
@@ -536,11 +566,17 @@ Ohne `isExtra: true` wäre derselbe Filter ein 422 `INVALID_COLUMN_ERROR`.
   Zeilenumbruch oder umgebenden Leerzeichen stehen in Anführungszeichen.
 - Zeitwerte als ISO-8601 (`2026-06-30T00:00:00.000Z`), Zahlen ohne Exponent (`10000000` statt `1.0E7`).
 - Nur die erste Abfrage des `QueryContext` wird exportiert.
+- **Schutz vor Formel-Injektion:** Textzellen, die mit `=`, `+`, `-`, `@`, Tabulator oder
+  Wagenrücklauf beginnen, bekommen ein führendes `'` (`'=HYPERLINK(…)`). Tabellenkalkulationen führen
+  sie so nicht als Formel aus. Zahlen bleiben unverändert, auch negative.
+- Steuerzeichen, Anführungszeichen und Backslashes werden aus dem Dateinamen entfernt.
 
 ### Gespeicherte Abfrage eines Charts
 
 `GET /chart/{id}/data` führt das gespeicherte `query_context` aus. `result_format` wird durch
 `format` (`json` oder `csv`, Standard `json`) ersetzt, ein fehlendes `result_type` durch `full`.
+Die Abfrage läuft immer auf dem Dataset `datasource_id` des Charts, unabhängig davon, was in
+`query_context.datasource` steht. Rechteprüfungen pro Dataset können sich also auf den Chart stützen.
 Ohne gespeichertes `query_context` antwortet der Endpunkt mit 400
 `Chart has no saved query context`, bei anderem `format` mit 400.
 
@@ -558,17 +594,18 @@ Ohne gespeichertes `query_context` antwortet der Endpunkt mit 400
 
 **Dashboard:**
 
-| Feld              | Typ            | Regel                                                                                    |
-| ----------------- | -------------- | ---------------------------------------------------------------------------------------- |
-| `dashboard_title` | Text           | Pflicht bei `POST`, 1–500 Zeichen, wird getrimmt                                         |
-| `slug`            | Text \| `null` | `^[a-z0-9-]{1,255}$`, eindeutig (sonst 409)                                              |
-| `description`     | Text \| `null` |                                                                                          |
-| `published`       | Boolean        | Standard `false`                                                                         |
-| `css`             | Text \| `null` |                                                                                          |
-| `position_json`   | Objekt         | Raster-Layout, siehe unten. Standard: leeres Raster mit 12 Spalten.                      |
-| `json_metadata`   | Objekt         | Wird **flach zusammengeführt**: gesendete Schlüssel ersetzen vorhandene, andere bleiben. |
-| `charts`          | Zahl[]         | Abgeleitet: Chart-IDs der Kacheln in Reihenfolge, eindeutig                              |
-| `changed_on`      | ISO-8601       |                                                                                          |
+| Feld              | Typ            | Regel                                                                                         |
+| ----------------- | -------------- | --------------------------------------------------------------------------------------------- |
+| `dashboard_title` | Text           | Pflicht bei `POST`, 1–500 Zeichen, wird getrimmt                                              |
+| `slug`            | Text \| `null` | `^[a-z0-9-]{1,255}$`, eindeutig (sonst 409)                                                   |
+| `description`     | Text \| `null` |                                                                                               |
+| `published`       | Boolean        | Standard `false`                                                                              |
+| `css`             | Text \| `null` |                                                                                               |
+| `position_json`   | Objekt         | Raster-Layout, siehe unten. Standard: leeres Raster mit 12 Spalten.                           |
+| `json_metadata`   | Objekt         | Wird **flach zusammengeführt**: gesendete Schlüssel ersetzen vorhandene, andere bleiben.      |
+| `charts`          | Zahl[]         | Abgeleitet: Chart-IDs der Kacheln in Reihenfolge, eindeutig                                   |
+| `changed_on`      | ISO-8601       |                                                                                               |
+| `version`         | Zahl           | Optimistisches Sperren, siehe [5.2](#gleichzeitiges-bearbeiten-version); nur bei `PUT` senden |
 
 **`position_json`:**
 
@@ -630,6 +667,7 @@ Chart-IDs existieren, wird **nicht** geprüft; `/charts` lässt fehlende Charts 
     },
     "charts": [],
     "changed_on": "2026-06-30T00:00:00.000Z",
+    "version": 1,
   },
 }
 ```
@@ -661,26 +699,29 @@ curl -X PUT http://localhost:8080/api/v1/dashboard/1/filters -H 'Content-Type: a
     "defaultDataMask": {"filterState": {"value": null}},
     "cascadeParentIds": [],
     "scope": {"rootPath": ["ROOT_ID"], "excluded": []}
-  }]
+  }],
+  "version": 1
 }'
 ```
 
+`version` ist auch hier optional; der Endpunkt erhöht sie wie jedes andere Schreiben.
+
 ## 5.10 Statuscodes je Endpunkt
 
-| Endpunkt                                                | 200/201 | 400 |   404   | 409 | 422 | 500 |
-| ------------------------------------------------------- | :-----: | :-: | :-----: | :-: | :-: | :-: |
-| `GET /database/`, `/dataset/`, `/chart/`, `/dashboard/` |    ✓    | `q` |         |     |     |     |
-| `GET /database/{id}`, `/dataset/{id}`, `/chart/{id}`    |    ✓    |     |    ✓    |     |     |     |
-| `GET /dataset/{id}/column/{column}/values`              |    ✓    |  ✓  |    ✓    |     |  ✓  |  ✓  |
-| `POST /chart/`                                          |   201   |  ✓  |         |     |     |     |
-| `PUT /chart/{id}`                                       |    ✓    |  ✓  |    ✓    |     |     |     |
-| `DELETE /chart/{id}`, `/dashboard/{id}`                 |    ✓    |     |    ✓    |     |     |     |
-| `POST /chart/data`                                      |    ✓    |  ✓  | Dataset |     |  ✓  |  ✓  |
-| `GET /chart/{id}/data`                                  |    ✓    |  ✓  |    ✓    |     |  ✓  |  ✓  |
-| `GET /dashboard/{idOrSlug}`, `…/charts`                 |    ✓    |     |    ✓    |     |     |     |
-| `POST /dashboard/`                                      |   201   |  ✓  |         |  ✓  |     |     |
-| `PUT /dashboard/{id}`                                   |    ✓    |  ✓  |    ✓    |  ✓  |     |     |
-| `PUT /dashboard/{id}/filters`                           |    ✓    |  ✓  |    ✓    |     |     |     |
+| Endpunkt                                                | 200/201 | 400 |   404   |        409        | 422 | 500 | 504 |
+| ------------------------------------------------------- | :-----: | :-: | :-----: | :---------------: | :-: | :-: | :-: |
+| `GET /database/`, `/dataset/`, `/chart/`, `/dashboard/` |    ✓    | `q` |         |                   |     |     |     |
+| `GET /database/{id}`, `/dataset/{id}`, `/chart/{id}`    |    ✓    |     |    ✓    |                   |     |     |     |
+| `GET /dataset/{id}/column/{column}/values`              |    ✓    |  ✓  |    ✓    |                   |  ✓  |  ✓  |  ✓  |
+| `POST /chart/`                                          |   201   |  ✓  |         |                   |     |     |     |
+| `PUT /chart/{id}`                                       |    ✓    |  ✓  |    ✓    |     `version`     |     |     |     |
+| `DELETE /chart/{id}`, `/dashboard/{id}`                 |    ✓    |     |    ✓    |                   |     |     |     |
+| `POST /chart/data`                                      |    ✓    |  ✓  | Dataset |                   |  ✓  |  ✓  |  ✓  |
+| `GET /chart/{id}/data`                                  |    ✓    |  ✓  |    ✓    |                   |  ✓  |  ✓  |  ✓  |
+| `GET /dashboard/{idOrSlug}`, `…/charts`                 |    ✓    |     |    ✓    |                   |     |     |     |
+| `POST /dashboard/`                                      |   201   |  ✓  |         |      `slug`       |     |     |     |
+| `PUT /dashboard/{id}`                                   |    ✓    |  ✓  |    ✓    | `slug`, `version` |     |     |     |
+| `PUT /dashboard/{id}/filters`                           |    ✓    |  ✓  |    ✓    |     `version`     |     |     |     |
 
 Jeder Endpunkt kann außerdem 500 `GENERIC_BACKEND_ERROR` liefern, etwa bei beschädigten
 JSON-Dokumenten in der Datenbank. 401 und 403 kommen von der Sicherheitskonfiguration der

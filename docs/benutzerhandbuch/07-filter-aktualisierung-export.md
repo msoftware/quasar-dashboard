@@ -158,6 +158,9 @@ Zahl bzw. Summen.
   (`2026-06-29T14:05:00.000Z`).
 - Zeichensatz UTF-8 mit Kennung, damit Umlaute in Excel richtig erscheinen.
 - Werte sind ungerundet und ohne Tausenderpunkte oder Währungszeichen.
+- Texte, die mit `=`, `+`, `-` oder `@` beginnen, erhalten ein vorangestelltes Hochkomma
+  (`'=Summe`). Excel und andere Tabellenkalkulationen zeigen sie so als Text an, statt sie als Formel
+  auszuführen. Zahlen sind davon nicht betroffen.
 
 > **In deutschem Excel öffnen:** Ein Doppelklick auf die Datei schreibt bei deutscher
 > Ländereinstellung oft alles in Spalte A. Stattdessen: Excel öffnen → **Daten** → **Aus Text/CSV** →

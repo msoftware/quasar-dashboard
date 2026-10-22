@@ -66,17 +66,17 @@ try {
 
 ## `useDashboardStore`
 
-| Mitglied                                    | Signatur             | Beschreibung                                                  |
-| ------------------------------------------- | -------------------- | ------------------------------------------------------------- |
-| `list`, `count`, `loading`, `error`, `byId` | –                    | wie oben (`list` ohne Layout/Metadaten)                       |
-| `fetchList(q?)`                             | `Promise<void>`      |                                                               |
-| `fetchOne(idOrSlug, { force? })`            | `Promise<Dashboard>` | Cache nur für numerische IDs; Slugs werden immer geladen      |
-| `create(payload: DashboardCreate)`          | `Promise<Dashboard>` | wird vorn in `list` eingefügt                                 |
-| `update(id, patch)`                         | `Promise<Dashboard>` |                                                               |
-| `updateFilters(id, filters)`                | `Promise<Dashboard>` | `PUT /dashboard/{id}/filters`                                 |
-| `remove(id)`                                | `Promise<void>`      |                                                               |
-| `duplicate(id, title)`                      | `Promise<Dashboard>` | kopiert Layout und Metadaten, `slug: null`, unveröffentlicht  |
-| `togglePublished(id)`                       | `Promise<boolean>`   | **optimistisch**, Rollback bei Fehler; liefert den neuen Wert |
+| Mitglied                                    | Signatur             | Beschreibung                                                          |
+| ------------------------------------------- | -------------------- | --------------------------------------------------------------------- |
+| `list`, `count`, `loading`, `error`, `byId` | –                    | wie oben (`list` ohne Layout/Metadaten)                               |
+| `fetchList(q?)`                             | `Promise<void>`      |                                                                       |
+| `fetchOne(idOrSlug, { force? })`            | `Promise<Dashboard>` | Cache nur für numerische IDs; Slugs werden immer geladen              |
+| `create(payload: DashboardCreate)`          | `Promise<Dashboard>` | wird vorn in `list` eingefügt                                         |
+| `update(id, patch)`                         | `Promise<Dashboard>` |                                                                       |
+| `updateFilters(id, filters, version?)`      | `Promise<Dashboard>` | `PUT /dashboard/{id}/filters`; mit `version` 409 bei fremder Änderung |
+| `remove(id)`                                | `Promise<void>`      |                                                                       |
+| `duplicate(id, title)`                      | `Promise<Dashboard>` | kopiert Layout und Metadaten, `slug: null`, unveröffentlicht          |
+| `togglePublished(id)`                       | `Promise<boolean>`   | **optimistisch**, Rollback bei Fehler; liefert den neuen Wert         |
 
 ---
 

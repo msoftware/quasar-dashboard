@@ -15,29 +15,29 @@ import type {
 
 ## Domäne (`types/domain.ts`)
 
-| Typ                                           | Beschreibung                                                                                                                                       |
-| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Id`                                          | `number` – Primärschlüssel aller Ressourcen                                                                                                        |
-| `GenericDataType`                             | `0` numerisch · `1` Text · `2` zeitlich · `3` boolesch (Konstante `GENERIC_TYPE`)                                                                  |
-| `Database`                                    | `{ id, database_name, backend }`                                                                                                                   |
-| `DatasetColumn`                               | `{ id, column_name, verbose_name, type, type_generic, is_dttm, groupby, filterable, description }`                                                 |
-| `DatasetMetric`                               | `{ id, metric_name, verbose_name, expression, d3format, description }`                                                                             |
-| `Dataset`                                     | `{ id, table_name, schema, database, description, main_dttm_col, columns, metrics, changed_on }`                                                   |
-| `DatasetListItem`                             | `Dataset` ohne `columns`/`metrics`, mit `column_count`                                                                                             |
-| `Chart`                                       | `{ id, slice_name, description, viz_type, datasource_id, datasource_type: 'table', params, query_context, cache_timeout, changed_on, dashboards }` |
-| `GridLayoutItem`                              | `{ i, x, y, w, h, minW?, minH? }` – Rastereinheiten                                                                                                |
-| `DashboardItem`                               | `{ id, type: 'chart', chartId, titleOverride? }` \| `{ id, type: 'markdown', markdown, background? }`                                              |
-| `ChartDashboardItem`, `MarkdownDashboardItem` | die beiden Varianten                                                                                                                               |
-| `DashboardPosition`                           | `{ version: 1, columns: 12 \| 24, rowHeight, items, layout }`                                                                                      |
-| `NativeFilterType`                            | `'filter_select' \| 'filter_range' \| 'filter_time' \| 'filter_timegrain' \| 'filter_timecolumn'`                                                  |
-| `NativeFilterTarget`                          | `{ datasetId, column?: { name } }`                                                                                                                 |
-| `NativeFilterControlValues`                   | `{ multiSelect?, enableEmptyFilter?, defaultToFirstItem?, searchAllOptions?, inverseSelection?, sortAscending? }`                                  |
-| `NativeFilter`                                | `{ id, name, filterType, description?, targets, controlValues, defaultDataMask, cascadeParentIds, scope }`                                         |
-| `DashboardMetadata`                           | `{ refresh_frequency, native_filter_configuration, color_scheme, timed_refresh_immune_slices }`                                                    |
-| `Dashboard`                                   | `{ id, dashboard_title, slug, description, published, css, position_json, json_metadata, charts, changed_on }`                                     |
-| `DashboardListItem`                           | `Dashboard` ohne `position_json`/`json_metadata`                                                                                                   |
-| `DashboardRef`                                | `{ id, slug }` – Payload der Events `open`/`edit` von `QdDashboardList`                                                                            |
-| `ChartItemMenuSlotProps`                      | `{ item: ChartDashboardItem, chart: Chart \| null, editMode }` – Props des Slots `item-menu` von `QdDashboard`                                     |
+| Typ                                           | Beschreibung                                                                                                                                                |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Id`                                          | `number` – Primärschlüssel aller Ressourcen                                                                                                                 |
+| `GenericDataType`                             | `0` numerisch · `1` Text · `2` zeitlich · `3` boolesch (Konstante `GENERIC_TYPE`)                                                                           |
+| `Database`                                    | `{ id, database_name, backend }`                                                                                                                            |
+| `DatasetColumn`                               | `{ id, column_name, verbose_name, type, type_generic, is_dttm, groupby, filterable, description }`                                                          |
+| `DatasetMetric`                               | `{ id, metric_name, verbose_name, expression, d3format, description }`                                                                                      |
+| `Dataset`                                     | `{ id, table_name, schema, database, description, main_dttm_col, columns, metrics, changed_on }`                                                            |
+| `DatasetListItem`                             | `Dataset` ohne `columns`/`metrics`, mit `column_count`                                                                                                      |
+| `Chart`                                       | `{ id, slice_name, description, viz_type, datasource_id, datasource_type: 'table', params, query_context, cache_timeout, changed_on, version, dashboards }` |
+| `GridLayoutItem`                              | `{ i, x, y, w, h, minW?, minH? }` – Rastereinheiten                                                                                                         |
+| `DashboardItem`                               | `{ id, type: 'chart', chartId, titleOverride? }` \| `{ id, type: 'markdown', markdown, background? }`                                                       |
+| `ChartDashboardItem`, `MarkdownDashboardItem` | die beiden Varianten                                                                                                                                        |
+| `DashboardPosition`                           | `{ version: 1, columns: 12 \| 24, rowHeight, items, layout }`                                                                                               |
+| `NativeFilterType`                            | `'filter_select' \| 'filter_range' \| 'filter_time' \| 'filter_timegrain' \| 'filter_timecolumn'`                                                           |
+| `NativeFilterTarget`                          | `{ datasetId, column?: { name } }`                                                                                                                          |
+| `NativeFilterControlValues`                   | `{ multiSelect?, enableEmptyFilter?, defaultToFirstItem?, searchAllOptions?, inverseSelection?, sortAscending? }`                                           |
+| `NativeFilter`                                | `{ id, name, filterType, description?, targets, controlValues, defaultDataMask, cascadeParentIds, scope }`                                                  |
+| `DashboardMetadata`                           | `{ refresh_frequency, native_filter_configuration, color_scheme, timed_refresh_immune_slices }`                                                             |
+| `Dashboard`                                   | `{ id, dashboard_title, slug, description, published, css, position_json, json_metadata, charts, changed_on, version }`                                     |
+| `DashboardListItem`                           | `Dashboard` ohne `position_json`/`json_metadata`                                                                                                            |
+| `DashboardRef`                                | `{ id, slug }` – Payload der Events `open`/`edit` von `QdDashboardList`                                                                                     |
+| `ChartItemMenuSlotProps`                      | `{ item: ChartDashboardItem, chart: Chart \| null, editMode }` – Props des Slots `item-menu` von `QdDashboard`                                              |
 
 ## Query (`types/query.ts`)
 
@@ -133,17 +133,17 @@ Konstanten: `AGGREGATES`, `TIME_GRAINS`, `MAX_ROW_LIMIT` (50000), `ROW_LIMIT_OPT
 
 ## API (`types/api.ts`)
 
-| Typ                    | Beschreibung                                                                                                  |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `ApiErrorBody`         | `{ message: string \| Record<string, string[]>, errors?: [...] }`                                             |
-| `ListFilterOperator`   | `'eq' \| 'neq' \| 'ct' \| 'sw' \| 'gt' \| 'lt' \| 'in'`                                                       |
-| `ListFilter`           | `{ col, opr, value }`                                                                                         |
-| `ListQuery`            | `{ filters?, order_column?, order_direction?, page?, page_size? }`                                            |
-| `ListResponse<T>`      | `{ count, ids, result: T[] }`                                                                                 |
-| `SingleResponse<T>`    | `{ id, result: T }`                                                                                           |
-| `ColumnValuesResponse` | `{ result: Array<string \| number \| boolean \| null>, count }`                                               |
-| `ChartCreate`          | `{ slice_name, description?, viz_type, datasource_id, datasource_type, params, query_context?, dashboards? }` |
-| `DashboardCreate`      | `{ dashboard_title, slug?, description?, published?, css?, position_json?, json_metadata? }`                  |
+| Typ                    | Beschreibung                                                                                                            |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `ApiErrorBody`         | `{ message: string \| Record<string, string[]>, errors?: [...] }`                                                       |
+| `ListFilterOperator`   | `'eq' \| 'neq' \| 'ct' \| 'sw' \| 'gt' \| 'lt' \| 'in'`                                                                 |
+| `ListFilter`           | `{ col, opr, value }`                                                                                                   |
+| `ListQuery`            | `{ filters?, order_column?, order_direction?, page?, page_size? }`                                                      |
+| `ListResponse<T>`      | `{ count, ids, result: T[] }`                                                                                           |
+| `SingleResponse<T>`    | `{ id, result: T }`                                                                                                     |
+| `ColumnValuesResponse` | `{ result: Array<string \| number \| boolean \| null>, count }`                                                         |
+| `ChartCreate`          | `{ slice_name, description?, viz_type, datasource_id, datasource_type, params, query_context?, dashboards?, version? }` |
+| `DashboardCreate`      | `{ dashboard_title, slug?, description?, published?, css?, position_json?, json_metadata?, version? }`                  |
 
 Konstanten: `DEFAULT_PAGE_SIZE` (25), `MAX_PAGE_SIZE` (100).
 

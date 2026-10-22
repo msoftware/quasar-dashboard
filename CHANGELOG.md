@@ -6,7 +6,25 @@ All notable changes to `@jentsch/quasar-dashboard` are documented here. The form
 
 ## [Unreleased]
 
+### Security
+
+- CSV exports prefix text cells starting with `=`, `+`, `-`, `@`, tab or CR with `'`, so
+  spreadsheets do not run them as formulas; download file names are sanitized (mock and Spring Boot
+  backend).
+- Spring Boot backend: database errors are answered with `Database error (reference …)`; the message
+  is logged with the same reference. `quasar-dashboard.expose-database-errors: true` restores the
+  old behavior for development.
+- Saved chart data (`GET /chart/{id}/data`) always runs on the chart's `datasource_id`; saving a
+  chart whose `query_context` names another dataset is refused with 400.
+- Example service: the dataset permission filter honors the servlet context path and
+  `quasar-dashboard.api-prefix`, refuses viewers when a query names no dataset and limits query
+  bodies to 1 MiB (413).
+
 ### Changed
+
+- `row_limit` missing or `null` now means the maximum of 50,000 rows instead of "unlimited"; a chart
+  data request accepts at most 100 queries (400 above). The Spring Boot backend makes both
+  configurable (`quasar-dashboard.query.max-row-limit`, `…max-queries-per-request`).
 
 - Package scope renamed from `@acme` to `@jentsch`: install and import
   `@jentsch/quasar-dashboard` (ADR-025). Replace `@acme/quasar-dashboard` in imports, `style.css` and
@@ -14,6 +32,18 @@ All notable changes to `@jentsch/quasar-dashboard` are documented here. The form
 
 ### Added
 
+- Optimistic locking: charts and dashboards carry a `version` that every write increments. A `PUT`
+  (chart, dashboard, dashboard filters) may send the version it is based on; if someone else saved
+  meanwhile, the server answers 409 instead of overwriting. The frontend sends the version and
+  shows "Someone else changed this in the meantime" (`qd.errors.staleVersion`). **Migration** for
+  hosts that manage the schema themselves (`initialize-schema: never`):
+  `ALTER TABLE qd_chart ADD COLUMN IF NOT EXISTS version BIGINT DEFAULT 1 NOT NULL;` and the same for
+  `qd_dashboard`. With `initialize-schema: always` the library adds the columns on startup (ADR-027).
+- Spring Boot backend: statement timeout `quasar-dashboard.query.timeout` (default 30 s, 504
+  `BACKEND_TIMEOUT_ERROR`); the result cache skips results above
+  `quasar-dashboard.cache.max-rows-per-entry` (default 10,000 rows).
+- CI with GitHub Actions: frontend checks and tests on Windows, Gradle builds of library, demo and
+  example service, fixture drift check, nightly E2E, dependency review and Dependabot.
 - Spring Boot backend library in `backend/` (Java 21, Spring Boot 4.1.1, Gradle Kotlin DSL): the
   complete REST contract with a SQL query engine for PostgreSQL and H2, auto-configuration,
   sample data module and a demo app; verified against 86 cases of the mock engine (ADR-026).

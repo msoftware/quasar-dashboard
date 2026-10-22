@@ -552,23 +552,25 @@ Basis: Balken X-Achse `region`, Metrik Total revenue, Serie `channel`, ausgefüh
 
 ### D.20 Speichern, Name, ungespeicherte Änderungen
 
-| Nr.   | Schritte                                                                                 | Erwartetes Ergebnis                                                                                           | Erg. |
-| ----- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ---- |
-| D-340 | Neuer Chart (Balken `region` × Total revenue), Kopfzeile: Namen anklicken, „Test Balken“ | Name wird übernommen                                                                                          | ☐    |
-| D-341 | **Speichern**: Dialog                                                                    | Felder Chart-Name \*, Beschreibung, Zu Dashboard hinzufügen (Nicht hinzufügen / Bestehendes / Neues)          | ☐    |
-| D-342 | Namen leeren                                                                             | Speichern gesperrt bzw. Pflichtmeldung                                                                        | ☐    |
-| D-343 | Namen mit 251 Zeichen                                                                    | Meldung (höchstens 250 Zeichen)                                                                               | ☐    |
-| D-344 | Name „Test Balken“, Beschreibung „manueller Test“, Nicht hinzufügen → Speichern          | Netzwerk `POST /api/v1/chart/` → 201; Adresse enthält jetzt die Chart-ID; Chart in der Liste mit Beschreibung | ☐    |
-| D-345 | Änderung (Stapeln), **Speichern** → **Speichern (überschreiben)**                        | `PUT /api/v1/chart/<id>` → 200; Chart-Liste: Geändert aktualisiert                                            | ☐    |
-| D-346 | Änderung, Speichern → **Als neuen Chart speichern** mit Name „Test Balken 2“             | neuer Chart; der erste bleibt unverändert                                                                     | ☐    |
-| D-347 | Speichern mit **Bestehendes Dashboard** = Leeres Dashboard                               | Dashboard „Leeres Dashboard“ enthält den Chart unten in Größe 6 × 8 (Big Number 3 × 4)                        | ☐    |
-| D-348 | Speichern mit **Neues Dashboard** „Testboard“                                            | zuerst `POST /dashboard/`, dann Chart mit `dashboards: [id]`; neues Dashboard enthält den Chart               | ☐    |
-| D-349 | Bestehenden Chart erneut mit demselben Dashboard speichern                               | Chart erscheint **nicht** doppelt im Dashboard                                                                | ☐    |
-| D-350 | Ungespeicherte Änderung, dann Navigation auf **Charts**                                  | Nachfrage **Bleiben** / **Verlassen**; Bleiben behält die Änderung                                            | ☐    |
-| D-351 | Wie D-350, **Verlassen**                                                                 | Änderung verworfen                                                                                            | ☐    |
-| D-352 | Ungespeicherte Änderung, Browser-Zurück-Taste                                            | dieselbe Nachfrage                                                                                            | ☐    |
-| D-353 | Ungespeicherte Änderung, Tab neu laden (F5)                                              | Browser-Warnung „Seite verlassen?“                                                                            | ☐    |
-| D-354 | Nach dem Speichern dieselbe Navigation                                                   | keine Nachfrage                                                                                               | ☐    |
+| Nr.   | Schritte                                                                                                                                     | Erwartetes Ergebnis                                                                                                                                                     | Erg. |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| D-340 | Neuer Chart (Balken `region` × Total revenue), Kopfzeile: Namen anklicken, „Test Balken“                                                     | Name wird übernommen                                                                                                                                                    | ☐    |
+| D-341 | **Speichern**: Dialog                                                                                                                        | Felder Chart-Name \*, Beschreibung, Zu Dashboard hinzufügen (Nicht hinzufügen / Bestehendes / Neues)                                                                    | ☐    |
+| D-342 | Namen leeren                                                                                                                                 | Speichern gesperrt bzw. Pflichtmeldung                                                                                                                                  | ☐    |
+| D-343 | Namen mit 251 Zeichen                                                                                                                        | Meldung (höchstens 250 Zeichen)                                                                                                                                         | ☐    |
+| D-344 | Name „Test Balken“, Beschreibung „manueller Test“, Nicht hinzufügen → Speichern                                                              | Netzwerk `POST /api/v1/chart/` → 201; Adresse enthält jetzt die Chart-ID; Chart in der Liste mit Beschreibung                                                           | ☐    |
+| D-345 | Änderung (Stapeln), **Speichern** → **Speichern (überschreiben)**                                                                            | `PUT /api/v1/chart/<id>` → 200; Chart-Liste: Geändert aktualisiert                                                                                                      | ☐    |
+| D-346 | Änderung, Speichern → **Als neuen Chart speichern** mit Name „Test Balken 2“                                                                 | neuer Chart; der erste bleibt unverändert                                                                                                                               | ☐    |
+| D-347 | Speichern mit **Bestehendes Dashboard** = Leeres Dashboard                                                                                   | Dashboard „Leeres Dashboard“ enthält den Chart unten in Größe 6 × 8 (Big Number 3 × 4)                                                                                  | ☐    |
+| D-348 | Speichern mit **Neues Dashboard** „Testboard“                                                                                                | zuerst `POST /dashboard/`, dann Chart mit `dashboards: [id]`; neues Dashboard enthält den Chart                                                                         | ☐    |
+| D-349 | Bestehenden Chart erneut mit demselben Dashboard speichern                                                                                   | Chart erscheint **nicht** doppelt im Dashboard                                                                                                                          | ☐    |
+| D-350 | Ungespeicherte Änderung, dann Navigation auf **Charts**                                                                                      | Nachfrage **Bleiben** / **Verlassen**; Bleiben behält die Änderung                                                                                                      | ☐    |
+| D-351 | Wie D-350, **Verlassen**                                                                                                                     | Änderung verworfen                                                                                                                                                      | ☐    |
+| D-352 | Ungespeicherte Änderung, Browser-Zurück-Taste                                                                                                | dieselbe Nachfrage                                                                                                                                                      | ☐    |
+| D-353 | Ungespeicherte Änderung, Tab neu laden (F5)                                                                                                  | Browser-Warnung „Seite verlassen?“                                                                                                                                      | ☐    |
+| D-354 | Nach dem Speichern dieselbe Navigation                                                                                                       | keine Nachfrage                                                                                                                                                         | ☐    |
+| D-355 | „Test Balken“ in **zwei Tabs** öffnen. Tab 1: Änderung, **Speichern (überschreiben)**. Tab 2: andere Änderung, **Speichern (überschreiben)** | Tab 2: „Speichern fehlgeschlagen: Jemand anderes hat inzwischen gespeichert …“; Netzwerk `PUT` → 409; Einstellungen in Tab 2 bleiben erhalten; Tab 1 bleibt gespeichert | ☐    |
+| D-356 | Tab 2 aus D-355: **Als neuen Chart speichern**, danach Tab 2 neu laden, ändern, überschreiben                                                | Kopie wird angelegt; nach dem Neuladen gelingt das Überschreiben (200)                                                                                                  | ☐    |
 
 ### D.21 Fehlerfälle im Chart-Builder
 
@@ -804,20 +806,23 @@ Basis: Sales Overview. Für H.3 den Bearbeitungsmodus verwenden.
 
 Vor diesem Abschnitt den Server neu starten ([1.4](#14-auslieferungszustand-wiederherstellen)).
 
-| Nr.  | Schritte                                                                                    | Erwartetes Ergebnis                                                                                    | Erg. |
-| ---- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ---- |
-| L-01 | Chart „Persistenz-Test“ speichern, Seite neu laden                                          | Chart existiert weiter                                                                                 | ☐    |
-| L-02 | Zweiten Browser (oder privates Fenster) auf dieselbe Adresse                                | sieht „Persistenz-Test“ (gemeinsame Datenbank)                                                         | ☐    |
-| L-03 | Server neu starten, Seite neu laden                                                         | „Persistenz-Test“ ist weg (H2 im Arbeitsspeicher)                                                      | ☐    |
-| L-04 | Dashboard öffnen, Seite innerhalb von 5 Minuten neu laden; Antwort von `chart/data` ansehen | zweites Laden: `is_cached: true` (Ergebnis-Cache), `queried_dttm` vom ersten Laden                     | ☐    |
-| L-05 | **Jetzt aktualisieren**                                                                     | `force: true` in der Anfrage, Antwort `is_cached: false`                                               | ☐    |
-| L-06 | Zeitstempel `changed_on` nach dem Speichern eines Charts (Netzwerk)                         | `2026-06-30T00:00:00.000Z` (feste Uhr des Demo-Servers)                                                | ☐    |
-| L-07 | Relative Zeitbereiche („Letzte Woche“) im Builder                                           | Ergebnisse vorhanden; Grenzen wie in den Referenzdaten (Server rechnet mit „heute“ = 30.06.2026)       | ☐    |
-| L-08 | Netzwerk: eine Anfrage `chart/data` mit Status ≠ 2xx provozieren (D-370)                    | Fehlerkörper `{"message": …, "errors": [{"error_type": …}]}`                                           | ☐    |
-| L-09 | Netzwerk: `GET /api/v1/chart/abc` direkt im Browser aufrufen                                | 404 `{"message":"Chart not found"}`                                                                    | ☐    |
-| L-10 | Datasets lassen sich nicht ändern                                                           | Oberfläche bietet keine Bearbeitung von Datasets an                                                    | ☐    |
-| L-11 | Server-Fenster während der Tests beobachten                                                 | keine `ERROR`-Einträge außer bei bewusst provozierten Fehlern                                          | ☐    |
-| L-12 | Server stoppen, im Dashboard **Jetzt aktualisieren**                                        | Kacheln zeigen Fehlerkarten mit **Erneut versuchen**; nach Neustart des Servers funktioniert es wieder | ☐    |
+| Nr.  | Schritte                                                                                                                                   | Erwartetes Ergebnis                                                                                                         | Erg. |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- | ---- |
+| L-01 | Chart „Persistenz-Test“ speichern, Seite neu laden                                                                                         | Chart existiert weiter                                                                                                      | ☐    |
+| L-02 | Zweiten Browser (oder privates Fenster) auf dieselbe Adresse                                                                               | sieht „Persistenz-Test“ (gemeinsame Datenbank)                                                                              | ☐    |
+| L-03 | Server neu starten, Seite neu laden                                                                                                        | „Persistenz-Test“ ist weg (H2 im Arbeitsspeicher)                                                                           | ☐    |
+| L-04 | Dashboard öffnen, Seite innerhalb von 5 Minuten neu laden; Antwort von `chart/data` ansehen                                                | zweites Laden: `is_cached: true` (Ergebnis-Cache), `queried_dttm` vom ersten Laden                                          | ☐    |
+| L-05 | **Jetzt aktualisieren**                                                                                                                    | `force: true` in der Anfrage, Antwort `is_cached: false`                                                                    | ☐    |
+| L-06 | Zeitstempel `changed_on` nach dem Speichern eines Charts (Netzwerk)                                                                        | `2026-06-30T00:00:00.000Z` (feste Uhr des Demo-Servers)                                                                     | ☐    |
+| L-07 | Relative Zeitbereiche („Letzte Woche“) im Builder                                                                                          | Ergebnisse vorhanden; Grenzen wie in den Referenzdaten (Server rechnet mit „heute“ = 30.06.2026)                            | ☐    |
+| L-08 | Netzwerk: eine Anfrage `chart/data` mit Status ≠ 2xx provozieren (D-370)                                                                   | Fehlerkörper `{"message": …, "errors": [{"error_type": …}]}`                                                                | ☐    |
+| L-09 | Netzwerk: `GET /api/v1/chart/abc` direkt im Browser aufrufen                                                                               | 404 `{"message":"Chart not found"}`                                                                                         | ☐    |
+| L-10 | Datasets lassen sich nicht ändern                                                                                                          | Oberfläche bietet keine Bearbeitung von Datasets an                                                                         | ☐    |
+| L-11 | Server-Fenster während der Tests beobachten                                                                                                | keine `ERROR`-Einträge außer bei bewusst provozierten Fehlern                                                               | ☐    |
+| L-12 | Server stoppen, im Dashboard **Jetzt aktualisieren**                                                                                       | Kacheln zeigen Fehlerkarten mit **Erneut versuchen**; nach Neustart des Servers funktioniert es wieder                      | ☐    |
+| L-13 | Netzwerk: Chart überschreiben, Request- und Antwortkörper von `PUT /chart/<id>` ansehen                                                    | Request enthält `"version": n`, Antwort `"version": n + 1`                                                                  | ☐    |
+| L-14 | „Leeres Dashboard“ in zwei Tabs im Bearbeitungsmodus; Tab 1 Textblock hinzufügen, **Speichern**; Tab 2 Textblock hinzufügen, **Speichern** | Tab 2: „Speichern fehlgeschlagen: Jemand anderes hat inzwischen gespeichert …“ (409); Bearbeitungsmodus und Entwurf bleiben | ☐    |
+| L-15 | Ein Tab: Filterdialog öffnen, Filter speichern; danach **Bearbeiten**, Titel ändern, **Speichern**                                         | beide Speichervorgänge gelingen (kein 409, die Version aus dem Filter-Speichern wird übernommen)                            | ☐    |
 
 ---
 
@@ -860,7 +865,7 @@ Projektordner, Abzeichen „Mock-API“ sichtbar) und vergleichen.
 | A Rahmen                |         8 |     |     |     |     |
 | B Datasets              |        22 |     |     |     |     |
 | C Chart-Liste           |        14 |     |     |     |     |
-| D Chart-Builder         |       239 |     |     |     |     |
+| D Chart-Builder         |       241 |     |     |     |     |
 | E Dashboard-Liste       |        14 |     |     |     |     |
 | F Dashboard ansehen     |        18 |     |     |     |     |
 | G Dashboard bearbeiten  |        34 |     |     |     |     |
@@ -868,10 +873,10 @@ Projektordner, Abzeichen „Mock-API“ sichtbar) und vergleichen.
 | I Auto-Refresh          |         9 |     |     |     |     |
 | J CSV-Export            |        10 |     |     |     |     |
 | K Spielwiese            |         4 |     |     |     |     |
-| L Backend               |        12 |     |     |     |     |
+| L Backend               |        15 |     |     |     |     |
 | M Querschnitt           |         8 |     |     |     |     |
 | N Gegenprobe (optional) |         4 |     |     |     |     |
-| **Summe**               |   **433** |     |     |     |     |
+| **Summe**               |   **438** |     |     |     |     |
 
 ### Fehlerbericht (Vorlage)
 

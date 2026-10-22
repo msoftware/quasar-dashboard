@@ -67,7 +67,7 @@ const api = useDashboardApi()
 | `api.dashboards.charts(idOrSlug)`                                      | `GET /dashboard/{idOrSlug}/charts`           | `{ result: Chart[] }`             |
 | `api.dashboards.create(body)`                                          | `POST /dashboard/`                           | `SingleResponse<Dashboard>`       |
 | `api.dashboards.update(id, body)`                                      | `PUT /dashboard/{id}`                        | `SingleResponse<Dashboard>`       |
-| `api.dashboards.updateFilters(id, filters)`                            | `PUT /dashboard/{id}/filters`                | `SingleResponse<Dashboard>`       |
+| `api.dashboards.updateFilters(id, filters, version?)`                  | `PUT /dashboard/{id}/filters`                | `SingleResponse<Dashboard>`       |
 | `api.dashboards.remove(id)`                                            | `DELETE /dashboard/{id}`                     | `{ message }`                     |
 | `api.chartData.query(context, signal?)`                                | `POST /chart/data` (`result_format: 'json'`) | `ChartDataResponse`               |
 | `api.chartData.csv(context, signal?)`                                  | `POST /chart/data` (`result_format: 'csv'`)  | `{ blob, filename }`              |

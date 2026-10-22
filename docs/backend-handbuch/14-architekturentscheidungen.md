@@ -37,6 +37,9 @@ bleibt der Eintrag stehen und verweist auf den Nachfolger.
 | [BE-20](#be-20-strenger-build)                                                | Strenger Build                                                |
 | [BE-21](#be-21-beispielanwendung-als-eigener-build)                           | Beispielanwendung als eigener Build                           |
 | [BE-22](#be-22-dev-proxy-statt-cors-in-der-entwicklung)                       | Dev-Proxy statt CORS in der Entwicklung                       |
+| [BE-23](#be-23-optimistisches-sperren-mit-versionsspalte)                     | Optimistisches Sperren mit Versionsspalte                     |
+| [BE-24](#be-24-harte-grenzen-für-abfragen)                                    | Harte Grenzen für Abfragen                                    |
+| [BE-25](#be-25-datenbankfehler-nur-mit-referenz)                              | Datenbankfehler nur mit Referenz                              |
 
 ---
 
@@ -412,3 +415,56 @@ Produktion landen könnte. Nur direkter Aufruf: bricht bei jedem Portwechsel.
 gleichem Origin. Ohne das Entfernen des `Origin`-Headers würde Spring `POST`- und `PUT`-Anfragen als
 Cross-Origin werten und mit 403 ablehnen
 ([12.5](12-am-backend-entwickeln.md#125-frontend-und-backend-zusammen-dev-proxy)).
+
+## BE-23 Optimistisches Sperren mit Versionsspalte
+
+**Kontext.** Zwei Personen bearbeiten dasselbe Dashboard oder denselben Chart. Ohne Prüfung
+überschreibt das zweite Speichern die Änderungen des ersten unbemerkt (Last Write Wins). Auch der
+Filterdialog und der Bearbeitungsmodus desselben Dashboards schreiben getrennt.
+
+**Entscheidung.** `qd_chart` und `qd_dashboard` bekommen eine Spalte `version`, die jedes Schreiben
+hochzählt. Ein `PUT` darf die erwartete Version mitsenden; das `UPDATE` trägt sie als Bedingung, ein
+Fehlschlag ergibt 409 mit Feldfehler `version`. Ohne `version` im Body bleibt das alte Verhalten.
+
+**Alternativen.** `changed_on` als Version: mit `fixed-now` für alle Änderungen gleich und nur auf
+Millisekunden genau. `ETag`/`If-Match`-Header: sauberer HTTP-Stil, aber ein neuer Mechanismus in
+Client, Mock und CORS-Konfiguration. Pessimistische Sperren: brauchen Sperr-Verwaltung und
+Zeitüberschreitungen.
+
+**Konsequenzen.** Bestehende Datenbanken brauchen die Spalte (`ALTER TABLE … ADD COLUMN IF NOT EXISTS`
+in `schema.sql`, Flyway-Migration bei `initialize-schema: never`). Clients, die `version` nicht
+senden, bleiben kompatibel. Das Frontend zeigt bei 409 „Jemand anderes hat inzwischen gespeichert“
+und behält die Eingaben.
+
+## BE-24 Harte Grenzen für Abfragen
+
+**Kontext.** `row_limit: null` hieß „ohne Limit“, ein Request durfte beliebig viele Abfragen enthalten
+und die Laufzeit war nur durch die Datenbank begrenzt. Ein einzelner Request konnte so Speicher und
+Verbindungen der Instanz binden; der Ergebnis-Cache konnte riesige Ergebnisse halten.
+
+**Entscheidung.** `row_limit` fehlt oder ist `null` → das Maximum (50 000, einstellbar nach unten);
+höchstens 100 Abfragen je Request; `Statement.setQueryTimeout` aus `query.timeout` (30 s) mit 504
+`BACKEND_TIMEOUT_ERROR`; nur Ergebnisse bis 10 000 Zeilen kommen in den Cache. Das Mock-Backend
+verhält sich gleich (außer dem Timeout).
+
+**Alternativen.** Nur `statement_timeout` in der Datenbank: hängt an der Konfiguration jedes Hosts
+und greift nicht bei H2. Ein Speicherbudget für den Cache: genauer, aber teuer zu messen.
+
+**Konsequenzen.** Das SQL trägt immer ein `LIMIT`. Exporte über 50 000 Zeilen brauchen Paginierung.
+Der Timeout gilt je Anweisung, eine `samples`-Abfrage mit `COUNT(*)` kann also bis zum Doppelten
+dauern.
+
+## BE-25 Datenbankfehler nur mit Referenz
+
+**Kontext.** 500 `GENERIC_DB_ENGINE_ERROR` gab die Meldung der Datenbank an den Client weiter. Sie
+kann Tabellen-, Spalten- und Schemanamen oder Teile des SQL enthalten.
+
+**Entscheidung.** Die Antwort enthält nur `Database error (reference xxxxxxxx)`, das Log die volle
+Meldung mit derselben Referenz. `quasar-dashboard.expose-database-errors: true` stellt das alte
+Verhalten für die Entwicklung wieder her.
+
+**Alternativen.** Meldungen filtern (etwa nur den ersten Satz): unzuverlässig je Datenbank.
+Immer ausliefern: bequem, aber ein Informationsleck in Produktion.
+
+**Konsequenzen.** Fehlersuche läuft über das Log; die Referenz verbindet Meldung im Frontend und
+Logzeile. Tests, die auf Datenbankmeldungen prüfen, setzen die Property.

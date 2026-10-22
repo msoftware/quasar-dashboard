@@ -9,27 +9,27 @@ echten Requests und Antworten.
 
 ## Endpunkte
 
-| Methode & Pfad                          | Zweck                                                               | Request                                       | Response                            |
-| --------------------------------------- | ------------------------------------------------------------------- | --------------------------------------------- | ----------------------------------- |
-| `GET /database/`                        | Datenbanken listen                                                  | `q`                                           | `ListResponse<Database>`            |
-| `GET /database/{id}`                    | Detail                                                              | –                                             | `SingleResponse<Database>`          |
-| `GET /dataset/`                         | Datasets listen; filterbar `table_name`, `database`, `schema`       | `q`                                           | `ListResponse<DatasetListItem>`     |
-| `GET /dataset/{id}`                     | Dataset inkl. Spalten und Metriken                                  | –                                             | `SingleResponse<Dataset>`           |
-| `GET /dataset/{id}/column/{col}/values` | eindeutige Werte                                                    | `search`, `limit` (1–10000), `filters` (JSON) | `{ result, count }`                 |
-| `GET /chart/`                           | Charts listen; filterbar `slice_name`, `viz_type`, `datasource_id`  | `q`                                           | `ListResponse<Chart>`               |
-| `GET /chart/{id}`                       | Detail                                                              | –                                             | `SingleResponse<Chart>`             |
-| `POST /chart/`                          | anlegen (optional in Dashboards einfügen)                           | `ChartCreate`                                 | `201 SingleResponse<Chart>`         |
-| `PUT /chart/{id}`                       | ändern                                                              | `Partial<ChartCreate>`                        | `SingleResponse<Chart>`             |
-| `DELETE /chart/{id}`                    | löschen, auch aus Dashboards entfernen                              | –                                             | `{ message: 'OK' }`                 |
-| `POST /chart/data`                      | Daten abfragen                                                      | `QueryContext`                                | `ChartDataResponse` bzw. `text/csv` |
-| `GET /chart/{id}/data?format=json\|csv` | Daten eines gespeicherten Charts                                    | –                                             | wie oben                            |
-| `GET /dashboard/`                       | Dashboards listen; filterbar `dashboard_title`, `published`, `slug` | `q`                                           | `ListResponse<DashboardListItem>`   |
-| `GET /dashboard/{idOrSlug}`             | Detail                                                              | –                                             | `SingleResponse<Dashboard>`         |
-| `GET /dashboard/{idOrSlug}/charts`      | alle Charts des Dashboards                                          | –                                             | `{ result: Chart[] }`               |
-| `POST /dashboard/`                      | anlegen                                                             | `DashboardCreate`                             | `201 SingleResponse<Dashboard>`     |
-| `PUT /dashboard/{id}`                   | ändern (Layout, Metadaten, Eigenschaften)                           | `Partial<DashboardCreate>`                    | `SingleResponse<Dashboard>`         |
-| `PUT /dashboard/{id}/filters`           | nur native Filter speichern                                         | `{ native_filter_configuration }`             | `SingleResponse<Dashboard>`         |
-| `DELETE /dashboard/{id}`                | löschen (Charts bleiben)                                            | –                                             | `{ message: 'OK' }`                 |
+| Methode & Pfad                          | Zweck                                                                             | Request                                       | Response                            |
+| --------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------- | ----------------------------------- |
+| `GET /database/`                        | Datenbanken listen                                                                | `q`                                           | `ListResponse<Database>`            |
+| `GET /database/{id}`                    | Detail                                                                            | –                                             | `SingleResponse<Database>`          |
+| `GET /dataset/`                         | Datasets listen; filterbar `table_name`, `database`, `schema`                     | `q`                                           | `ListResponse<DatasetListItem>`     |
+| `GET /dataset/{id}`                     | Dataset inkl. Spalten und Metriken                                                | –                                             | `SingleResponse<Dataset>`           |
+| `GET /dataset/{id}/column/{col}/values` | eindeutige Werte                                                                  | `search`, `limit` (1–10000), `filters` (JSON) | `{ result, count }`                 |
+| `GET /chart/`                           | Charts listen; filterbar `slice_name`, `viz_type`, `datasource_id`                | `q`                                           | `ListResponse<Chart>`               |
+| `GET /chart/{id}`                       | Detail                                                                            | –                                             | `SingleResponse<Chart>`             |
+| `POST /chart/`                          | anlegen (optional in Dashboards einfügen)                                         | `ChartCreate`                                 | `201 SingleResponse<Chart>`         |
+| `PUT /chart/{id}`                       | ändern; mit `version` 409 bei fremder Änderung                                    | `Partial<ChartCreate>`                        | `SingleResponse<Chart>`             |
+| `DELETE /chart/{id}`                    | löschen, auch aus Dashboards entfernen                                            | –                                             | `{ message: 'OK' }`                 |
+| `POST /chart/data`                      | Daten abfragen                                                                    | `QueryContext`                                | `ChartDataResponse` bzw. `text/csv` |
+| `GET /chart/{id}/data?format=json\|csv` | Daten eines gespeicherten Charts (immer auf seinem `datasource_id`)               | –                                             | wie oben                            |
+| `GET /dashboard/`                       | Dashboards listen; filterbar `dashboard_title`, `published`, `slug`               | `q`                                           | `ListResponse<DashboardListItem>`   |
+| `GET /dashboard/{idOrSlug}`             | Detail                                                                            | –                                             | `SingleResponse<Dashboard>`         |
+| `GET /dashboard/{idOrSlug}/charts`      | alle Charts des Dashboards                                                        | –                                             | `{ result: Chart[] }`               |
+| `POST /dashboard/`                      | anlegen                                                                           | `DashboardCreate`                             | `201 SingleResponse<Dashboard>`     |
+| `PUT /dashboard/{id}`                   | ändern (Layout, Metadaten, Eigenschaften); mit `version` 409 bei fremder Änderung | `Partial<DashboardCreate>`                    | `SingleResponse<Dashboard>`         |
+| `PUT /dashboard/{id}/filters`           | nur native Filter speichern                                                       | `{ native_filter_configuration }`             | `SingleResponse<Dashboard>`         |
+| `DELETE /dashboard/{id}`                | löschen (Charts bleiben)                                                          | –                                             | `{ message: 'OK' }`                 |
 
 ## Listen-Query `q`
 
@@ -57,19 +57,21 @@ Entschlüsselt: `{ "filters": [{ "col": "dashboard_title", "opr": "ct", "value":
 // Fehler 400/404/409: Text oder Feldfehler, nur "message"
 { "message": "Dashboard not found" }
 { "message": { "slug": ["Slug already exists."] } }
+{ "message": { "version": ["Chart was changed by someone else. Reload and try again."] } }
 
-// Fehler 422/500: Text plus "errors" mit Fehlertyp
+// Fehler 422/500/504: Text plus "errors" mit Fehlertyp
 { "message": "Unknown column \"foo\" (columns)", "errors": [{ "message": "…", "error_type": "INVALID_COLUMN_ERROR", "level": "error" }] }
 ```
 
-| Status    | Bedeutung                   | Körper                           |
-| --------- | --------------------------- | -------------------------------- |
-| 200 / 201 | OK / angelegt               | Einzelobjekt oder Liste          |
-| 400       | ungültiges `q` oder Payload | `message` (Text oder Feldfehler) |
-| 404       | nicht gefunden              | `message` (Text)                 |
-| 409       | Slug existiert bereits      | `message` (Feldfehler)           |
-| 422       | semantisch ungültige Query  | `message` + `errors`             |
-| 500       | Serverfehler                | `message` + `errors`             |
+| Status    | Bedeutung                                                   | Körper                           |
+| --------- | ----------------------------------------------------------- | -------------------------------- |
+| 200 / 201 | OK / angelegt                                               | Einzelobjekt oder Liste          |
+| 400       | ungültiges `q` oder Payload                                 | `message` (Text oder Feldfehler) |
+| 404       | nicht gefunden                                              | `message` (Text)                 |
+| 409       | Slug existiert bereits oder veraltete `version`             | `message` (Feldfehler)           |
+| 422       | semantisch ungültige Query                                  | `message` + `errors`             |
+| 500       | Serverfehler                                                | `message` + `errors`             |
+| 504       | Abfrage zu lange (`BACKEND_TIMEOUT_ERROR`, nur Spring Boot) | `message` + `errors`             |
 
 Die `error_type`-Werte stehen in [Backend-Anbindung › Fehlerformat](../11-backend-anbindung.md#fehlerformat).
 
@@ -80,7 +82,10 @@ Die `error_type`-Werte stehen in [Backend-Anbindung › Fehlerformat](../11-back
 | `slice_name`      | 1–250 Zeichen                                                                   |
 | `dashboard_title` | 1–500 Zeichen                                                                   |
 | `slug`            | `^[a-z0-9-]{1,255}$`, eindeutig (sonst 409)                                     |
-| `row_limit`       | 0–50000                                                                         |
+| `row_limit`       | 0–50000; fehlend oder `null` = 50000                                            |
+| `queries`         | 1–100 je Request                                                                |
+| `version`         | Ganzzahl, nur bei `PUT` (Chart, Dashboard, Filter); veraltet → 409              |
+| `query_context`   | Objekt oder `null`; `datasource.id` = `datasource_id`                           |
 | `row_offset`      | ≥ 0                                                                             |
 | Metriken          | gespeichert (Name existiert) oder `SIMPLE`; `SUM/AVG/MIN/MAX` nur auf Zahlen    |
 | Spalten/Filter    | Spalten existieren; Operator passt; `TEMPORAL_RANGE` nur auf zeitlichen Spalten |
@@ -135,4 +140,5 @@ Response (Werte beispielhaft, gekürzt):
 
 CSV (`result_format: "csv"`): `text/csv; charset=utf-8`,
 `Content-Disposition: attachment; filename="<name>.csv"`, RFC 4180 (Komma, CRLF, Kopfzeile),
-zeitliche Werte ISO-8601, nur die erste Query.
+zeitliche Werte ISO-8601, nur die erste Query. Text, der mit `=`, `+`, `-`, `@`, Tab oder CR
+beginnt, bekommt ein führendes `'`.

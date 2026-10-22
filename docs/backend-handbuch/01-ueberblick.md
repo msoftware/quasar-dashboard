@@ -138,6 +138,7 @@ erDiagram
     BIGINT datasource_id FK
     TEXT params
     TEXT query_context
+    BIGINT version
   }
   qd_dashboard {
     BIGINT id PK
@@ -145,6 +146,7 @@ erDiagram
     VARCHAR slug UK
     TEXT position_json
     TEXT json_metadata
+    BIGINT version
   }
   qd_dashboard_chart {
     BIGINT dashboard_id FK
@@ -160,6 +162,8 @@ erDiagram
   Dashboards steckt Chart 7?“, ohne alle Layouts zu lesen.
 - Zeitstempel (`changed_on`) werden als UTC-Wandzeit (`TIMESTAMP`) gespeichert und als ISO-8601 mit
   Millisekunden ausgeliefert (`2026-06-29T12:00:00.000Z`).
+- `version` zählt jedes Schreiben eines Charts oder Dashboards mit und schützt vor dem Überschreiben
+  fremder Änderungen ([5.2](05-rest-api.md#gleichzeitiges-bearbeiten-version)).
 
 ## 1.7 Verhältnis zum Mock-Backend
 

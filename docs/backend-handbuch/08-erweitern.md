@@ -263,60 +263,98 @@ package com.example.reporting;
 /**
  * Dataset permissions: editors may query every dataset, everybody else needs the authority
  * {@code dataset:<id>}. Covers every route that reads rows of a dataset.
+ *
+ * <ul>
+ *   <li>Paths are matched below the servlet context path and under the configured API prefix
+ *       ({@code quasar-dashboard.api-prefix}), so a context path or another prefix cannot bypass
+ *       the check.
+ *   <li>Fail closed: if the dataset of a query cannot be determined, viewers are refused (403);
+ *       editors get the API's own answer (e.g. 400 for an invalid body).
+ *   <li>Query bodies are read into memory only up to {@link #MAX_BODY_BYTES} (413 above).
+ * </ul>
  */
 class DatasetAccessFilter extends OncePerRequestFilter {
 
-    private static final PathPattern QUERY = PathPatternParser.defaultInstance.parse("/api/v1/chart/data");
-    private static final PathPattern SAVED_CHART_DATA = PathPatternParser.defaultInstance.parse("/api/v1/chart/{id}/data");
-    private static final PathPattern DATASET = PathPatternParser.defaultInstance.parse("/api/v1/dataset/{id}/**");
+    /** Upper bound of a {@code POST /chart/data} body (a QueryContext is a few kilobytes). */
+    static final int MAX_BODY_BYTES = 1024 * 1024;
+
+    private static final String EDITOR = "ROLE_EDITOR";
 
     private final ChartRepository charts;
     private final JsonMapper mapper;
+    private final PathPattern query;
+    private final PathPattern savedChartData;
+    private final PathPattern dataset;
 
-    DatasetAccessFilter(ChartRepository charts, JsonMapper mapper) {
+    DatasetAccessFilter(ChartRepository charts, JsonMapper mapper, String apiPrefix) {
         this.charts = charts;
         this.mapper = mapper;
+        PathPatternParser parser = PathPatternParser.defaultInstance;
+        this.query = parser.parse(apiPrefix + "/chart/data");
+        this.savedChartData = parser.parse(apiPrefix + "/chart/{id}/data");
+        this.dataset = parser.parse(apiPrefix + "/dataset/{id}/**");
     }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
-        PathContainer path = PathContainer.parsePath(request.getRequestURI());
+        // below the context path, still URL-encoded (PathContainer decodes per segment, like Spring MVC)
+        PathContainer path = PathContainer.parsePath(request.getRequestURI().substring(request.getContextPath().length()));
         HttpServletRequest next = request;
         Optional<Long> datasetId = Optional.empty();
-        if ("POST".equals(request.getMethod()) && QUERY.matches(path)) {
-            CachedBodyRequest cached = new CachedBodyRequest(request);
-            next = cached;
-            datasetId = datasetOfQuery(cached.body);
+        boolean needsDataset = false;
+        if ("POST".equals(request.getMethod()) && query.matches(path)) {
+            byte[] body = request.getInputStream().readNBytes(MAX_BODY_BYTES + 1);
+            if (body.length > MAX_BODY_BYTES) {
+                deny(response, HttpServletResponse.SC_REQUEST_ENTITY_TOO_LARGE, "Request body too large");
+                return;
+            }
+            next = new CachedBodyRequest(request, body);
+            datasetId = datasetOfQuery(body);
+            needsDataset = true;
         } else if ("GET".equals(request.getMethod())) {
-            PathPattern.PathMatchInfo chart = SAVED_CHART_DATA.matchAndExtract(path);
-            PathPattern.PathMatchInfo dataset = DATASET.matchAndExtract(path);
+            PathPattern.PathMatchInfo chart = savedChartData.matchAndExtract(path);
+            PathPattern.PathMatchInfo ds = dataset.matchAndExtract(path);
             if (chart != null) {
+                // the library runs saved chart data on the chart's datasource_id
                 datasetId = number(chart.getUriVariables().get("id")).flatMap(charts::find).map(Chart::datasourceId);
-            } else if (dataset != null) {
-                datasetId = number(dataset.getUriVariables().get("id"));
+            } else if (ds != null) {
+                datasetId = number(ds.getUriVariables().get("id"));
             }
         }
         if (datasetId.isPresent() && !mayQuery(datasetId.get())) {
-            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
-            response.setContentType("application/json");
-            response.getWriter().write("{\"message\":\"Access to dataset " + datasetId.get() + " denied\"}");
+            deny(response, HttpServletResponse.SC_FORBIDDEN, "Access to dataset " + datasetId.get() + " denied");
+            return;
+        }
+        if (needsDataset && datasetId.isEmpty() && !isEditor()) {
+            deny(response, HttpServletResponse.SC_FORBIDDEN, "Access denied: the query names no dataset");
             return;
         }
         chain.doFilter(next, response);
     }
 
+    private static void deny(HttpServletResponse response, int status, String message) throws IOException {
+        response.setStatus(status);
+        response.setContentType("application/json");
+        response.getWriter().write("{\"message\":\"" + message + "\"}");
+    }
+
+    private static boolean isEditor() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return auth != null && auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals(EDITOR));
+    }
+
     private static boolean mayQuery(long datasetId) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         return auth != null && auth.getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_EDITOR") || a.getAuthority().equals("dataset:" + datasetId));
+                .anyMatch(a -> a.getAuthority().equals(EDITOR) || a.getAuthority().equals("dataset:" + datasetId));
     }
 
-    /** {@code datasource.id} of a QueryContext; invalid bodies are left to the API (400). */
+    /** {@code datasource.id} of a QueryContext; empty for invalid bodies. */
     private Optional<Long> datasetOfQuery(byte[] body) {
         try {
             JsonNode id = mapper.readTree(body).path("datasource").path("id");
-            return id.isIntegralNumber() ? Optional.of(id.longValue()) : Optional.empty();
+            return id.isIntegralNumber() && id.canConvertToLong() ? Optional.of(id.longValue()) : Optional.empty();
         } catch (JacksonException e) {
             return Optional.empty();
         }
@@ -330,14 +368,14 @@ class DatasetAccessFilter extends OncePerRequestFilter {
         }
     }
 
-    /** Reads the body once so that the filter and the controller can both see it. */
+    /** Hands the already read body to the controller. */
     private static final class CachedBodyRequest extends HttpServletRequestWrapper {
 
         final byte[] body;
 
-        CachedBodyRequest(HttpServletRequest request) throws IOException {
+        CachedBodyRequest(HttpServletRequest request, byte[] body) {
             super(request);
-            this.body = request.getInputStream().readAllBytes();
+            this.body = body;
         }
 
         @Override
@@ -383,10 +421,12 @@ Einhängen in die `SecurityFilterChain` aus dem Integrationsguide, nach der Roll
 
 ```java
 @Bean
-SecurityFilterChain dashboardApi(HttpSecurity http, ChartRepository charts, JsonMapper mapper) throws Exception {
+SecurityFilterChain dashboardApi(HttpSecurity http, ChartRepository charts, JsonMapper mapper,
+        QuasarDashboardProperties properties) throws Exception {
+    String api = properties.getApiPrefix();
     return http
-            // … wie in Schritt 5 …
-            .addFilterAfter(new DatasetAccessFilter(charts, mapper), AuthorizationFilter.class)
+            // … wie in Schritt 5, mit api statt "/api/v1" …
+            .addFilterAfter(new DatasetAccessFilter(charts, mapper, api), AuthorizationFilter.class)
             .build();
 }
 ```
@@ -394,7 +434,14 @@ SecurityFilterChain dashboardApi(HttpSecurity http, ChartRepository charts, Json
 - Den Filter **nicht** als `@Component` registrieren. Spring Boot würde ihn sonst zusätzlich als
   gewöhnlichen Servlet-Filter für alle Pfade einhängen, außerhalb der Security-Kette.
 - Der Filter verlässt sich nur auf die Pfade des Vertrags, nicht auf Klassen der Bibliothek.
-- Ungültige Bodies lässt er durch, damit die API ihr eigenes 400 liefert.
+- **Pfade:** Er vergleicht den Pfad unterhalb von `server.servlet.context-path` und unter dem
+  konfigurierten `api-prefix`. Ein fest verdrahtetes `/api/v1` ließe sich sonst mit einem
+  Kontextpfad oder einem anderen Präfix umgehen.
+- **Fail closed:** Nennt eine Abfrage kein Dataset (ungültiger Body), bekommen Viewer 403. Nur
+  Editoren erhalten die eigene Antwort der API (400).
+- **Body-Grenze:** Den Body liest er höchstens bis 1 MiB in den Speicher, größere Requests enden mit 413. Ein `QueryContext` ist wenige Kilobyte groß.
+- `GET /chart/{id}/data` prüft das Dataset des Charts (`datasource_id`). Das ist sicher, weil die
+  Bibliothek gespeicherte Abfragen immer auf diesem Dataset ausführt.
 - **Nicht abgedeckt:** Listen und Metadaten (`GET /dataset/` zeigt Tabellennamen, `GET /chart/{id}`
   das gespeicherte `query_context`). Sie enthalten keine Datenzeilen. Wer auch sie verbergen muss,
   filtert die Listenantworten zusätzlich, oder trennt Mandanten über eigene Instanzen bzw.
@@ -402,8 +449,10 @@ SecurityFilterChain dashboardApi(HttpSecurity http, ChartRepository charts, Json
 - Die Berechtigungen kommen hier aus Token-Authorities (`dataset:1`). Genauso gut können sie aus
   einer eigenen Tabelle oder einem Berechtigungsdienst stammen.
 
-Getestet ist der Filter mit dem Integrationstest `datasetPermissionsApplyToEveryDataRoute`: erlaubte
-und verbotene Abfrage, Dataset-Details, Spaltenwerte, gespeicherter Chart und ungültiger Body.
+Getestet ist der Filter mit den Integrationstests `datasetPermissionsApplyToEveryDataRoute`
+(erlaubte und verbotene Abfrage, Dataset-Details, Spaltenwerte, gespeicherter Chart, ungültiger Body
+für Viewer und Editor), `checksPermissionsBelowAServletContextPath`, `refusesOversizedQueryBodies`
+und `CustomApiPrefixTest`.
 
 ## 8.5 Eigene Endpunkte neben der API
 

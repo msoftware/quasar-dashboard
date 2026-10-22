@@ -76,7 +76,9 @@ the metadata tables and wires all beans under names starting with `quasarDashboa
 | `PUT /dashboard/{id}/filters`                                    | Native filter configuration                         |
 
 List and create routes answer with and without a trailing slash. Errors use the Superset-like format
-(`{ "message": …, "errors": [{ "error_type": … }] }`) with 400, 404, 409, 422 and 500.
+(`{ "message": …, "errors": [{ "error_type": … }] }`) with 400, 404, 409, 422, 500 and 504.
+Charts and dashboards carry a `version`: a `PUT` based on a stale version is refused with 409
+instead of overwriting someone else's changes.
 
 ### Example host application
 
@@ -91,16 +93,21 @@ dialect and integration tests. It is a separate Gradle build that includes this 
 
 ### Properties
 
-| Property                                      | Default                               | Meaning                                                          |
-| --------------------------------------------- | ------------------------------------- | ---------------------------------------------------------------- |
-| `quasar-dashboard.enabled`                    | `true`                                | Switches the auto-configuration off                              |
-| `quasar-dashboard.api-prefix`                 | `/api/v1`                             | Path prefix (the frontend's `apiPrefix`)                         |
-| `quasar-dashboard.fixed-now`                  | –                                     | Fixed "now" for relative time ranges; empty = system clock (UTC) |
-| `quasar-dashboard.metadata.initialize-schema` | `always`                              | `never` when the host manages the `qd_*` tables (e.g. Flyway)    |
-| `quasar-dashboard.cache.time-to-live`         | `5m`                                  | Lifetime of cached query results; `0` disables the cache         |
-| `quasar-dashboard.cache.max-entries`          | `500`                                 | LRU size of the result cache                                     |
-| `quasar-dashboard.cors.allowed-origins`       | –                                     | Origins allowed to call the API; empty = no CORS mapping         |
-| `quasar-dashboard.cors.allowed-headers`       | `Content-Type, Authorization, Accept` | Request headers allowed in CORS requests                         |
+| Property                                         | Default                               | Meaning                                                                |
+| ------------------------------------------------ | ------------------------------------- | ---------------------------------------------------------------------- |
+| `quasar-dashboard.enabled`                       | `true`                                | Switches the auto-configuration off                                    |
+| `quasar-dashboard.api-prefix`                    | `/api/v1`                             | Path prefix (the frontend's `apiPrefix`)                               |
+| `quasar-dashboard.fixed-now`                     | –                                     | Fixed "now" for relative time ranges; empty = system clock (UTC)       |
+| `quasar-dashboard.metadata.initialize-schema`    | `always`                              | `never` when the host manages the `qd_*` tables (e.g. Flyway)          |
+| `quasar-dashboard.cache.time-to-live`            | `5m`                                  | Lifetime of cached query results; `0` disables the cache               |
+| `quasar-dashboard.cache.max-entries`             | `500`                                 | LRU size of the result cache                                           |
+| `quasar-dashboard.cache.max-rows-per-entry`      | `10000`                               | Larger results are not cached                                          |
+| `quasar-dashboard.query.max-row-limit`           | `50000`                               | Upper bound of `row_limit`, also when it is missing or `null`          |
+| `quasar-dashboard.query.max-queries-per-request` | `100`                                 | Upper bound of `queries` in one request                                |
+| `quasar-dashboard.query.timeout`                 | `30s`                                 | Time limit per SQL statement (504 `BACKEND_TIMEOUT_ERROR`); `0` = none |
+| `quasar-dashboard.expose-database-errors`        | `false`                               | Return database messages to the client (development only)              |
+| `quasar-dashboard.cors.allowed-origins`          | –                                     | Origins allowed to call the API; empty = no CORS mapping               |
+| `quasar-dashboard.cors.allowed-headers`          | `Content-Type, Authorization, Accept` | Request headers allowed in CORS requests                               |
 
 Authentication is not part of the library: protect the routes with Spring Security in the host
 application like any other endpoint.
@@ -160,7 +167,8 @@ case-insensitive `LIKE`, binary collation, `LIMIT/OFFSET`). H2 must run with
   embedded PostgreSQL 18 (no Docker needed) and compare row by row. Regenerate the cases after
   changes to the mock engine with `pnpm --filter @jentsch/mock-backend export:backend-fixtures`.
 - **API tests** cover every endpoint with MockMvc (success paths, list queries, 400/404/409/422/500)
-  and run a second time against PostgreSQL (`PostgresApiTest`).
+  and run a second time against PostgreSQL (`PostgresApiTest`), including optimistic locking and
+  the CSV formula guard; query limits, timeouts and schema upgrades have their own tests.
 - Unit tests for time ranges, query parsing and SQL generation, auto-configuration, sample data
   and the demo application.
 

@@ -40,7 +40,11 @@ bei Feldfehlern (400, 409), ein Objekt mit Fehlerlisten je Feld:
 { "message": { "slug": ["Slug already exists."] } }
 ```
 
-Bei 422 und 500 ist `message` immer ein Text, dazu kommt `errors` mit dem Fehlertyp:
+```json
+{ "message": { "version": ["Dashboard was changed by someone else. Reload and try again."] } }
+```
+
+Bei 422, 500 und 504 ist `message` immer ein Text, dazu kommt `errors` mit dem Fehlertyp:
 
 ```json
 {
@@ -49,18 +53,29 @@ Bei 422 und 500 ist `message` immer ein Text, dazu kommt `errors` mit dem Fehler
 }
 ```
 
-| Status | Bedeutung                                                                | Körper                           | Anzeige im Client              |
-| ------ | ------------------------------------------------------------------------ | -------------------------------- | ------------------------------ |
-| 400    | ungültiges `q` oder Payload                                              | `message` (Text oder Feldfehler) | Validierungsmeldung            |
-| 404    | nicht gefunden                                                           | `message` (Text)                 | „nicht gefunden“               |
-| 409    | Slug existiert bereits                                                   | `message` (Feldfehler)           | Konfliktmeldung                |
-| 422    | semantisch ungültige Query (unbekannte Spalte/Metrik, falscher Operator) | `message` + `errors`             | Fehlerkarte mit Server-Meldung |
-| 500    | Serverfehler                                                             | `message` + `errors`             | „Serverfehler (500)“ + Retry   |
+| Status | Bedeutung                                                                | Körper                                       | Anzeige im Client                                                |
+| ------ | ------------------------------------------------------------------------ | -------------------------------------------- | ---------------------------------------------------------------- |
+| 400    | ungültiges `q` oder Payload                                              | `message` (Text oder Feldfehler)             | Validierungsmeldung                                              |
+| 404    | nicht gefunden                                                           | `message` (Text)                             | „nicht gefunden“                                                 |
+| 409    | Slug existiert bereits oder veraltete `version`                          | `message` (Feldfehler `slug` bzw. `version`) | Konfliktmeldung bzw. „Jemand anderes hat inzwischen gespeichert“ |
+| 422    | semantisch ungültige Query (unbekannte Spalte/Metrik, falscher Operator) | `message` + `errors`                         | Fehlerkarte mit Server-Meldung                                   |
+| 500    | Serverfehler                                                             | `message` + `errors`                         | „Serverfehler (500)“ + Retry                                     |
+| 504    | Abfrage abgebrochen, weil sie zu lange lief (nur Spring-Boot-Backend)    | `message` + `errors`                         | „Serverfehler (504)“ + Retry                                     |
 
 `error_type` bei 422: `INVALID_COLUMN_ERROR`, `INVALID_METRIC_ERROR`, `INVALID_OPERATOR_ERROR`,
 `INVALID_TIME_GRAIN_ERROR`, `INVALID_TIME_RANGE_ERROR`, `INVALID_ORDERBY_ERROR`,
 `DUPLICATE_METRIC_LABEL_ERROR` oder `INVALID_QUERY_ERROR`; bei 500 `GENERIC_DB_ENGINE_ERROR` (nur
-Spring-Boot-Backend) oder `GENERIC_BACKEND_ERROR`.
+Spring-Boot-Backend, `message` nennt nur eine Referenz ins Server-Log) oder `GENERIC_BACKEND_ERROR`;
+bei 504 `BACKEND_TIMEOUT_ERROR`.
+
+### Gleichzeitiges Bearbeiten
+
+Charts und Dashboards haben eine `version` (Ganzzahl ab 1), die jedes Schreiben erhöht, auch
+`PUT /dashboard/{id}/filters` und das Anhängen oder Entfernen eines Charts. Ein `PUT` darf die
+Version mitsenden, auf der die Änderung beruht. Stimmt sie nicht mehr, schreibt der Server nichts und
+antwortet mit 409 und dem Feldfehler `version`; eine `version`, die keine Ganzzahl ist, ergibt 400.
+Ohne `version` prüft er nicht. Die Bibliothek sendet die Version beim Speichern im Chart-Builder, im
+Bearbeitungsmodus und im Filterdialog und übernimmt die neue Version aus der Antwort.
 
 ## Listen (`?q=`)
 
@@ -92,6 +107,8 @@ max. 100.
 | `GET /dataset/`                                                 | Listeneinträge **ohne** `columns`/`metrics`, aber mit `column_count`                                                                                                                            |
 | `GET /dataset/{id}/column/{col}/values?search=&limit=&filters=` | eindeutige Werte, aufsteigend sortiert, ohne `null`. `search`: enthält, ohne Groß-/Kleinschreibung. `filters`: optionales JSON-Array von `QueryFilter` (Kaskaden). Antwort `{ result, count }`. |
 | `POST /chart/` mit `dashboards: [id]`                           | Chart anlegen **und** unten im jeweiligen Dashboard als Item mit Standardgröße anfügen                                                                                                          |
+| `POST`/`PUT /chart/` mit `query_context`                        | `query_context` ist ein Objekt oder `null`; eine `datasource.id` darin muss `datasource_id` entsprechen (sonst 400)                                                                             |
+| `GET /chart/{id}/data`                                          | führt das gespeicherte `query_context` aus, immer auf dem Dataset `datasource_id` des Charts                                                                                                    |
 | `DELETE /chart/{id}`                                            | Chart löschen und aus allen Dashboards entfernen                                                                                                                                                |
 | `GET /dashboard/{idOrSlug}`                                     | per ID oder Slug                                                                                                                                                                                |
 | `GET /dashboard/{idOrSlug}/charts`                              | alle Charts des Dashboards (per ID **oder** Slug, wird parallel zum Dashboard geladen)                                                                                                          |
@@ -165,7 +182,8 @@ eindeutig (sonst 409).
 6. **Sortierung:** `orderby` mit Spaltennamen, Metrik-Labels oder Metrik-Objekten; Metriken, die nicht
    in `metrics` stehen, werden zusätzlich berechnet. NULL zuletzt. Ohne `orderby`: Gruppenschlüssel
    aufsteigend.
-7. **Paginierung:** `row_offset`, dann `row_limit` (0 … 50000).
+7. **Paginierung:** `row_offset`, dann `row_limit` (0 … 50000). Fehlt `row_limit` oder ist es `null`,
+   gilt das Maximum 50000; ein Request trägt höchstens 100 Queries.
 
 ### Metriken auflösen
 
@@ -214,7 +232,9 @@ eindeutig (sonst 409).
 
 `text/csv; charset=utf-8`, `Content-Disposition: attachment; filename="<name>.csv"`, RFC 4180
 (Komma, CRLF, Kopfzeile = `colnames`), zeitliche Werte als ISO-8601. Bei mehreren Queries nur die
-erste. Das UTF-8-BOM ergänzt der Client.
+erste. Das UTF-8-BOM ergänzt der Client. Textzellen, die mit `=`, `+`, `-`, `@`, Tabulator oder CR
+beginnen, bekommen ein führendes `'` (Schutz vor Formel-Injektion in Tabellenkalkulationen); Zahlen
+bleiben unverändert. Steuerzeichen, `"` und `\` werden aus dem Dateinamen entfernt.
 
 ## Zeitbereiche
 

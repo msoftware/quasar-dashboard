@@ -17,19 +17,21 @@ nothing has to be published first.
 
 ## What it shows
 
-| File                                      | Topic                                                                                     | Guide         |
-| ----------------------------------------- | ----------------------------------------------------------------------------------------- | ------------- |
-| `build.gradle.kts`, `settings.gradle.kts` | Dependency on the library, Flyway, Spring Security, JDBC drivers                          | Step 1        |
-| `db/migration/V1__…sql`                   | `qd_*` tables managed by Flyway (`quasar-dashboard.metadata.initialize-schema: never`)    | Step 2        |
-| `WarehouseConfiguration`                  | Second connection pool for the analytic data (`@Bean(defaultCandidate = false)`, routing) | Step 3        |
-| `db/migration/V2__…sql`                   | Registering a dataset as SQL migration (`customers`)                                      | Step 4 A      |
-| `DashboardCatalog`                        | Registering a dataset in Java on startup, idempotent (`orders`)                           | Step 4 B      |
-| `SecurityConfiguration`                   | JWT resource server, roles `VIEWER`/`EDITOR`, CORS preflight, stateless                   | Step 5        |
-| `application.yml`                         | Data sources, JWT claims, `quasar-dashboard.*` properties                                 | Step 6        |
-| `DashboardApiIntegrationTest`             | Tests of the seams: schema, registration, routing, roles, CORS, dataset permissions       | Step 8        |
-| `DatasetAccessFilter`                     | Permissions per dataset (`dataset:<id>` authorities) for every route that reads rows      | Erweitern 8.4 |
-| `DuckDbDialect`, `DuckDbDialectTest`      | Own `SqlDialect` for DuckDB and the query engine without a Spring context                 | Erweitern 8.1 |
-| `RevenueReport`                           | The query engine outside of HTTP (`ChartDataService`), e.g. for a scheduled CSV report    | Erweitern 8.3 |
+| File                                      | Topic                                                                                                                       | Guide         |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| `build.gradle.kts`, `settings.gradle.kts` | Dependency on the library, Flyway, Spring Security, JDBC drivers                                                            | Step 1        |
+| `db/migration/V1__…sql`                   | `qd_*` tables managed by Flyway (`quasar-dashboard.metadata.initialize-schema: never`)                                      | Step 2        |
+| `WarehouseConfiguration`                  | Second connection pool for the analytic data (`@Bean(defaultCandidate = false)`, routing)                                   | Step 3        |
+| `db/migration/V2__…sql`                   | Registering a dataset as SQL migration (`customers`)                                                                        | Step 4 A      |
+| `db/migration/V3__…sql`                   | Schema change of a later library version (`version` columns for optimistic locking)                                         | Step 2        |
+| `DashboardCatalog`                        | Registering a dataset in Java on startup, idempotent (`orders`)                                                             | Step 4 B      |
+| `SecurityConfiguration`                   | JWT resource server, roles `VIEWER`/`EDITOR`, CORS preflight, stateless; paths from `quasar-dashboard.api-prefix`           | Step 5        |
+| `application.yml`                         | Data sources, JWT claims, `quasar-dashboard.*` properties                                                                   | Step 6        |
+| `DashboardApiIntegrationTest`             | Tests of the seams: schema, registration, routing, roles, CORS, dataset permissions (also below a context path, body limit) | Step 8        |
+| `CustomApiPrefixTest`                     | Roles and dataset permissions with another `quasar-dashboard.api-prefix`                                                    | Step 5        |
+| `DatasetAccessFilter`                     | Permissions per dataset (`dataset:<id>` authorities) for every route that reads rows; fails closed, 1 MiB body limit        | Erweitern 8.4 |
+| `DuckDbDialect`, `DuckDbDialectTest`      | Own `SqlDialect` for DuckDB and the query engine without a Spring context                                                   | Erweitern 8.1 |
+| `RevenueReport`                           | The query engine outside of HTTP (`ChartDataService`), e.g. for a scheduled CSV report                                      | Erweitern 8.3 |
 
 Both data sources are H2 in memory, so the build needs no database server. In production
 `spring.datasource` and `app.warehouse` point to PostgreSQL (the driver and

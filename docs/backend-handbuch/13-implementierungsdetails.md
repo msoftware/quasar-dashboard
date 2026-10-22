@@ -95,12 +95,18 @@ Namen lesen kann.
 **Fehlerabbildung.** `ApiExceptionHandler` ist ein `@RestControllerAdvice(assignableTypes = {…vier
 Controller…})` mit `@Order(HIGHEST_PRECEDENCE)`:
 
-| Ausnahme                       | Status                           | Körper                                                                         | Log     |
-| ------------------------------ | -------------------------------- | ------------------------------------------------------------------------------ | ------- |
-| `ApiException`                 | aus der Ausnahme (400, 404, 409) | `message`: Text oder Feldfehler-Map, ohne `errors`                             | –       |
-| `QueryValidationException`     | 422                              | `message` + ein `errors[]`-Eintrag mit `error_type`, `level: "error"`, `extra` | –       |
-| `DataAccessException`          | 500                              | `"Database error: <tiefste Ursache>"`, `error_type: GENERIC_DB_ENGINE_ERROR`   | `WARN`  |
-| jede andere `RuntimeException` | 500                              | `"Internal server error"`, `error_type: GENERIC_BACKEND_ERROR`                 | `ERROR` |
+| Ausnahme                                  | Status                           | Körper                                                                                                                                      | Log     |
+| ----------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `ApiException`                            | aus der Ausnahme (400, 404, 409) | `message`: Text oder Feldfehler-Map, ohne `errors`                                                                                          | –       |
+| `QueryValidationException`                | 422                              | `message` + ein `errors[]`-Eintrag mit `error_type`, `level: "error"`, `extra`                                                              | –       |
+| `DataAccessException`, Zeitüberschreitung | 504                              | `"The query took too long and was cancelled (reference …)."`, `error_type: BACKEND_TIMEOUT_ERROR`                                           | `WARN`  |
+| `DataAccessException`                     | 500                              | `"Database error (reference …)"`, mit `expose-database-errors` `"Database error: <tiefste Ursache>"`; `error_type: GENERIC_DB_ENGINE_ERROR` | `WARN`  |
+| jede andere `RuntimeException`            | 500                              | `"Internal server error"`, `error_type: GENERIC_BACKEND_ERROR`                                                                              | `ERROR` |
+
+**Zeitüberschreitung** erkennt `ApiExceptionHandler.isTimeout`: eine `QueryTimeoutException` von
+Spring, eine `SQLTimeoutException` in der Ursachenkette oder SQLSTATE `57014` (PostgreSQL bricht
+`setQueryTimeout` und `statement_timeout` so ab). Die **Referenz** sind die ersten 8 Zeichen einer
+UUID; sie steht in der Antwort und in der Logzeile (`Query failed [a1b2c3d4]`, `Query timed out […]`).
 
 `ApiException` trägt ihren Körper als `Object`: entweder einen Text (`"Chart not found"`) oder eine
 `Map<String, List<String>>` (`{"slug": ["Slug already exists."]}`). Das entspricht Supersets
@@ -133,7 +139,8 @@ nach dem Aufruf verworfen.
 
 ### Ablauf in `compile`
 
-1. **Parameter:** `row_limit` 0…50 000, `row_offset` ≥ 0, `time_grain` gegen `TimeGrain.fromCode`.
+1. **Parameter:** `row_limit` 0…`maxRowLimit` (Standard 50 000, `query.max-row-limit`), fehlend oder
+   `null` wird zu `maxRowLimit`; `row_offset` ≥ 0, `time_grain` gegen `TimeGrain.fromCode`.
 2. **Modus:** `raw = metrics == null || resultType == samples`. Ohne Metriken (`metrics: null`) oder
    bei `samples` entstehen Rohzeilen.
 3. **Metriken auflösen** (`resolve`): gespeicherte als `"(" + expression + ")"`, Ad-hoc-Metriken aus
@@ -252,8 +259,10 @@ Referenz verhält sich genauso.
 `query/QueryExecutor.execute` ist zustandslos:
 
 - `result_type: "query"` führt nichts aus und liefert nur `query` (das angezeigte SQL).
-- Sonst: `JdbcClient.create(dataSource)` (ein leichter Wrapper, pro Aufruf neu), Abfrage mit einem
-  `RowCallbackHandler`, der jede Zeile über die `Output`-Liste in eine `LinkedHashMap` überträgt.
+- Sonst: ein `JdbcTemplate` auf der `DataSource` mit `setQueryTimeout` (aus `query.timeout`, auf
+  ganze Sekunden aufgerundet, `0` = keins), darum `JdbcClient.create(template)`; beide pro Aufruf neu
+  und leichtgewichtig. Die Abfrage läuft mit einem `RowCallbackHandler`, der jede Zeile über die
+  `Output`-Liste in eine `LinkedHashMap` überträgt.
 - Bei `samples` folgt ein zweites Statement `SELECT COUNT(*) …` mit denselben Bedingungen, damit
   `rowcount` die Gesamtzahl der Rohzeilen nennt, nicht nur die gelieferten 100 oder `row_limit`.
 - Mit `DEBUG` für `QueryExecutor` wird das SQL vor der Ausführung geloggt.
@@ -307,6 +316,11 @@ sie `"`, `,`, CR oder LF enthalten **oder** mit Leerzeichen beginnen oder enden.
 als ISO-8601 (`2026-06-29T00:00:00.000Z`), Gleitkommazahlen ohne Exponent wie in JavaScript
 (`1.0E7` → `10000000`). Exportiert wird nur die **erste** Abfrage eines `QueryContext`.
 
+Textzellen, die mit einem Zeichen aus `FORMULA_START` (`=`, `+`, `-`, `@`, Tab, CR) beginnen, bekommen
+ein führendes `'`, danach gilt die normale Quotierung. Zahlen durchlaufen diesen Zweig nicht, `-5`
+bleibt also `-5`. Den Dateinamen bereinigt `RequestSupport.csv` (Steuerzeichen, `"` und `\`
+entfernt), bevor er in `Content-Disposition` landet.
+
 ## 13.6 Ergebnis-Cache
 
 `query/ResultCache` ist eine `LinkedHashMap` mit `accessOrder = true` und überschriebenem
@@ -321,6 +335,8 @@ from_dttm | to_dttm`. Die aufgelösten Zeitgrenzen gehören dazu, damit „Last 
   `queried_dttm` bleibt der Zeitpunkt der ursprünglichen Ausführung.
 - **`force: true`** überspringt nur das **Lesen**. Das neue Ergebnis ersetzt den Eintrag.
 - **TTL 0** (oder negativ) schaltet `get` und `put` ab.
+- **Größe je Eintrag:** `put` übergeht Ergebnisse mit mehr als `maxRowsPerEntry` Zeilen
+  (`cache.max-rows-per-entry`, Standard 10 000). Sie werden bei jedem Aufruf neu berechnet.
 - `clear()` leert alles, etwa nach einem ETL-Lauf.
 
 Der Cache misst die TTL mit der **Systemuhr** (`Clock.systemUTC()`), nicht mit
@@ -345,7 +361,8 @@ portabel zwischen PostgreSQL und H2:
   weil `position_json` auf gelöschte Charts zeigen kann.
 - **Indizes** auf den Fremdschlüsselspalten von Spalten, Metriken und `qd_dashboard_chart.chart_id`.
 - Alles mit `IF NOT EXISTS`: Das Skript läuft bei jedem Start (`initialize-schema: always`) ohne
-  Schaden.
+  Schaden. Spalten, die spätere Versionen ergänzt haben (`version`), stehen zusätzlich als
+  `ALTER TABLE … ADD COLUMN IF NOT EXISTS` am Ende, damit auch ältere Datenbanken sie bekommen.
 
 `MetadataSchemaInitializer` ist ein `InitializingBean` und führt das Skript mit
 `ResourceDatabasePopulator` (UTF-8) aus, bevor die Repositories entstehen.
@@ -364,12 +381,12 @@ Gemeinsame Basis der Repositories: `JdbcClient` auf der primären `DataSource`, 
 
 ### Repositories
 
-| Repository            | Besonderheit                                                                                                                                                                                                                 |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DatasetRepository`   | `find` lädt Kopf, Spalten und Metriken in drei Statements und legt das Ergebnis in einen `ConcurrentHashMap`-Cache. `insert` entfernt nur die eigene ID aus dem Cache. Andere Änderungen am Schema erfordern `evictCache()`. |
-| `ChartRepository`     | Lädt die `dashboards` einer Chart-Seite in **einem** Statement (`WHERE chart_id IN (…)`), nicht pro Chart. `findAll(ids)` liefert Charts in der Reihenfolge der IDs.                                                         |
-| `DashboardRepository` | `charts` wird bei jedem Lesen aus `position_json` abgeleitet (`Positions.chartIds`). `insert`/`update` schreiben `qd_dashboard_chart` komplett neu (`replaceLinks`: `DELETE` + `INSERT` je Chart).                           |
-| `DatabaseRepository`  | Nur Lesen und `insert`; keine Änderung über REST.                                                                                                                                                                            |
+| Repository            | Besonderheit                                                                                                                                                                                                                                                                                                 |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `DatasetRepository`   | `find` lädt Kopf, Spalten und Metriken in drei Statements und legt das Ergebnis in einen `ConcurrentHashMap`-Cache. `insert` entfernt nur die eigene ID aus dem Cache. Andere Änderungen am Schema erfordern `evictCache()`.                                                                                 |
+| `ChartRepository`     | Lädt die `dashboards` einer Chart-Seite in **einem** Statement (`WHERE chart_id IN (…)`), nicht pro Chart. `findAll(ids)` liefert Charts in der Reihenfolge der IDs. `update(id, data, expectedVersion)` schreibt `version = version + 1` und liefert `false`, wenn die erwartete Version nicht mehr stimmt. |
+| `DashboardRepository` | `charts` wird bei jedem Lesen aus `position_json` abgeleitet (`Positions.chartIds`). `insert`/`update` schreiben `qd_dashboard_chart` komplett neu (`replaceLinks`: `DELETE` + `INSERT` je Chart), `update` nur, wenn die Zeile geschrieben wurde. Versionen wie bei `ChartRepository`.                      |
+| `DatabaseRepository`  | Nur Lesen und `insert`; keine Änderung über REST.                                                                                                                                                                                                                                                            |
 
 ## 13.8 Listen mit `?q=`
 
@@ -403,6 +420,17 @@ demselben neuen Slug bestehen deshalb beide die Prüfung, der zweite scheitert e
 `DuplicateKeyException` ab, prüft den Slug erneut und meldet den Konflikt wie die Validierung mit
 **409** `{"slug": ["Slug already exists."]}`. Die Transaktion ist zu diesem Zeitpunkt bereits
 zurückgerollt. Hat die Ausnahme eine andere Ursache, wird sie unverändert weitergeworfen.
+
+**Optimistisches Sperren.** `Versions.expected(body)` liest `version` aus dem Body (fehlend oder
+`null` → keine Prüfung, keine Ganzzahl → 400). `ChartService.update`, `DashboardService.update` und
+`updateFilters` vergleichen sie **vor** der Feldvalidierung mit der gelesenen Version
+(`Versions.check`, 409). In der Transaktion schreibt das Repository mit
+`UPDATE … SET …, version = version + 1 WHERE id = ? AND version = ?`. Hat ein anderer Request
+dazwischen geschrieben, trifft das `UPDATE` keine Zeile; der Service wirft dann dasselbe 409
+(`Versions.stale`) und die Transaktion rollt zurück. Ohne erwartete Version entfällt nur die
+Bedingung, hochgezählt wird trotzdem. Auch Nebenwirkungen auf Dashboards (Chart anhängen, Chart
+löschen) laufen über `update` und erhöhen deren Version. `changed_on` taugt nicht als Version, weil es
+mit `fixed-now` für alle Änderungen gleich ist.
 
 **Teil-Updates.** Für jedes Feld gilt: im Body vorhanden → neuer Wert (auch `null`), sonst der
 bisherige. `json_metadata` wird **flach** zusammengeführt (`Positions.mergeMetadata`): Schlüssel aus
@@ -511,5 +539,9 @@ oder `evictCache()` aufrufen.
 - **Kein `@Transactional`** in der Bibliothek. Die Beans entstehen ohne Proxy, Transaktionen sind im
   Code sichtbar ([BE-15](14-architekturentscheidungen.md#be-15-explizite-transaktionen)).
 - **Saved-Chart-Daten** (`GET /chart/{id}/data`) kopieren den gespeicherten `query_context`, setzen
-  `result_format` und (falls fehlend) `result_type: "full"` und laufen dann durch denselben
-  `ChartDataService.run`. Für CSV ist der Dateiname der Chart-Name.
+  `datasource` auf `{"id": <datasource_id>, "type": "table"}`, `result_format` und (falls fehlend)
+  `result_type: "full"` und laufen dann durch denselben `ChartDataService.run`. Für CSV ist der
+  Dateiname der Chart-Name. Beim Speichern prüft `ChartService.validate` zusätzlich, dass
+  `query_context.datasource.id` (falls vorhanden) zu `datasource_id` passt.
+- **Abfragen je Request:** `ChartDataService.validate` lehnt mehr als `maxQueriesPerRequest` (100)
+  `queries` mit 400 ab, zusammen mit den übrigen Umschlagfehlern.

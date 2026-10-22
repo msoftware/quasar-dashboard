@@ -198,7 +198,16 @@ quasar-dashboard:
 
 Kopiere die Datei, statt sie aus dem JAR zu referenzieren: Ändert eine neue Version der Bibliothek
 `schema.sql`, würde Flyway sonst über eine geänderte Prüfsumme stolpern. Schema-Änderungen späterer
-Versionen stehen im CHANGELOG und kommen als neue Migration hinzu.
+Versionen stehen im CHANGELOG und kommen als neue Migration hinzu. Die Spalte `version` für das
+optimistische Sperren etwa ergänzt eine bestehende Datenbank so:
+
+```sql
+-- src/main/resources/db/migration/V3__quasar_dashboard_version_columns.sql
+ALTER TABLE qd_chart ADD COLUMN IF NOT EXISTS version BIGINT DEFAULT 1 NOT NULL;
+ALTER TABLE qd_dashboard ADD COLUMN IF NOT EXISTS version BIGINT DEFAULT 1 NOT NULL;
+```
+
+Mit `initialize-schema: always` erledigt das `schema.sql` beim Start selbst.
 
 **Mit Liquibase** gilt dasselbe: Datei kopieren und als `<sqlFile path="…"/>` in einem Changeset
 einbinden, dazu `initialize-schema: never`.
@@ -476,6 +485,10 @@ class SecurityConfiguration {
 }
 ```
 
+Weicht `quasar-dashboard.api-prefix` vom Standard ab, nimm das Präfix aus
+`QuasarDashboardProperties.getApiPrefix()` statt `/api/v1` fest zu schreiben. Die Beispielanwendung
+zeigt das; der Test `CustomApiPrefixTest` prüft es.
+
 ```yaml
 spring:
   security:
@@ -685,9 +698,16 @@ mit Dataset-Rechten, Flyway-Prüfung und Metrik-Check steht in
   registrieren.
 - **Mehrere Instanzen** sind ohne Weiteres möglich. Der Zustand liegt in der Datenbank; Ergebnis-Cache
   und Dataset-Cache sind pro Instanz und laufen über TTL bzw. Neustart aus.
-- **Lastgrenzen:** `row_limit` ist auf 50 000 Zeilen begrenzt. Längere Abfragen stoppt der
-  `statement_timeout` des lesenden Benutzers, die Poolgröße der Analyse-Verbindung begrenzt die
-  Parallelität.
+- **Lastgrenzen:** `row_limit` ist auf 50 000 Zeilen begrenzt (auch ohne Angabe;
+  `query.max-row-limit` senkt das), ein Request trägt höchstens 100 Abfragen. Jede SQL-Anweisung
+  bricht nach `query.timeout` (Standard 30 s) mit 504 ab; ein `statement_timeout` des lesenden
+  Benutzers schützt zusätzlich gegen Zugriffe außerhalb der Bibliothek. Die Poolgröße der
+  Analyse-Verbindung begrenzt die Parallelität.
+- **Fehlermeldungen:** Datenbankfehler erscheinen in der Antwort nur als Referenz, die Details stehen
+  im Log. Lass `expose-database-errors` in Produktion aus.
+- **Gleichzeitiges Bearbeiten:** Charts und Dashboards tragen eine `version`; wer auf einem veralteten
+  Stand speichert, bekommt 409 statt die Änderung eines anderen zu überschreiben
+  ([Kapitel 5.2](05-rest-api.md#gleichzeitiges-bearbeiten-version)).
 - **Zeit:** Lass `quasar-dashboard.fixed-now` in Produktion leer. Die Property fixiert auch
   `changed_on` beim Speichern und ist nur für Demos und Tests gedacht.
 
