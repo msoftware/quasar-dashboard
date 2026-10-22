@@ -185,12 +185,54 @@ export function dateFormatForGrain(grain: TimeGrain | null | undefined): string 
     case 'P1D':
     case 'P1W':
       return '%Y-%m-%d'
+    case 'PT1S':
+      return '%Y-%m-%d %H:%M:%S'
     case null:
     case undefined:
       return 'smart_date'
     default:
       return '%Y-%m-%d %H:%M'
   }
+}
+
+/** Unit order from fine to coarse (time grains and date patterns). */
+const UNIT_RANK = { second: 0, minute: 1, hour: 2, day: 3, month: 4, year: 5 } as const
+
+const GRAIN_UNIT: Record<TimeGrain, keyof typeof UNIT_RANK> = {
+  PT1S: 'second',
+  PT1M: 'minute',
+  PT5M: 'minute',
+  PT15M: 'minute',
+  PT30M: 'minute',
+  PT1H: 'hour',
+  P1D: 'day',
+  P1W: 'day',
+  P1M: 'month',
+  P3M: 'month',
+  P1Y: 'year',
+}
+
+/**
+ * Whether a date pattern cannot tell the periods of a time grain apart (`%b %Y` with days):
+ * several bars or points would get the same label. `smart_date` adapts and never is.
+ */
+export function dateFormatTooCoarse(
+  spec: string | null | undefined,
+  grain: TimeGrain | null | undefined,
+): boolean {
+  if (!spec || spec === 'smart_date' || !grain) return false
+  const finest = /%S/.test(spec)
+    ? 'second'
+    : /%M/.test(spec)
+      ? 'minute'
+      : /%H/.test(spec)
+        ? 'hour'
+        : /%d/.test(spec)
+          ? 'day'
+          : /%[mbB]/.test(spec)
+            ? 'month'
+            : 'year'
+  return UNIT_RANK[finest] > UNIT_RANK[GRAIN_UNIT[grain]]
 }
 
 /** Formats any result value for display (tables, tooltips). */

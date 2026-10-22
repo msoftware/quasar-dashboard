@@ -134,4 +134,45 @@ describe('explore store (U-28)', () => {
     await store.fetchQuery()
     expect(store.queryText).toMatch(/^SELECT/)
   })
+
+  it('a slower earlier init does not replace the chart of a later one', async () => {
+    server.use(
+      http.get('*/api/v1/chart/1', async () => {
+        await delay(200)
+        return undefined
+      }),
+    )
+    const store = useExploreStore()
+    const first = store.init({ chartId: 1 })
+    const second = store.init({ chartId: 2 })
+    expect(await second).toBe(true)
+    expect(await first).toBe(false)
+    expect(store.chart?.id).toBe(2)
+    expect(store.dirty).toBe(false)
+    // no longer initializing: changes count as dirty
+    store.setControl('show_title', false)
+    expect(store.dirty).toBe(true)
+  })
+
+  it('a failing superseded init does not throw; changeDataset supersedes a running init', async () => {
+    server.use(
+      http.get('*/api/v1/chart/1', async () => {
+        await delay(100)
+        return HttpResponse.json({ message: 'gone' }, { status: 404 })
+      }),
+    )
+    const store = useExploreStore()
+    const first = store.init({ chartId: 1 })
+    await store.init({ datasetId: 1 })
+    await expect(first).resolves.toBe(false)
+    expect(store.chart).toBeNull()
+
+    const loading = store.init({ chartId: 2 })
+    await store.changeDataset(2)
+    expect(await loading).toBe(false)
+    expect(store.datasetId).toBe(2)
+    expect(store.chart).toBeNull()
+    store.setControl('show_title', false)
+    expect(store.dirty).toBe(true)
+  })
 })

@@ -26,9 +26,11 @@ export function transformBigNumberProps(
   const result = results[0]
   const label = p.metric ? metricLabel(p.metric) : ''
   const timeColumn = result?.colnames.find((c, i) => result.coltypes[i] === 2) ?? null
+  // the query returns the newest periods first (row_limit keeps the latest); oldest first here
   const points = (result?.data ?? [])
     .map((r) => [r[timeColumn ?? ''], r[label]] as const)
     .filter((pt): pt is readonly [number, number | null] => typeof pt[0] === 'number')
+    .sort((a, b) => a[0] - b[0])
 
   let value: number | null
   let previous: number | null = null

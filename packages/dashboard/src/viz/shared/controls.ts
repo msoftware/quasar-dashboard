@@ -5,6 +5,8 @@ import type {
   ControlOption,
   ControlPanelSection,
 } from '../../types/viz'
+import type { TimeGrain } from '../../types/query'
+import { dateFormatTooCoarse } from '../../utils/format'
 import { isTemporal } from './query'
 
 /** i18n key of a control label (below `qd.`). */
@@ -82,7 +84,15 @@ export function appearanceSection(
     c('color_scheme', 'color_scheme'),
     c('number_format', 'number_format'),
   ]
-  if (opts.dateFormat ?? true) controls.push(c('date_format', 'date_format'))
+  if (opts.dateFormat ?? true)
+    controls.push(
+      c('date_format', 'date_format', {
+        warningWhen: (p) =>
+          dateFormatTooCoarse(p.date_format as string | null, p.time_grain_sqla as TimeGrain | null)
+            ? 'explore.dateFormatTooCoarse'
+            : null,
+      }),
+    )
   if (opts.legend ?? true) {
     controls.push(c('show_legend', 'checkbox'))
     controls.push(

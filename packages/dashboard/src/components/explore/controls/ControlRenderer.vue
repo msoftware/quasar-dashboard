@@ -173,6 +173,15 @@
       {{ description }}
     </div>
     <div
+      v-if="warning"
+      class="qd-control__warning text-caption row no-wrap items-start q-gutter-x-xs"
+      role="status"
+      data-testid="qd-control-warning"
+    >
+      <q-icon name="warning" color="warning" size="16px" aria-hidden="true" />
+      <span>{{ warning }}</span>
+    </div>
+    <div
       v-for="(e, i) in errors"
       :key="i"
       class="qd-control__error text-caption text-negative"
@@ -237,6 +246,11 @@ const description = computed(() =>
   props.control.descriptionKey ? t(`qd.${props.control.descriptionKey}`) : '',
 )
 const descriptionId = `qd-control-desc-${useId()}`
+/** Non-blocking hint (`warningWhen`), e.g. a date format coarser than the time grain. */
+const warning = computed(() => {
+  const key = props.control.warningWhen?.(props.params)
+  return key ? t(`qd.${key}`) : ''
+})
 /** Inputs with floating labels and toggles render their own label. */
 const showLabel = computed(() =>
   [
@@ -299,7 +313,8 @@ const numericColumns = computed(() => [
     margin-top: 2px;
     line-height: 1.3;
   }
-  &__error {
+  &__error,
+  &__warning {
     margin-top: 2px;
   }
 }

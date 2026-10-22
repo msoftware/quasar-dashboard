@@ -746,6 +746,17 @@
               ]
             ],
             "row_limit": 25
+          },
+          {
+            "columns": [],
+            "metrics": [
+              "total_revenue"
+            ],
+            "filters": [],
+            "granularity": "order_date",
+            "time_range": "No filter",
+            "time_grain": null,
+            "row_limit": 1
           }
         ],
         "result_format": "json",
@@ -827,7 +838,7 @@
             "orderby": [
               [
                 "order_date",
-                true
+                false
               ]
             ],
             "row_limit": 10000,

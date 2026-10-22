@@ -379,6 +379,8 @@ const de: MessageSchema = {
       },
       scaleLow: 'niedrig',
       scaleHigh: 'hoch',
+      dateFormatTooCoarse:
+        'Das Format ist gröber als das Zeitraster: Mehrere Werte erhalten dieselbe Beschriftung.',
     },
     dashboard: {
       title: 'Dashboards',
@@ -547,6 +549,7 @@ const de: MessageSchema = {
     },
     errors: {
       generic: 'Etwas ist schiefgelaufen.',
+      unknownVizType: 'Der Diagrammtyp „{type}“ ist in dieser Anwendung nicht registriert.',
       network: 'Netzwerkfehler – der Server ist nicht erreichbar.',
       timeout: 'Die Anfrage hat zu lange gedauert.',
       notFound: 'Das angeforderte Objekt wurde nicht gefunden.',

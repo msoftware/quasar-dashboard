@@ -373,6 +373,8 @@ const en = {
       },
       scaleLow: 'low',
       scaleHigh: 'high',
+      dateFormatTooCoarse:
+        'The format is coarser than the time grain: several values get the same label.',
     },
     dashboard: {
       title: 'Dashboards',
@@ -539,6 +541,7 @@ const en = {
     },
     errors: {
       generic: 'Something went wrong.',
+      unknownVizType: 'The visualization type "{type}" is not registered in this application.',
       network: 'Network error – the server is not reachable.',
       timeout: 'The request timed out.',
       notFound: 'The requested object was not found.',

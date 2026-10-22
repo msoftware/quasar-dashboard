@@ -3,7 +3,12 @@ export { useChartStore } from './charts'
 export { useDashboardStore } from './dashboards'
 export { useExploreStore } from './explore'
 export type { RunStatus, SaveChartOptions } from './explore'
-export { useDashboardViewStore, MAX_PARALLEL_REQUESTS } from './dashboard-view'
+export {
+  useDashboardViewStore,
+  retainDashboardViewStore,
+  releaseDashboardViewStore,
+  MAX_PARALLEL_REQUESTS,
+} from './dashboard-view'
 export type {
   ChartItemState,
   ChartItemStatus,

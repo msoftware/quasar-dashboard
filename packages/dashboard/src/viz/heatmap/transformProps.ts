@@ -1,4 +1,4 @@
-import { metricLabel, type QueryResult } from '../../types/query'
+import { metricLabel, type QueryResult, type ResultValue } from '../../types/query'
 import type { HeatmapParams } from '../../types/viz'
 import { sequentialColors } from '../../utils/colors'
 import { formatNumber } from '../../utils/format'
@@ -11,7 +11,7 @@ import {
   metricFormat,
   type TransformContext,
 } from '../shared/chart-options'
-import { axisLabelColor } from '../shared/xy'
+import { axisLabelColor, compareRawValues } from '../shared/xy'
 
 /** Value per cell: `[xIndex, yIndex, normalized (0..1), raw]`. */
 type Cell = [number, number, number, number]
@@ -29,28 +29,30 @@ export function transformHeatmapProps(
   const label = p.metric ? metricLabel(p.metric) : ''
   const xKey = p.x_axis ?? ''
   const yKey = p.y_axis ?? ''
-  const xs: string[] = []
-  const ys: string[] = []
-  const index = (list: string[], v: string) => {
-    const i = list.indexOf(v)
-    if (i >= 0) return i
-    list.push(v)
-    return list.length - 1
+  // cells with a value; axes keyed by the raw value (equal labels stay separate cells), sorted
+  // naturally, NULL last
+  const rows = (result?.data ?? []).filter((r) => typeof r[label] === 'number')
+  const axis = (key: string) => {
+    const raws = new Map<string, ResultValue>()
+    for (const r of rows) raws.set(JSON.stringify(r[key] ?? null), r[key] ?? null)
+    const sorted = [...raws.entries()].sort(([, a], [, b]) => compareRawValues(a, b, ctx.locale))
+    return {
+      index: new Map(sorted.map(([k], i) => [k, i])),
+      labels: sorted.map(([, v]) => dimensionLabel(v, coltypeOf(result, key), p, ctx.locale)),
+    }
   }
+  const xAxis = axis(xKey)
+  const yAxis = axis(yKey)
+  const xs = xAxis.labels
+  const ys = yAxis.labels
   const raw: Array<[number, number, number]> = []
-  // sorted dimension values for stable axes
-  const rows = [...(result?.data ?? [])].sort(
-    (a, b) =>
-      String(a[xKey]).localeCompare(String(b[xKey])) ||
-      String(a[yKey]).localeCompare(String(b[yKey])),
-  )
   for (const r of rows) {
-    const v = r[label]
-    if (typeof v !== 'number') continue
-    const xi = index(xs, dimensionLabel(r[xKey], coltypeOf(result, xKey), p, ctx.locale))
-    const yi = index(ys, dimensionLabel(r[yKey], coltypeOf(result, yKey), p, ctx.locale))
+    const v = r[label] as number
+    const xi = xAxis.index.get(JSON.stringify(r[xKey] ?? null)) ?? 0
+    const yi = yAxis.index.get(JSON.stringify(r[yKey] ?? null)) ?? 0
     raw.push([xi, yi, v])
   }
+  raw.sort((a, b) => a[0] - b[0] || a[1] - b[1])
   const groupKey = (c: [number, number, number]) =>
     p.normalize_across === 'x' ? c[0] : p.normalize_across === 'y' ? c[1] : 0
   const ranges = new Map<number, { min: number; max: number }>()

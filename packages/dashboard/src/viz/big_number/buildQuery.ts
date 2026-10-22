@@ -5,8 +5,9 @@ import { baseQuery, clean, isTemporal } from '../shared/query'
 import { validateColumn, validateMetric, validateTimeRange } from '../shared/validate'
 
 /**
- * Big Number: with trend `columns = [granularity]`, `time_grain`, `orderby = [[time, true]]`;
- * without trend a single number (no time column).
+ * Big Number: with trend `columns = [granularity]`, `time_grain`, `orderby = [[time, false]]`
+ * (newest first, so `row_limit` keeps the latest periods; the client sorts ascending); without
+ * trend a single number (no time column).
  */
 export function buildBigNumberQuery(p: BigNumberParams, extra: ExtraFormData): QueryObject[] {
   const metrics = p.metric ? [p.metric] : []
@@ -20,7 +21,7 @@ export function buildBigNumberQuery(p: BigNumberParams, extra: ExtraFormData): Q
       metrics,
       ...base,
       time_grain: base.time_grain ?? 'P1D',
-      orderby: [[base.granularity, true] as OrderBy],
+      orderby: [[base.granularity, false] as OrderBy],
       row_limit: p.row_limit,
       is_timeseries: true,
     }),

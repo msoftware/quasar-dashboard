@@ -505,6 +505,14 @@ function chartSeeds(): ChartSeed[] {
           orderby: [['total_revenue', false]],
           row_limit: 25,
         },
+        {
+          columns: [],
+          metrics: ['total_revenue'],
+          filters: [],
+          ...noTime,
+          time_grain: null,
+          row_limit: 1,
+        },
       ],
     },
     {
@@ -530,7 +538,7 @@ function chartSeeds(): ChartSeed[] {
           filters: [],
           ...noTime,
           time_grain: 'P1M',
-          orderby: [['order_date', true]],
+          orderby: [['order_date', false]],
           row_limit: 10000,
           is_timeseries: true,
         },

@@ -1,6 +1,11 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { http, delay } from 'msw'
-import { useDashboardViewStore, MAX_PARALLEL_REQUESTS } from '../../src/stores'
+import {
+  MAX_PARALLEL_REQUESTS,
+  releaseDashboardViewStore,
+  retainDashboardViewStore,
+  useDashboardViewStore,
+} from '../../src/stores'
 import type { NativeFilter, QueryContext } from '../../src/types'
 import { db, server } from '../setup/node'
 import { createTestContext, flush } from './helpers'
@@ -262,5 +267,26 @@ describe('dashboard view store – native filters (U-29, U-30)', () => {
     expect(after).toHaveLength(1)
     expect(after[0]?.force).toBe(true)
     expect(store.lastRefreshed).toBeInstanceOf(Date)
+  })
+})
+
+describe('dashboard view store – lifecycle', () => {
+  it('release frees the store after the last user; a later retain starts empty', async () => {
+    const key = `lifecycle-${++seq}`
+    const a = retainDashboardViewStore(key)
+    const b = retainDashboardViewStore(key)
+    expect(b).toBe(a)
+    await a.load('web-traffic')
+    expect(a.dashboard).not.toBeNull()
+    releaseDashboardViewStore(key)
+    // still used by the second component
+    expect(useDashboardViewStore(key)).toBe(a)
+    expect(a.dashboard).not.toBeNull()
+    releaseDashboardViewStore(key)
+    const fresh = retainDashboardViewStore(key)
+    expect(fresh).not.toBe(a)
+    expect(fresh.dashboard).toBeNull()
+    expect(Object.keys(fresh.chartStates)).toHaveLength(0)
+    releaseDashboardViewStore(key)
   })
 })

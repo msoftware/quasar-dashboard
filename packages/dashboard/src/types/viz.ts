@@ -107,6 +107,8 @@ export interface ControlConfig {
   clearable?: boolean
   /** Visibility depending on the current form state. */
   visibleWhen?: (params: ChartParams, ctx: ControlContext) => boolean
+  /** Non-blocking hint depending on the form state: i18n key (below `qd.`) or `null`. */
+  warningWhen?: (params: ChartParams) => string | null
 }
 
 export interface ControlPanelSection {

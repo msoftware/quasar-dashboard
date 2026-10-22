@@ -222,7 +222,7 @@ import { useI18n } from 'vue-i18n'
 import { useAutoRefresh } from '../../composables/useAutoRefresh'
 import { useDashboardOptions } from '../../composables/useDashboardApi'
 import { useDirtyGuard } from '../../composables/useDirtyGuard'
-import { useDashboardViewStore } from '../../stores/dashboard-view'
+import { releaseDashboardViewStore, retainDashboardViewStore } from '../../stores/dashboard-view'
 import type {
   ChartDashboardItem,
   ChartItemMenuSlotProps,
@@ -284,8 +284,9 @@ const { t } = useI18n()
 const $q = useQuasar()
 const options = useDashboardOptions()
 
-const key = computed(() => String(props.dashboardId ?? props.slug ?? 'none'))
-const store = useDashboardViewStore(key.value)
+// fixed for the component's lifetime; released (and freed) on unmount
+const storeKey = String(props.dashboardId ?? props.slug ?? 'none')
+const store = retainDashboardViewStore(storeKey)
 provide(QD_DASHBOARD_VIEW, store)
 
 const root = ref<HTMLElement | null>(null)
@@ -454,7 +455,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKeydown)
-  store.dispose()
+  releaseDashboardViewStore(storeKey)
 })
 
 watch(() => [props.dashboardId, props.slug], load, { immediate: true })

@@ -112,15 +112,25 @@ const currentParams = computed(() => (controlled.value ? props.params : selfPara
 const currentResults = computed<QueryResult[]>(() =>
   controlled.value ? (props.results ?? []) : data.results.value,
 )
+const plugin = computed(() => getVizPlugin(currentParams.value?.viz_type))
+/** Viz type of the params that is not registered (e.g. a host's own type missing in this app). */
+const unknownType = computed(() =>
+  currentParams.value?.viz_type && !plugin.value ? currentParams.value.viz_type : null,
+)
 const currentStatus = computed<RendererStatus>(() => {
-  if (chartError.value) return 'error'
+  if (chartError.value || unknownType.value) return 'error'
   if (controlled.value) return props.status
   return data.status.value
 })
 const currentError = computed(
-  () => chartError.value ?? (controlled.value ? props.error : data.error.value),
+  () =>
+    chartError.value ??
+    (unknownType.value
+      ? new Error(t('qd.errors.unknownVizType', { type: unknownType.value }))
+      : controlled.value
+        ? props.error
+        : data.error.value),
 )
-const plugin = computed(() => getVizPlugin(currentParams.value?.viz_type))
 const isEmpty = computed(
   () =>
     currentStatus.value !== 'loading' &&

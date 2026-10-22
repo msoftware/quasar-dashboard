@@ -115,12 +115,22 @@ export const useExploreStore = defineStore('qd-explore', () => {
     lastRunParams.value = null
   }
 
-  /** Initializes the builder for a saved chart or a fresh chart on a dataset. */
+  /**
+   * Sequence of `init` / `changeDataset` calls: only the latest one may change the state, so a slow
+   * earlier load cannot replace the chart the route now shows (and "overwrite" the wrong chart).
+   */
+  let loadSeq = 0
+
+  /**
+   * Initializes the builder for a saved chart or a fresh chart on a dataset. Resolves `false` when a
+   * later `init` / `changeDataset` superseded this one (the state then belongs to the later call).
+   */
   async function init(target: {
     chartId?: Id | null
     datasetId?: Id | null
     vizType?: VizType
-  }): Promise<void> {
+  }): Promise<boolean> {
+    const seq = ++loadSeq
     initializing.value = true
     resetResults()
     resetControls.value = []
@@ -128,6 +138,7 @@ export const useExploreStore = defineStore('qd-explore', () => {
       if (target.chartId) {
         const c = await charts.fetchOne(target.chartId, { force: true })
         await datasets.fetchOne(c.datasource_id)
+        if (seq !== loadSeq) return false
         chart.value = c
         datasetId.value = c.datasource_id
         const p = getVizPlugin(c.viz_type)
@@ -138,8 +149,9 @@ export const useExploreStore = defineStore('qd-explore', () => {
         } as ChartParams
         sliceName.value = c.slice_name
       } else {
-        chart.value = null
         const ds = target.datasetId ? await datasets.fetchOne(target.datasetId) : null
+        if (seq !== loadSeq) return false
+        chart.value = null
         datasetId.value = ds?.id ?? null
         const p = getVizPlugin(target.vizType ?? DEFAULT_VIZ)
         params.value = p ? initialParams(p, ds) : { viz_type: DEFAULT_VIZ, datasource: '' }
@@ -149,8 +161,13 @@ export const useExploreStore = defineStore('qd-explore', () => {
       }
       savedParams.value = chart.value ? clone(params.value) : null
       savedSliceName.value = sliceName.value
+      return true
+    } catch (e) {
+      // errors of a superseded load are irrelevant
+      if (seq === loadSeq) throw e
+      return false
     } finally {
-      initializing.value = false
+      if (seq === loadSeq) initializing.value = false
     }
   }
 
@@ -167,7 +184,15 @@ export const useExploreStore = defineStore('qd-explore', () => {
 
   /** Switches the dataset, resetting incompatible controls (FR-EX-1). Returns the reset control names. */
   async function changeDataset(id: Id): Promise<string[]> {
-    const ds = await datasets.fetchOne(id)
+    const seq = ++loadSeq
+    let ds: Dataset
+    try {
+      ds = await datasets.fetchOne(id)
+    } finally {
+      // a superseded `init` leaves `initializing` to the latest call
+      if (seq === loadSeq) initializing.value = false
+    }
+    if (seq !== loadSeq) return []
     datasetId.value = id
     const p = plugin.value
     if (!p) return []

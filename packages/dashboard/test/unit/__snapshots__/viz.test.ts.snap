@@ -15,7 +15,7 @@ exports[`big number (U-15/16) > buildQuery – with and without trend 1`] = `
     "orderby": [
       [
         "order_date",
-        true,
+        false,
       ],
     ],
     "row_limit": 10000,

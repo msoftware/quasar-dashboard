@@ -5,6 +5,7 @@ import {
   type OrderBy,
   type QueryObject,
   type QueryResult,
+  type ResultValue,
 } from '../../types/query'
 import type {
   ControlConfig,
@@ -145,6 +146,15 @@ export function compareLabels(a: string, b: string, locale: string): number {
   return a.localeCompare(b, locale, { numeric: true })
 }
 
+/** Order of raw dimension values: numbers numerically, text naturally, NULL last. */
+export function compareRawValues(a: ResultValue, b: ResultValue, locale: string): number {
+  if (a === b) return 0
+  if (a === null) return 1
+  if (b === null) return -1
+  if (typeof a === 'number' && typeof b === 'number') return a - b
+  return String(a).localeCompare(String(b), locale, { numeric: true })
+}
+
 /** Pivots `[x, series?] × metrics` rows into categories and series (client side, FR-VIZ-BAR). */
 export function pivotXY(
   p: XYParams,
@@ -163,12 +173,14 @@ export function pivotXY(
   const sortKey = new Map<string, { value: string; metric: number }>()
   const metricOf = new Map<string, string>()
   for (const row of result.data) {
-    const cat = dimensionLabel(row[x], xType, p, ctx.locale)
-    let ci = catIndex.get(cat)
+    // categories are keyed by the raw value: two timestamps with the same label (date format
+    // coarser than the time grain) stay separate instead of overwriting each other
+    const key = JSON.stringify(row[x] ?? null)
+    let ci = catIndex.get(key)
     if (ci === undefined) {
       ci = categories.length
-      catIndex.set(cat, ci)
-      categories.push(cat)
+      catIndex.set(key, ci)
+      categories.push(dimensionLabel(row[x], xType, p, ctx.locale))
     }
     for (const [metricIndex, label] of labels.entries()) {
       const seriesValue = p.series

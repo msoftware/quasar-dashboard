@@ -1,5 +1,5 @@
 <template>
-  <div class="qd-chart-builder column no-wrap" data-testid="qd-chart-builder">
+  <div ref="root" class="qd-chart-builder column no-wrap" data-testid="qd-chart-builder">
     <!-- header -->
     <div class="qd-chart-builder__header row items-center q-gutter-sm q-pb-sm">
       <q-input
@@ -194,12 +194,12 @@ const saving = ref(false)
 
 async function initialize(): Promise<void> {
   try {
-    await store.init({
+    const current = await store.init({
       chartId: props.chartId,
       datasetId: props.datasetId,
       ...(props.vizType && { vizType: props.vizType }),
     })
-    if (store.canRun && props.chartId) await store.run()
+    if (current && store.canRun && props.chartId) await store.run()
   } catch (e) {
     $q.notify({ type: 'negative', message: errorMessage(e, t) })
   }
@@ -219,10 +219,13 @@ async function changeDataset(id: Id): Promise<void> {
 
 async function save(req: SaveChartRequest): Promise<void> {
   saving.value = true
+  // a dashboard created for this save is removed again if the chart cannot be saved
+  let created: Id | null = null
   try {
     let dashboardId = req.dashboardId
     if (req.newDashboardTitle) {
-      dashboardId = (await dashboards.create({ dashboard_title: req.newDashboardTitle })).id
+      created = (await dashboards.create({ dashboard_title: req.newDashboardTitle })).id
+      dashboardId = created
     }
     const chart = await store.save({
       asNew: req.asNew,
@@ -234,6 +237,7 @@ async function save(req: SaveChartRequest): Promise<void> {
     $q.notify({ type: 'positive', message: t('qd.explore.save.saved', { name: chart.slice_name }) })
     emit('saved', chart)
   } catch (e) {
+    if (created !== null) await dashboards.remove(created).catch(() => undefined)
     $q.notify({
       type: 'negative',
       message: t('qd.errors.saveFailed', { message: errorMessage(e, t) }),
@@ -259,9 +263,20 @@ async function exportCsv(): Promise<void> {
   }
 }
 
-/** Ctrl+Enter runs the query (FR-EX-8); captured before inputs (e.g. QSelect) handle Enter. */
+const root = ref<HTMLElement | null>(null)
+
+/**
+ * Ctrl+Enter runs the query (FR-EX-8); captured before inputs (e.g. QSelect) handle Enter. Only
+ * inside the builder (or without focus): dialogs and the host app's own inputs keep the key.
+ */
 function onKeydown(e: KeyboardEvent): void {
-  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+  const target = e.target instanceof Node ? e.target : null
+  const inBuilder =
+    !target ||
+    target === document.body ||
+    target === document.documentElement ||
+    Boolean(root.value?.contains(target))
+  if (inBuilder && (e.ctrlKey || e.metaKey) && e.key === 'Enter') {
     e.preventDefault()
     e.stopPropagation()
     void store.run()

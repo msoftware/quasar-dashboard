@@ -1,5 +1,5 @@
 import { clone } from '../utils/clone'
-import { defineStore } from 'pinia'
+import { defineStore, getActivePinia } from 'pinia'
 import { computed, reactive, ref, shallowRef } from 'vue'
 import { toApiError, type ApiError } from '../api'
 import { useDashboardApi } from '../composables/useDashboardApi'
@@ -204,7 +204,7 @@ function createDashboardViewStore(key: string) {
       loading.value = true
       loadError.value = null
       abortAll()
-      // The store outlives the component (route changes): start from scratch, so the items of a
+      // The store can outlive a load (other dashboard id, a host holding the store): start from scratch, so the items of a
       // previous visit unmount and register for lazy loading again once the dashboard is published.
       discardEdit()
       dashboard.value = null
@@ -304,7 +304,9 @@ function createDashboardViewStore(key: string) {
       }
       const context = queryContextFor(itemId, { force })
       if (!context) {
+        // only for an unregistered viz type; the renderer explains it (`qd.errors.unknownVizType`)
         state.status = 'error'
+        state.error = null
         return
       }
       controllers.get(itemId)?.abort()
@@ -701,3 +703,35 @@ export function useDashboardViewStore(key: Id | string) {
 }
 
 export type DashboardViewStore = ReturnType<typeof useDashboardViewStore>
+
+/** Mounted components per store key (`retain` / `release`). */
+const users = new Map<string, number>()
+
+/**
+ * Store of a mounted dashboard component. `releaseDashboardViewStore` after the last user disposes
+ * it, so the results of visited dashboards do not stay in memory for the whole session.
+ */
+export function retainDashboardViewStore(key: Id | string): DashboardViewStore {
+  const k = String(key)
+  users.set(k, (users.get(k) ?? 0) + 1)
+  return useDashboardViewStore(k)
+}
+
+/** Counterpart of `retainDashboardViewStore`: aborts requests and frees the store's state. */
+export function releaseDashboardViewStore(key: Id | string): void {
+  const k = String(key)
+  const n = (users.get(k) ?? 1) - 1
+  if (n > 0) {
+    users.set(k, n)
+    return
+  }
+  users.delete(k)
+  const def = definitions.get(k)
+  if (!def) return
+  const store = def()
+  store.dispose()
+  store.$dispose()
+  const pinia = getActivePinia()
+  if (pinia) delete pinia.state.value[store.$id]
+  definitions.delete(k)
+}

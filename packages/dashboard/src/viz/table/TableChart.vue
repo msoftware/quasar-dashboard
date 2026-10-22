@@ -39,9 +39,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, inject, ref, shallowRef, watch } from 'vue'
+import { computed, inject, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import type { QTableProps } from 'quasar'
+import { useQuasar, type QTableProps } from 'quasar'
+import { isAbortError } from '../../api'
+import { errorMessage } from '../../components/common/error-message'
 import { useDashboardApi } from '../../composables/useDashboardApi'
 import { useVizContext } from '../../composables/useVizContext'
 import { QD_VIZ_EXTRA } from '../../keys'
@@ -70,6 +72,7 @@ const props = defineProps<{
   dataset?: Dataset | null
 }>()
 const { t } = useI18n()
+const $q = useQuasar()
 const { context } = useVizContext(() => props.dataset)
 const api = useDashboardApi()
 const extra = inject(QD_VIZ_EXTRA, ref({ filters: [] }))
@@ -86,10 +89,28 @@ const vm = computed(() => {
 const rows = computed(() => vm.value.rows.map((r, i) => ({ __idx: i, ...r })))
 const virtual = computed(() => !vm.value.serverPagination && rows.value.length >= 500)
 
+/** Query context of the table (the first query is the paged one). */
+function pageQuery() {
+  const plugin = getVizPlugin('table')
+  return plugin ? buildQueryContext(plugin, props.params, extra.value) : null
+}
+/** Identifies query and page size across refreshes. */
+const queryKey = () => JSON.stringify([props.params.page_length, pageQuery()?.queries[0] ?? null])
+let lastQueryKey = queryKey()
+
 const pagination = ref<Pagination>({ page: 1, rowsPerPage: props.params.page_length ?? 25 })
 watch(
   () => [props.params.page_length, props.results] as const,
   () => {
+    const key = queryKey()
+    const refresh = key === lastQueryKey
+    lastQueryKey = key
+    // a refresh of the same query (auto refresh, "refresh now") reloads the current page
+    if (refresh && vm.value.serverPagination && serverPage.value > 1) {
+      void loadPage(serverPage.value, true)
+      return
+    }
+    pageController?.abort()
     serverPage.value = 1
     serverRows.value = null
     pagination.value = {
@@ -151,32 +172,58 @@ function paginationLabel(first: number, last: number, total: number): string {
 }
 
 /** Server side paging: loads `page_length + 1` rows at the requested offset. */
-async function onRequest(req: { pagination: Pagination }): Promise<void> {
-  if (!vm.value.serverPagination) return
-  const plugin = getVizPlugin('table')
-  if (!plugin) return
-  const page = req.pagination.page
-  const context = buildQueryContext(plugin, props.params, extra.value)
-  const first = context.queries[0]
-  if (!first) return
+function onRequest(req: { pagination: Pagination }): Promise<void> {
+  return vm.value.serverPagination ? loadPage(req.pagination.page) : Promise.resolve()
+}
+
+/** Request of the page being loaded; a newer request aborts it (fast paging). */
+let pageController: AbortController | null = null
+
+async function loadPage(page: number, refresh = false): Promise<void> {
+  const context = pageQuery()
+  const first = context?.queries[0]
+  if (!context || !first) return
+  pageController?.abort()
+  const controller = new AbortController()
+  pageController = controller
   pageLoading.value = true
   try {
-    const res = await api.chartData.query({
-      ...context,
-      queries: [
-        {
-          ...first,
-          row_offset: (page - 1) * props.params.page_length,
-          row_limit: props.params.page_length + 1,
-        },
-      ],
-    })
-    serverPage.value = page
-    serverRows.value = res.result[0] ?? null
+    const res = await api.chartData.query(
+      {
+        ...context,
+        ...(refresh && { force: true }),
+        queries: [
+          {
+            ...first,
+            row_offset: (page - 1) * props.params.page_length,
+            row_limit: props.params.page_length + 1,
+          },
+        ],
+      },
+      controller.signal,
+    )
+    if (pageController !== controller) return
+    const result = res.result[0] ?? null
+    // after a refresh the page may no longer exist: back to the first page
+    if (refresh && page > 1 && !result?.data.length) {
+      serverPage.value = 1
+      serverRows.value = null
+    } else {
+      serverPage.value = page
+      serverRows.value = result
+    }
+  } catch (e) {
+    if (pageController !== controller || isAbortError(e)) return
+    $q.notify({ type: 'negative', message: errorMessage(e, t) })
   } finally {
-    pageLoading.value = false
+    if (pageController === controller) {
+      pageController = null
+      pageLoading.value = false
+    }
   }
 }
+
+onBeforeUnmount(() => pageController?.abort())
 </script>
 
 <style lang="scss">

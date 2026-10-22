@@ -3,7 +3,9 @@ import { useQuasar } from 'quasar'
 import { useI18n } from 'vue-i18n'
 import { QD_TEST_MODE } from '../keys'
 import type { Dataset } from '../types/domain'
-import type { MetricMeta, TransformContext } from '../viz/shared/chart-options'
+import { metricMetaOf, type TransformContext } from '../viz/shared/chart-options'
+
+export { metricMetaOf }
 
 /** Reactive `TransformContext` for viz components (locale, dark mode, animations, labels). */
 export interface VizContext {
@@ -11,16 +13,6 @@ export interface VizContext {
   testMode: boolean
   /** Translation; `plural` selects the plural form (vue-i18n `a | b | c`). */
   t: (key: string, values?: Record<string, unknown>, plural?: number) => string
-}
-
-/** Verbose names and d3formats of the dataset's saved metrics. */
-export function metricMetaOf(dataset: Dataset | null | undefined): MetricMeta {
-  return Object.fromEntries(
-    (dataset?.metrics ?? []).map((m) => [
-      m.metric_name,
-      { label: m.verbose_name || m.metric_name, format: m.d3format || null },
-    ]),
-  )
 }
 
 export function useVizContext(dataset?: MaybeRefOrGetter<Dataset | null | undefined>): VizContext {

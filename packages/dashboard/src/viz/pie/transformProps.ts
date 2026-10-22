@@ -1,4 +1,4 @@
-import { metricLabel, type QueryResult } from '../../types/query'
+import { MAX_ROW_LIMIT, metricLabel, type QueryResult } from '../../types/query'
 import type { PieParams } from '../../types/viz'
 import { formatNumber } from '../../utils/format'
 import { escapeHtml } from '../../utils/html'
@@ -6,13 +6,18 @@ import {
   baseOption,
   coltypeOf,
   dimensionLabel,
+  isAdditiveMetric,
   legendOption,
   metricDisplayName,
   metricFormat,
   type TransformContext,
 } from '../shared/chart-options'
 
-/** ECharts option; slices from rank `others_threshold` on are merged into "Others". */
+/**
+ * ECharts option; slices from rank `others_threshold` on are merged into "Others". If `row_limit`
+ * cut off slices and the metric is additive, "Others" also holds the rest up to the grand total
+ * (second query), so it and the percentages refer to the whole.
+ */
 export function transformPieProps(
   p: PieParams,
   results: QueryResult[],
@@ -23,17 +28,29 @@ export function transformPieProps(
   const result = results[0]
   const label = p.metric ? metricLabel(p.metric) : ''
   const dim = p.groupby ?? ''
-  let data = (result?.data ?? []).map((r) => ({
+  const rows = result?.data ?? []
+  let data = rows.map((r) => ({
     name: dimensionLabel(r[dim], coltypeOf(result, dim), p, ctx.locale),
     value: typeof r[label] === 'number' ? (r[label] as number) : 0,
   }))
+  const sum = (items: Array<{ value: number }>) => items.reduce((s, d) => s + d.value, 0)
+  // slices cut off by row_limit: the rest up to the grand total (additive metrics only); tiny
+  // differences are floating point noise of the subtraction
+  const grandTotal = results[1]?.data[0]?.[label]
+  const truncated = rows.length >= (p.row_limit || MAX_ROW_LIMIT)
+  const missing =
+    truncated && typeof grandTotal === 'number' && isAdditiveMetric(p.metric, ctx)
+      ? grandTotal - sum(data)
+      : 0
+  const hidden = missing > 1e-9 * Math.max(1, Math.abs(grandTotal as number)) ? missing : 0
   const n = p.others_threshold
-  if (n > 0 && data.length > n) {
-    const rest = data.slice(n - 1)
+  if (n > 0 && data.length + (hidden ? 1 : 0) > n) {
     data = [
       ...data.slice(0, n - 1),
-      { name: ctx.labels.others, value: rest.reduce((s, d) => s + d.value, 0) },
+      { name: ctx.labels.others, value: sum(data.slice(n - 1)) + hidden },
     ]
+  } else if (hidden) {
+    data = [...data, { name: ctx.labels.others, value: hidden }]
   }
   const total = data.reduce((s, d) => s + d.value, 0)
   const spec = metricFormat(label, p.number_format, ctx)

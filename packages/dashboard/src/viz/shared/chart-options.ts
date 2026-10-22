@@ -1,11 +1,17 @@
-import type { GenericDataType } from '../../types/domain'
-import type { QueryResult, ResultValue } from '../../types/query'
+import type { Dataset, GenericDataType } from '../../types/domain'
+import type { Metric, QueryResult, ResultValue } from '../../types/query'
 import type { CommonParams } from '../../types/viz'
 import { categoricalColors } from '../../utils/colors'
 import { dateFormatForGrain, formatDate, formatNumber, NULL_LABEL } from '../../utils/format'
 
-/** Display name and number format of the dataset's saved metrics, by metric name. */
-export type MetricMeta = Record<string, { label: string; format: string | null }>
+/**
+ * Display name and number format of the dataset's saved metrics, by metric name; `additive` when
+ * the expression is a plain `SUM(…)` or `COUNT(…)` (parts add up to the whole).
+ */
+export type MetricMeta = Record<
+  string,
+  { label: string; format: string | null; additive?: boolean }
+>
 
 /** Context passed to every `transformProps` (locale, dark mode, translated labels). */
 export interface TransformContext {
@@ -16,6 +22,36 @@ export interface TransformContext {
   labels: { others: string; total: string; subtotal: string; low: string; high: string }
   /** Saved metrics of the chart's dataset (verbose name, d3format). */
   metrics?: MetricMeta
+}
+
+/** A single `SUM(…)` / `COUNT(…)` call (not `COUNT(DISTINCT …)`), e.g. `SUM(amount)`, `COUNT(*)`. */
+const ADDITIVE_EXPRESSION = /^\s*(?:sum|count)\s*\(\s*(?!distinct\b)[^()]*\)\s*$/i
+
+/** Verbose names, d3formats and additivity of the dataset's saved metrics. */
+export function metricMetaOf(dataset: Dataset | null | undefined): MetricMeta {
+  return Object.fromEntries(
+    (dataset?.metrics ?? []).map((m) => [
+      m.metric_name,
+      {
+        label: m.verbose_name || m.metric_name,
+        format: m.d3format || null,
+        additive: ADDITIVE_EXPRESSION.test(m.expression),
+      },
+    ]),
+  )
+}
+
+/**
+ * Whether the values of a metric over disjoint groups add up to its value over all of them
+ * (`SUM`, `COUNT`; not `AVG`, `COUNT_DISTINCT`, `MIN`, `MAX`). Saved metrics via `MetricMeta`.
+ */
+export function isAdditiveMetric(
+  metric: Metric | null | undefined,
+  ctx: TransformContext,
+): boolean {
+  if (!metric) return false
+  if (typeof metric === 'string') return ctx.metrics?.[metric]?.additive === true
+  return metric.aggregate === 'SUM' || metric.aggregate === 'COUNT'
 }
 
 /** Display name of a metric column: verbose name of a saved metric, otherwise its label. */
