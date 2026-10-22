@@ -77,8 +77,12 @@ export const useDashboardStore = defineStore('qd-dashboards', () => {
     return remember((await api.dashboards.update(id, patch)).result)
   }
 
-  async function updateFilters(id: Id, filters: NativeFilter[]): Promise<Dashboard> {
-    return remember((await api.dashboards.updateFilters(id, filters)).result)
+  async function updateFilters(
+    id: Id,
+    filters: NativeFilter[],
+    version?: number,
+  ): Promise<Dashboard> {
+    return remember((await api.dashboards.updateFilters(id, filters, version)).result)
   }
 
   async function remove(id: Id): Promise<void> {

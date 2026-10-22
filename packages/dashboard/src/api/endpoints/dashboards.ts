@@ -22,9 +22,11 @@ export function dashboardsApi(client: ApiClient) {
     create: (body: DashboardCreate) => client.post<SingleResponse<Dashboard>>('/dashboard/', body),
     update: (id: Id, body: Partial<DashboardCreate>) =>
       client.put<SingleResponse<Dashboard>>(`/dashboard/${id}`, body),
-    updateFilters: (id: Id, filters: NativeFilter[]) =>
+    /** `version`: optimistic locking, 409 if the dashboard changed meanwhile (optional). */
+    updateFilters: (id: Id, filters: NativeFilter[], version?: number) =>
       client.put<SingleResponse<Dashboard>>(`/dashboard/${id}/filters`, {
         native_filter_configuration: filters,
+        ...(version !== undefined && { version }),
       }),
     remove: (id: Id) => client.delete<{ message: string }>(`/dashboard/${id}`),
   }

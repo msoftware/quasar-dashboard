@@ -8,7 +8,10 @@ export interface QuasarDashboardOptions {
   baseUrl: string
   /** default `'/api/v1'` */
   apiPrefix?: string
-  /** Injectable fetch (tests). */
+  /**
+   * Own `fetch`, e.g. to add a renewable access token per request (see the developer guide,
+   * chapter 3.2) or to stub requests in tests. `headers` only suits keys that never expire.
+   */
   fetch?: typeof fetch
   /** Optional static headers (no auth logic). */
   headers?: Record<string, string>

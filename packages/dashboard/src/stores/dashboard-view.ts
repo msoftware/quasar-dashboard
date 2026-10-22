@@ -405,11 +405,15 @@ function createDashboardViewStore(key: string) {
     /** Stores the native filter configuration (`PUT /dashboard/{id}/filters`). */
     async function saveFilters(filters: NativeFilter[]): Promise<void> {
       if (!dashboard.value) return
-      const updated = (await api.dashboards.updateFilters(dashboard.value.id, filters)).result
+      const updated = (
+        await api.dashboards.updateFilters(dashboard.value.id, filters, dashboard.value.version)
+      ).result
+      // keep the new version: a later "Save" of the edit mode is based on it
       dashboard.value = {
         ...dashboard.value,
         json_metadata: updated.json_metadata,
         changed_on: updated.changed_on,
+        version: updated.version,
       }
       if (draftMetadata.value)
         draftMetadata.value = {
@@ -600,6 +604,8 @@ function createDashboardViewStore(key: string) {
           ...draftProperties.value,
           position_json: draftPosition.value,
           json_metadata: draftMetadata.value,
+          // optimistic locking: 409 instead of silently overwriting someone else's changes
+          version: dashboard.value.version,
         }
         const saved = (await api.dashboards.update(dashboard.value.id, body)).result
         dashboard.value = { ...saved, position_json: normalizePosition(saved.position_json) }

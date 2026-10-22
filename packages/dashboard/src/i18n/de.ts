@@ -553,6 +553,8 @@ const de: MessageSchema = {
       server: 'Serverfehler ({status}).',
       validation: 'Die Anfrage ist ungültig: {message}',
       conflict: 'Ein Dashboard mit diesem Slug existiert bereits.',
+      staleVersion:
+        'Jemand anderes hat inzwischen gespeichert. Laden Sie die Seite neu und übernehmen Sie Ihre Änderungen erneut.',
       loadFailed: 'Daten konnten nicht geladen werden.',
       saveFailed: 'Speichern fehlgeschlagen: {message}',
       deleteFailed: 'Löschen fehlgeschlagen: {message}',

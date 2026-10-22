@@ -545,6 +545,8 @@ const en = {
       server: 'Server error ({status}).',
       validation: 'The request is invalid: {message}',
       conflict: 'A dashboard with this slug already exists.',
+      staleVersion:
+        'Someone else changed this in the meantime. Reload the page and apply your changes again.',
       loadFailed: 'Could not load data.',
       saveFailed: 'Saving failed: {message}',
       deleteFailed: 'Deleting failed: {message}',

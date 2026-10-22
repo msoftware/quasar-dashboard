@@ -75,6 +75,11 @@ export interface Chart {
   query_context: QueryContext | null
   cache_timeout: number | null
   changed_on: string
+  /**
+   * Increases with every change. Send it back with `PUT` to detect concurrent changes: a different
+   * value is answered with 409 (optimistic locking).
+   */
+  version: number
   dashboards: Id[]
 }
 
@@ -157,6 +162,8 @@ export interface Dashboard {
   json_metadata: DashboardMetadata
   charts: Id[]
   changed_on: string
+  /** Increases with every change, see {@link Chart.version}. */
+  version: number
 }
 
 /** Props of the `item-menu` slot of `QdDashboard` (own entries in a chart item's menu). */

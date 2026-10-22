@@ -19,7 +19,10 @@ export interface ApiClientOptions {
   baseUrl: string
   /** default `/api/v1` */
   apiPrefix?: string
-  /** Injectable fetch (tests). Resolved at request time, so request interception installed later still applies. */
+  /**
+   * Own `fetch` (auth with token renewal, tests). Resolved at request time, so request interception
+   * installed later still applies.
+   */
   fetch?: typeof fetch
   /** Static headers (no auth logic). */
   headers?: Record<string, string>

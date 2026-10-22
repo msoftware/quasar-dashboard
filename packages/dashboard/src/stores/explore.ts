@@ -275,7 +275,8 @@ export const useExploreStore = defineStore('qd-explore', () => {
     }
     const saved =
       !opts.asNew && chart.value
-        ? await charts.update(chart.value.id, payload)
+        ? // optimistic locking: 409 if someone else saved the chart meanwhile
+          await charts.update(chart.value.id, { ...payload, version: chart.value.version })
         : await charts.create(payload)
     chart.value = saved
     sliceName.value = saved.slice_name

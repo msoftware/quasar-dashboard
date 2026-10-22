@@ -62,6 +62,8 @@ export interface ChartCreate {
   params: ChartParams
   query_context?: QueryContext | null
   dashboards?: Id[]
+  /** `PUT` only: the version the change is based on; 409 if the chart changed meanwhile. */
+  version?: number
 }
 
 export interface DashboardCreate {
@@ -72,4 +74,6 @@ export interface DashboardCreate {
   css?: string | null
   position_json?: DashboardPosition
   json_metadata?: Partial<DashboardMetadata>
+  /** `PUT` only: the version the change is based on; 409 if the dashboard changed meanwhile. */
+  version?: number
 }
