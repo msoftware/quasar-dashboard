@@ -9,7 +9,7 @@ quellen:
   - docs/DECISIONS.md (ADR-012, ADR-014, ADR-017, ADR-024)
   - packages/dashboard/src/types/viz.ts
   - packages/dashboard/src/viz
-aktualisiert: 2026-10-21
+aktualisiert: 2026-10-22
 tags: [frontend, viz, erweiterung]
 ---
 
@@ -76,15 +76,15 @@ flowchart LR
 
 ## Die acht eingebauten Typen
 
-| Typ           | Abfragen                                                                                                        | Besonderheiten                                                                                                        |
-| ------------- | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `table`       | aggregiert (`groupby` + `metrics`) oder roh; optional Summenzeile als zweite Abfrage ohne Gruppierung (ADR-014) | Server-Paginierung mit `page_length + 1` Zeilen (ADR-013), virtuelles Scrollen ab 500 Zeilen, bedingte Formatierung   |
-| `big_number`  | mit Trend: Zeitreihe nach Zeitspalte und Raster; ohne: eine Zahl                                                | letzter Wert, Veränderung ggü. `compare_lag` Perioden, Sparkline                                                      |
-| `bar`, `line` | `columns = [x_axis, series?]`, Series-Limit                                                                     | gemeinsame Logik in `viz/shared/xy.ts`, Stapel und 100 %-Stapel, Serienname „Wert · Metrik“                           |
-| `pie`         | eine Dimension, eine Metrik, sortiert                                                                           | Donut, Rose, „Sonstige“ ab Rang N; seitliche Legende wandert unter 760 px (mit Beschriftungen) bzw. 480 px nach unten |
-| `scatter`     | `columns = [entity, series?]`, Metriken x, y und optional Größe                                                 | Symbolgröße linear, Log-Achsen                                                                                        |
-| `heatmap`     | `columns = [x_axis, y_axis]`, eine Metrik                                                                       | Farben aus auf 0..1 normierten Werten (ganz, je Zeile, je Spalte)                                                     |
-| `pivot_table` | eine Abfrage je Gruppierungsstufe: Zellen, Zeilen-, Spalten-, Gesamtsummen, Zwischensummen                      | Summen kommen aus dem Backend und stimmen auch für `AVG`/`COUNT_DISTINCT` (ADR-017); CSV exportiert die Zellen        |
+| Typ           | Abfragen                                                                                                        | Besonderheiten                                                                                                                                                         |
+| ------------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `table`       | aggregiert (`groupby` + `metrics`) oder roh; optional Summenzeile als zweite Abfrage ohne Gruppierung (ADR-014) | Server-Paginierung mit `page_length + 1` Zeilen (ADR-013), virtuelles Scrollen ab 500 Zeilen, bedingte Formatierung                                                    |
+| `big_number`  | mit Trend: Zeitreihe nach Zeitspalte und Raster, neueste zuerst; ohne: eine Zahl                                | letzter Wert (Client sortiert aufsteigend), Veränderung ggü. `compare_lag` Perioden, Sparkline                                                                         |
+| `bar`, `line` | `columns = [x_axis, series?]`, Series-Limit                                                                     | gemeinsame Logik in `viz/shared/xy.ts`, Stapel und 100 %-Stapel, Serienname „Wert · Metrik“                                                                            |
+| `pie`         | eine Dimension, eine Metrik, sortiert; zweite Abfrage mit der Gesamtsumme                                       | Donut, Rose, „Sonstige“ ab Rang N und für abgeschnittene Stücke additiver Metriken; seitliche Legende wandert unter 760 px (mit Beschriftungen) bzw. 480 px nach unten |
+| `scatter`     | `columns = [entity, series?]`, Metriken x, y und optional Größe                                                 | Symbolgröße linear, Log-Achsen                                                                                                                                         |
+| `heatmap`     | `columns = [x_axis, y_axis]`, eine Metrik                                                                       | Farben aus auf 0..1 normierten Werten (ganz, je Zeile, je Spalte); Achsen nach Rohwert sortiert                                                                        |
+| `pivot_table` | eine Abfrage je Gruppierungsstufe: Zellen, Zeilen-, Spalten-, Gesamtsummen, Zwischensummen                      | Summen kommen aus dem Backend und stimmen auch für `AVG`/`COUNT_DISTINCT` (ADR-017); CSV exportiert die Zellen                                                         |
 
 Alle teilen die gemeinsamen Parameter (`adhoc_filters`, Zeitspalte, Zeitbereich, Zeitraster,
 `row_limit` mit Standard 10 000, Titel, Farbschema `qdDefault`/`qdPastel`/`qdVivid`/`qdEarth`/`qdMono`,
@@ -103,6 +103,10 @@ eine Kachel im [Dashboard-Layout](dashboard-layout.md).
 
 - `buildQuery`, `validate` und `transformProps` bleiben rein: keine Seiteneffekte, kein `Date.now()`.
 - Native Filter respektieren, also immer über `baseQuery(p, extra)` bzw. eine Nachbildung davon.
+- Kategorien nach dem **Rohwert** bilden, nicht nach der formatierten Beschriftung: Ein grobes
+  Datumsformat macht sonst aus mehreren Perioden eine
+  ([Code-Review 2026-10](../analysen/code-review-2026-10.md)). Hinweise ohne Sperre gehören in
+  `warningWhen` des Controls.
 - Datenwerte in ECharts-Tooltips mit `escapeHtml()` escapen, weil ECharts Formatter-Ausgabe als HTML
   rendert (ADR-017).
 - Keine Texte im Code; Metrik-Namen über `metricDisplayName`, `NULL` als `∅` und ans Ende sortiert,

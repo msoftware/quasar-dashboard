@@ -235,3 +235,16 @@ Maximum, Abfragen je Request, Sicherheit), [Ergebnis-Cache](konzepte/ergebnis-ca
 Keine neuen Widersprüche: Die Handbücher wurden im selben Zug angepasst. Die Quellseiten zu Kapitel 6,
 11, 13 und zur REST-Referenz beschreiben den Stand vor dem Review; ihre Aussagen zu `row_limit` und
 Fehlermeldungen gelten nur noch eingeschränkt. Vorschlag: diese Kapitel bei Gelegenheit neu einlesen.
+
+## [2026-10-22] query | Zweites Review: Chart-Builder, Dashboard-Ansicht, Viz-Plugins
+
+Anlass: eigener Review-Durchgang über `QdChartBuilder`, `stores/dashboard-view.ts` und die
+Viz-Plugins, danach Umsetzung aller neun Maßnahmen (Commits `263f379`, `03b7593`). Ergänzt:
+[Code-Review 2026-10](analysen/code-review-2026-10.md) (Abschnitt „Zweites Review“).
+
+Aktualisiert: [Viz-Plugins](konzepte/viz-plugins.md) (Big Number, Torte, Heatmap, Regel „Rohwert als
+Schlüssel“), [Teststrategie](konzepte/teststrategie.md) (Testzahlen), Index.
+
+Keine neuen Widersprüche; die Handbücher wurden im selben Zug angepasst. Die Quellseite zu Kapitel 8
+(`quellen/entwicklerhandbuch-visualisierungen.md`) beschreibt Big Number und Torte noch im alten
+Stand. Vorschlag: Kapitel 8 bei Gelegenheit neu einlesen.

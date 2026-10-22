@@ -55,7 +55,8 @@ Stand 2026-10-22: 528 Tests, davon 86 Orakel-Fälle je Datenbank, dazu 16 in der
 der Anweisungen und 99 % der Zweige. Der Build bricht unter 90 % Zeilen- oder 80 % Zweigabdeckung
 ab ([Kap. 9](../../docs/backend-handbuch/09-testen.md), Commits `3cdddde`, `409349c`, `967a628`).
 
-Frontend: 153 Unit- und 62 Browser-Tests, Mock-Backend 79 Tests (Stand 2026-10-22).
+Frontend: 169 Unit- und 68 Browser-Tests, Mock-Backend 79 Tests, E2E 50 (Stand 2026-10-22, nach
+dem zweiten Review: `viz-correctness.test.ts`, `robustness.browser.test.ts`).
 
 ## Siehe auch
 
