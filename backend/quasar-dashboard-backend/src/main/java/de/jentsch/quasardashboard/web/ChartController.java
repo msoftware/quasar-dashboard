@@ -80,6 +80,8 @@ public class ChartController {
             throw ApiException.badRequest("format", "Must be \"json\" or \"csv\"");
         }
         ObjectNode context = ((ObjectNode) chart.queryContext()).deepCopy();
+        // the chart's own dataset, whatever the stored context says (dataset permissions check datasource_id)
+        context.putObject("datasource").put("id", chart.datasourceId()).put("type", "table");
         context.put("result_format", resultFormat);
         if (!context.has("result_type")) context.put("result_type", "full");
         return respond(chartData.run(context, chart.sliceName()));

@@ -43,15 +43,25 @@ public class ChartDataService {
     private final QueryExecutor executor;
     private final ResultCache cache;
     private final Clock clock;
+    private final int maxRowLimit;
+    private final int maxQueriesPerRequest;
 
+    /** With the contract's limits (50,000 rows, 100 queries per request). */
     public ChartDataService(DatasetRepository datasets, AnalyticsDataSourceProvider dataSources, SqlDialects dialects,
             QueryExecutor executor, ResultCache cache, Clock clock) {
+        this(datasets, dataSources, dialects, executor, cache, clock, QueryCompiler.MAX_ROW_LIMIT, 100);
+    }
+
+    public ChartDataService(DatasetRepository datasets, AnalyticsDataSourceProvider dataSources, SqlDialects dialects,
+            QueryExecutor executor, ResultCache cache, Clock clock, int maxRowLimit, int maxQueriesPerRequest) {
         this.datasets = datasets;
         this.dataSources = dataSources;
         this.dialects = dialects;
         this.executor = executor;
         this.cache = cache;
         this.clock = clock;
+        this.maxRowLimit = maxRowLimit;
+        this.maxQueriesPerRequest = maxQueriesPerRequest;
     }
 
     /**
@@ -76,7 +86,7 @@ public class ChartDataService {
         List<QueryResult> results = new ArrayList<>();
         for (JsonNode node : queries) {
             QueryObject query = QueryObject.parse(node);
-            CompiledQuery compiled = QueryCompiler.compile(dataset, query, resultType, dialect, now);
+            CompiledQuery compiled = QueryCompiler.compile(dataset, query, resultType, dialect, now, maxRowLimit);
             // the query as sent plus the resolved time bounds (relative ranges move with "now")
             String key = dataset.id() + "|" + resultType + "|" + node + "|" + compiled.fromDttm() + "|" + compiled.toDttm();
             QueryResult result = force ? null : cache.get(key);
@@ -90,7 +100,7 @@ public class ChartDataService {
         return new JsonOutcome(results);
     }
 
-    private static void validate(JsonNode body) {
+    private void validate(JsonNode body) {
         if (body == null || !body.isObject()) throw ApiException.badRequest("Request body must be a QueryContext");
         Map<String, List<String>> errors = new LinkedHashMap<>();
         JsonNode datasource = JsonNodes.prop(body, "datasource");
@@ -98,7 +108,11 @@ public class ChartDataService {
             errors.put("datasource", List.of("Missing datasource id."));
         }
         JsonNode queries = JsonNodes.prop(body, "queries");
-        if (queries == null || !queries.isArray() || queries.isEmpty()) errors.put("queries", List.of("At least one query required."));
+        if (queries == null || !queries.isArray() || queries.isEmpty()) {
+            errors.put("queries", List.of("At least one query required."));
+        } else if (queries.size() > maxQueriesPerRequest) {
+            errors.put("queries", List.of("At most " + maxQueriesPerRequest + " queries per request."));
+        }
         if (!FORMATS.contains(JsonNodes.string(body, "result_format").orElse(""))) {
             errors.put("result_format", List.of("Must be \"json\" or \"csv\"."));
         }

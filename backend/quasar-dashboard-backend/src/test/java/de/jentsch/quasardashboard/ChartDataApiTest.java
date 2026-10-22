@@ -254,7 +254,9 @@ class ChartDataApiTest extends ApiTest {
         Response res = post("/chart/data", context(query("metrics", List.of("broken")), "datasource", Map.of("id", id, "type", "table")));
         assertThat(res.status()).isEqualTo(500);
         assertThat(res.body().get("errors").get(0).get("error_type").stringValue()).isEqualTo("GENERIC_DB_ENGINE_ERROR");
-        assertThat(res.body().get("message").stringValue()).startsWith("Database error: ");
+        // the database's message (table and column names, SQL) stays in the log
+        assertThat(res.body().get("message").stringValue()).matches("Database error \\(reference [0-9a-f]{8}\\)");
+        assertThat(res.body().toString()).doesNotContain("no_such_column");
     }
 
     @Test

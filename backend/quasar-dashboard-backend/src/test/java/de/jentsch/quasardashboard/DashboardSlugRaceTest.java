@@ -55,7 +55,7 @@ class DashboardSlugRaceTest extends ApiTest {
             assertThat(res.status()).as(body.toString()).isEqualTo(500);
             assertThat(res.body().get("errors").get(0).get("error_type").stringValue()).isEqualTo("GENERIC_DB_ENGINE_ERROR");
         }
-        doThrow(new DuplicateKeyException("duplicate")).when(dashboards).update(anyLong(), any());
+        doThrow(new DuplicateKeyException("duplicate")).when(dashboards).update(anyLong(), any(), any());
         assertThat(put("/dashboard/2", Map.of("dashboard_title", "Renamed")).status()).isEqualTo(500);
     }
 }

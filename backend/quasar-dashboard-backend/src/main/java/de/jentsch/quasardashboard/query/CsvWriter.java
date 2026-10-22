@@ -39,9 +39,14 @@ public final class CsvWriter {
         return out.toString();
     }
 
+    /** First characters that make spreadsheets evaluate a cell. */
+    private static final String FORMULA_START = "=+-@\t\r";
+
     static String cell(Object value, boolean temporal) {
         if (value == null) return "";
         String text = temporal && value instanceof Number n ? ISO.format(Instant.ofEpochMilli(n.longValue())) : text(value);
+        // spreadsheets run text starting with = + - @ tab or CR as a formula (CSV injection); numbers stay numbers
+        if (value instanceof String && !text.isEmpty() && FORMULA_START.indexOf(text.charAt(0)) >= 0) text = "'" + text;
         boolean quote = NEEDS_QUOTES.matcher(text).find() || !text.equals(text.strip());
         return quote ? '"' + text.replace("\"", "\"\"") + '"' : text;
     }

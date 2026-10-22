@@ -104,13 +104,13 @@ class QueryCompilerEdgeCaseTest {
     void ignoresTheTimeGrainWithoutATemporalColumn() {
         CompiledQuery q = compile("{\"columns\":[\"region\"],\"metrics\":[\"revenue\"],\"time_grain\":\"P1D\"}");
         assertThat(q.main().text()).isEqualTo("SELECT \"region\" AS qd_c0, (SUM(amount)) AS qd_m0 FROM \"orders\" GROUP BY \"region\""
-                + " ORDER BY 1 ASC NULLS LAST");
+                + " ORDER BY 1 ASC NULLS LAST LIMIT 50000");
     }
 
     @Test
     void appliesNoSeriesLimitWithoutAMetricToRankBy() {
         CompiledQuery q = compile("{\"columns\":[\"ts\",\"region\"],\"metrics\":[],\"series_limit\":2}");
-        assertThat(q.main().text()).doesNotContain("qd_top").endsWith("GROUP BY \"ts\", \"region\" ORDER BY 1 ASC NULLS LAST, 2 ASC NULLS LAST");
+        assertThat(q.main().text()).doesNotContain("qd_top").endsWith("GROUP BY \"ts\", \"region\" ORDER BY 1 ASC NULLS LAST, 2 ASC NULLS LAST LIMIT 50000");
     }
 
     @Test
@@ -123,7 +123,7 @@ class QueryCompilerEdgeCaseTest {
         assertThat(q.main().text())
                 .contains("(SUM(amount)) AS qd_h0, MAX(\"amount\") AS qd_h1 FROM")
                 .contains("ORDER BY MAX(\"amount\") DESC NULLS LAST, 1 ASC NULLS LAST LIMIT 3) qd_top")
-                .endsWith("ORDER BY 3 DESC NULLS LAST, 4 ASC NULLS LAST, 1 ASC NULLS LAST, 2 ASC NULLS LAST");
+                .endsWith("ORDER BY 3 DESC NULLS LAST, 4 ASC NULLS LAST, 1 ASC NULLS LAST, 2 ASC NULLS LAST LIMIT 50000");
         assertThat(q.outputs()).extracting(CompiledQuery.Output::hidden).containsExactly(false, false, true, true);
         assertThat(q.colnames()).containsExactly("ts", "region");
     }

@@ -557,6 +557,7 @@
       },
       "cache_timeout": null,
       "changed_on": "2026-06-29T12:00:00.000Z",
+      "version": 1,
       "dashboards": []
     },
     {
@@ -688,6 +689,7 @@
       },
       "cache_timeout": null,
       "changed_on": "2026-06-29T12:00:00.000Z",
+      "version": 1,
       "dashboards": []
     },
     {
@@ -774,6 +776,7 @@
       },
       "cache_timeout": null,
       "changed_on": "2026-06-29T12:00:00.000Z",
+      "version": 1,
       "dashboards": []
     },
     {
@@ -857,6 +860,7 @@
       },
       "cache_timeout": null,
       "changed_on": "2026-06-29T12:00:00.000Z",
+      "version": 1,
       "dashboards": []
     },
     {
@@ -999,6 +1003,7 @@
       },
       "cache_timeout": null,
       "changed_on": "2026-06-29T12:00:00.000Z",
+      "version": 1,
       "dashboards": []
     },
     {
@@ -1142,6 +1147,7 @@
       },
       "cache_timeout": null,
       "changed_on": "2026-06-29T12:00:00.000Z",
+      "version": 1,
       "dashboards": []
     },
     {
@@ -1219,6 +1225,7 @@
       },
       "cache_timeout": null,
       "changed_on": "2026-06-29T12:00:00.000Z",
+      "version": 1,
       "dashboards": []
     },
     {
@@ -1351,6 +1358,7 @@
       },
       "cache_timeout": null,
       "changed_on": "2026-06-29T12:00:00.000Z",
+      "version": 1,
       "dashboards": []
     },
     {
@@ -1455,6 +1463,7 @@
       },
       "cache_timeout": null,
       "changed_on": "2026-06-29T12:00:00.000Z",
+      "version": 1,
       "dashboards": []
     },
     {
@@ -1563,6 +1572,7 @@
       },
       "cache_timeout": null,
       "changed_on": "2026-06-29T12:00:00.000Z",
+      "version": 1,
       "dashboards": []
     }
   ],
@@ -1810,7 +1820,8 @@
         "timed_refresh_immune_slices": []
       },
       "charts": [],
-      "changed_on": "2026-06-29T12:00:00.000Z"
+      "changed_on": "2026-06-29T12:00:00.000Z",
+      "version": 1
     },
     {
       "id": 2,
@@ -1863,7 +1874,8 @@
         "timed_refresh_immune_slices": []
       },
       "charts": [],
-      "changed_on": "2026-06-29T12:00:00.000Z"
+      "changed_on": "2026-06-29T12:00:00.000Z",
+      "version": 1
     },
     {
       "id": 3,
@@ -1886,7 +1898,8 @@
         "timed_refresh_immune_slices": []
       },
       "charts": [],
-      "changed_on": "2026-06-29T12:00:00.000Z"
+      "changed_on": "2026-06-29T12:00:00.000Z",
+      "version": 1
     }
   ]
 }

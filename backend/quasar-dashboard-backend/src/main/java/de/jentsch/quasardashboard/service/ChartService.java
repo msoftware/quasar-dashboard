@@ -50,7 +50,7 @@ public class ChartService {
     }
 
     public Chart create(JsonNode body) {
-        validate(body, false);
+        validate(body, false, null);
         String vizType = JsonNodes.string(body, "viz_type").orElseThrow();
         return tx.execute(status -> {
             long id = charts.insert(null, new ChartData(
@@ -69,10 +69,12 @@ public class ChartService {
 
     public Chart update(long id, JsonNode body) {
         Chart existing = get(id);
-        validate(body, true);
+        Long expectedVersion = Versions.expected(body);
+        Versions.check(expectedVersion, existing.version(), "Chart");
+        validate(body, true, existing);
         String vizType = JsonNodes.string(body, "viz_type").orElse(existing.vizType());
         return tx.execute(status -> {
-            charts.update(id, new ChartData(
+            boolean written = charts.update(id, new ChartData(
                     JsonNodes.has(body, "slice_name") ? JsonNodes.string(body, "slice_name").orElseThrow().trim() : existing.sliceName(),
                     JsonNodes.has(body, "description") ? JsonNodes.string(body, "description").orElse(null) : existing.description(),
                     vizType,
@@ -80,7 +82,9 @@ public class ChartService {
                     withVizType(JsonNodes.has(body, "params") ? JsonNodes.prop(body, "params") : existing.params(), vizType),
                     JsonNodes.has(body, "query_context") ? nullable(JsonNodes.prop(body, "query_context")) : existing.queryContext(),
                     existing.cacheTimeout(),
-                    clock.instant()));
+                    clock.instant()), expectedVersion);
+            // changed between the check above and this write (concurrent request)
+            if (!written) throw Versions.stale("Chart");
             linkDashboards(id, JsonNodes.prop(body, "dashboards"));
             return get(id);
         });
@@ -112,7 +116,8 @@ public class ChartService {
         return node == null || node.isNull() ? null : node;
     }
 
-    private void validate(JsonNode body, boolean partial) {
+    /** @param existing the stored chart for a partial update, {@code null} when creating */
+    private void validate(JsonNode body, boolean partial, Chart existing) {
         if (body == null || !body.isObject()) throw ApiException.badRequest("Request body must be a JSON object");
         Map<String, List<String>> errors = new LinkedHashMap<>();
         if (!partial || JsonNodes.has(body, "slice_name")) {
@@ -139,6 +144,15 @@ public class ChartService {
         JsonNode queryContext = JsonNodes.prop(body, "query_context");
         if (queryContext != null && !queryContext.isNull() && !queryContext.isObject()) {
             errors.put("query_context", List.of("Must be an object."));
+        } else if (queryContext != null && queryContext.isObject()) {
+            // the saved data endpoint runs the context: it must query the chart's own dataset
+            JsonNode contextDataset = JsonNodes.prop(JsonNodes.prop(queryContext, "datasource"), "id");
+            var datasetId = JsonNodes.has(body, "datasource_id")
+                    ? JsonNodes.longValue(JsonNodes.prop(body, "datasource_id"))
+                    : java.util.Optional.ofNullable(existing).map(Chart::datasourceId);
+            if (contextDataset != null && datasetId.isPresent() && !JsonNodes.longValue(contextDataset).equals(datasetId)) {
+                errors.put("query_context", List.of("datasource.id must equal datasource_id."));
+            }
         }
         JsonNode ids = JsonNodes.prop(body, "dashboards");
         if (ids != null) {

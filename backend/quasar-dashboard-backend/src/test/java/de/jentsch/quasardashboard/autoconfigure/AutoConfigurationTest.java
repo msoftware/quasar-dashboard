@@ -87,6 +87,20 @@ class AutoConfigurationTest {
     }
 
     @Test
+    void bindsTheQueryLimitsAndRefusesARowLimitAboveTheContract() {
+        runner.run(context -> {
+            QuasarDashboardProperties properties = context.getBean(QuasarDashboardProperties.class);
+            assertThat(properties.getQuery().getMaxRowLimit()).isEqualTo(50_000);
+            assertThat(properties.getQuery().getMaxQueriesPerRequest()).isEqualTo(100);
+            assertThat(properties.getQuery().getTimeout()).isEqualTo(java.time.Duration.ofSeconds(30));
+            assertThat(properties.getCache().getMaxRowsPerEntry()).isEqualTo(10_000);
+            assertThat(properties.isExposeDatabaseErrors()).isFalse();
+        });
+        runner.withPropertyValues("quasar-dashboard.query.max-row-limit=50001").run(context -> assertThat(context).hasFailed());
+        runner.withPropertyValues("quasar-dashboard.query.max-row-limit=0").run(context -> assertThat(context).hasFailed());
+    }
+
+    @Test
     void cacheEntriesExpireAlthoughNowIsFixed() {
         runner.withPropertyValues("quasar-dashboard.fixed-now=2026-06-30T00:00:00Z", "quasar-dashboard.cache.time-to-live=100ms")
                 .run(context -> {

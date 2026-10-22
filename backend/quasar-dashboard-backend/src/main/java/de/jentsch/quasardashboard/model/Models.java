@@ -91,6 +91,7 @@ public final class Models {
             @JsonProperty("query_context") JsonNode queryContext,
             @JsonProperty("cache_timeout") Integer cacheTimeout,
             @JsonProperty("changed_on") String changedOn,
+            long version,
             List<Long> dashboards) {}
 
     @JsonInclude(JsonInclude.Include.ALWAYS)
@@ -104,10 +105,11 @@ public final class Models {
             @JsonProperty("position_json") JsonNode positionJson,
             @JsonProperty("json_metadata") JsonNode jsonMetadata,
             List<Long> charts,
-            @JsonProperty("changed_on") String changedOn) {
+            @JsonProperty("changed_on") String changedOn,
+            long version) {
 
         public DashboardListItem toListItem() {
-            return new DashboardListItem(id, dashboardTitle, slug, description, published, css, charts, changedOn);
+            return new DashboardListItem(id, dashboardTitle, slug, description, published, css, charts, changedOn, version);
         }
     }
 
@@ -120,5 +122,6 @@ public final class Models {
             boolean published,
             String css,
             List<Long> charts,
-            @JsonProperty("changed_on") String changedOn) {}
+            @JsonProperty("changed_on") String changedOn,
+            long version) {}
 }

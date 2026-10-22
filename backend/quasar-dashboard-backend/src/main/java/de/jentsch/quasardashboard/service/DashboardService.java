@@ -77,9 +77,11 @@ public class DashboardService {
 
     public Dashboard update(long id, JsonNode body) {
         Dashboard existing = get(id);
+        Long expectedVersion = Versions.expected(body);
+        Versions.check(expectedVersion, existing.version(), "Dashboard");
         validate(body, true, id);
         return writing(body, id, () -> tx.execute(status -> {
-            dashboards.update(id, new DashboardData(
+            boolean written = dashboards.update(id, new DashboardData(
                     JsonNodes.has(body, "dashboard_title")
                             ? JsonNodes.string(body, "dashboard_title").orElseThrow().trim()
                             : existing.dashboardTitle(),
@@ -89,7 +91,9 @@ public class DashboardService {
                     JsonNodes.has(body, "css") ? JsonNodes.string(body, "css").orElse(null) : existing.css(),
                     JsonNodes.has(body, "position_json") ? JsonNodes.prop(body, "position_json") : existing.positionJson(),
                     Positions.mergeMetadata(existing.jsonMetadata(), JsonNodes.prop(body, "json_metadata")),
-                    clock.instant()));
+                    clock.instant()), expectedVersion);
+            // changed between the check above and this write (concurrent request)
+            if (!written) throw Versions.stale("Dashboard");
             return get(id);
         }));
     }
@@ -114,6 +118,8 @@ public class DashboardService {
     /** {@code PUT /dashboard/{id}/filters}: replaces only {@code native_filter_configuration}. */
     public Dashboard updateFilters(long id, JsonNode body) {
         Dashboard existing = get(id);
+        Long expectedVersion = Versions.expected(body);
+        Versions.check(expectedVersion, existing.version(), "Dashboard");
         JsonNode filters = JsonNodes.prop(body, "native_filter_configuration");
         if (!Positions.isFilterConfiguration(filters)) {
             throw ApiException.badRequest("native_filter_configuration", "Invalid filter configuration.");
@@ -121,8 +127,9 @@ public class DashboardService {
         ObjectNode metadata = Positions.mergeMetadata(existing.jsonMetadata(), null);
         metadata.set("native_filter_configuration", filters.deepCopy());
         return tx.execute(status -> {
-            dashboards.update(id, new DashboardData(existing.dashboardTitle(), existing.slug(), existing.description(), existing.published(),
-                    existing.css(), existing.positionJson(), metadata, clock.instant()));
+            boolean written = dashboards.update(id, new DashboardData(existing.dashboardTitle(), existing.slug(), existing.description(),
+                    existing.published(), existing.css(), existing.positionJson(), metadata, clock.instant()), expectedVersion);
+            if (!written) throw Versions.stale("Dashboard");
             return get(id);
         });
     }

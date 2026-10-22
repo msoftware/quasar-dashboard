@@ -10,6 +10,7 @@ import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.Types;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -22,6 +23,7 @@ import java.util.Map;
 import javax.sql.DataSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowCallbackHandler;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
@@ -32,6 +34,28 @@ public class QueryExecutor {
     private static final MathContext FIFTEEN_DIGITS = new MathContext(15);
     /** 2^53: integral doubles below are written as JSON integers. */
     private static final double SAFE_INTEGER = 9.007199254740992E15;
+
+    /** Seconds per SQL statement; {@code 0} = no limit. */
+    private final int timeoutSeconds;
+
+    /** Without a time limit (the database's own setting applies). */
+    public QueryExecutor() {
+        this(Duration.ZERO);
+    }
+
+    /**
+     * @param timeout time limit of a single statement ({@code Statement.setQueryTimeout}, whole
+     *     seconds, at least 1 if positive); {@code 0} or {@code null} = no limit
+     */
+    public QueryExecutor(Duration timeout) {
+        long millis = timeout == null ? 0 : Math.max(0, timeout.toMillis());
+        this.timeoutSeconds = millis == 0 ? 0 : (int) Math.max(1, Math.ceilDiv(millis, 1000));
+    }
+
+    /** Seconds per statement, {@code 0} = no limit. */
+    int timeoutSeconds() {
+        return timeoutSeconds;
+    }
 
     /**
      * Executes the query ({@code resultType = query} only renders the SQL).
@@ -51,7 +75,9 @@ public class QueryExecutor {
             for (int i = start; i < end; i++) data.add(new LinkedHashMap<>());
             rowcount = data.size();
         } else {
-            JdbcClient jdbc = JdbcClient.create(dataSource);
+            JdbcTemplate template = new JdbcTemplate(dataSource);
+            template.setQueryTimeout(timeoutSeconds);
+            JdbcClient jdbc = JdbcClient.create(template);
             if (log.isDebugEnabled()) log.debug("Chart data query: {}", display);
             // RowCallbackHandler: called once per row (the result set is already positioned)
             jdbc.sql(q.main().text()).params(q.main().params()).query((RowCallbackHandler) rs -> data.add(row(rs, rs.getMetaData(), q.outputs())));

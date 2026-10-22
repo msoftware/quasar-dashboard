@@ -73,7 +73,17 @@ public final class QueryCompiler {
      * @throws QueryValidationException for semantically invalid queries (422)
      */
     public static CompiledQuery compile(Dataset dataset, QueryObject query, String resultType, SqlDialect dialect, Instant now) {
-        return new QueryCompiler(dataset, dialect, now).compile(query, resultType);
+        return compile(dataset, query, resultType, dialect, now, MAX_ROW_LIMIT);
+    }
+
+    /**
+     * Compiles a query with a row limit below the contract's maximum.
+     *
+     * @param maxRowLimit upper bound of {@code row_limit}, also the limit when it is missing
+     */
+    public static CompiledQuery compile(Dataset dataset, QueryObject query, String resultType, SqlDialect dialect, Instant now,
+            int maxRowLimit) {
+        return new QueryCompiler(dataset, dialect, now).compile(query, resultType, maxRowLimit);
     }
 
     /** SQL of the column values endpoint: distinct non-NULL values (ascending) and their count. */
@@ -115,11 +125,12 @@ public final class QueryCompiler {
         return new ColumnValuesSql(values, count, col.typeGeneric());
     }
 
-    private CompiledQuery compile(QueryObject query, String resultType) {
+    private CompiledQuery compile(QueryObject query, String resultType, int maxRowLimit) {
         // ---- parameters ------------------------------------------------------------------------
-        Integer rowLimit = query.rowLimit();
-        if (rowLimit != null && (rowLimit < 0 || rowLimit > MAX_ROW_LIMIT)) {
-            throw new QueryValidationException("row_limit must be between 0 and " + MAX_ROW_LIMIT);
+        // a missing limit is the maximum, so no request loads a whole fact table
+        int rowLimit = query.rowLimit() == null ? maxRowLimit : query.rowLimit();
+        if (rowLimit < 0 || rowLimit > maxRowLimit) {
+            throw new QueryValidationException("row_limit must be between 0 and " + maxRowLimit);
         }
         if (query.rowOffset() < 0) throw new QueryValidationException("row_offset must be >= 0");
         TimeGrain grain = null;

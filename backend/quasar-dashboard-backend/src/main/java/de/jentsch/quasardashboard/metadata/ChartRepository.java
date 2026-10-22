@@ -40,7 +40,8 @@ public class ChartRepository {
             "desc");
 
     private static final String SELECT =
-            "c.id, c.slice_name, c.description, c.viz_type, c.datasource_id, c.params, c.query_context, c.cache_timeout, c.changed_on";
+            "c.id, c.slice_name, c.description, c.viz_type, c.datasource_id, c.params, c.query_context, c.cache_timeout, c.changed_on, "
+                    + "c.version";
 
     /** Writable fields of a chart. */
     public record ChartData(
@@ -71,6 +72,7 @@ public class ChartRepository {
                 store.readJson(rs.getString("query_context")),
                 (Integer) rs.getObject("cache_timeout"),
                 Timestamps.iso(rs.getObject("changed_on", LocalDateTime.class)),
+                rs.getLong("version"),
                 List.of());
     }
 
@@ -114,11 +116,24 @@ public class ChartRepository {
     }
 
     public void update(long id, ChartData c) {
-        store.jdbc().sql("UPDATE qd_chart SET slice_name = ?, description = ?, viz_type = ?, datasource_id = ?, params = ?, "
-                        + "query_context = ?, cache_timeout = ?, changed_on = ? WHERE id = ?")
-                .params(Arrays.asList(c.sliceName(), c.description(), c.vizType(), c.datasourceId(), store.writeJson(c.params()),
-                        store.writeJson(c.queryContext()), c.cacheTimeout(), Timestamps.toDb(c.changedOn()), id))
-                .update();
+        update(id, c, null);
+    }
+
+    /**
+     * Writes the chart and increases its {@code version}.
+     *
+     * @param expectedVersion optimistic locking: only if the stored version is this one; {@code null} = always
+     * @return {@code false} if the chart was not written (other version or no chart)
+     */
+    public boolean update(long id, ChartData c, Long expectedVersion) {
+        List<Object> params = new ArrayList<>(Arrays.asList(c.sliceName(), c.description(), c.vizType(), c.datasourceId(),
+                store.writeJson(c.params()), store.writeJson(c.queryContext()), c.cacheTimeout(), Timestamps.toDb(c.changedOn()), id));
+        if (expectedVersion != null) params.add(expectedVersion);
+        return store.jdbc().sql("UPDATE qd_chart SET slice_name = ?, description = ?, viz_type = ?, datasource_id = ?, params = ?, "
+                        + "query_context = ?, cache_timeout = ?, changed_on = ?, version = version + 1 WHERE id = ?"
+                        + (expectedVersion != null ? " AND version = ?" : ""))
+                .params(params)
+                .update() > 0;
     }
 
     public void delete(long id) {
@@ -131,7 +146,7 @@ public class ChartRepository {
         Map<Long, List<Long>> links = dashboardIds(charts.stream().map(Chart::id).toList());
         return charts.stream()
                 .map(c -> new Chart(c.id(), c.sliceName(), c.description(), c.vizType(), c.datasourceId(), c.datasourceType(),
-                        c.params(), c.queryContext(), c.cacheTimeout(), c.changedOn(), links.getOrDefault(c.id(), List.of())))
+                        c.params(), c.queryContext(), c.cacheTimeout(), c.changedOn(), c.version(), links.getOrDefault(c.id(), List.of())))
                 .toList();
     }
 

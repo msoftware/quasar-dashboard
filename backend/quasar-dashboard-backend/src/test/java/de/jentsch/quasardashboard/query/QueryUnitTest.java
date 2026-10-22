@@ -79,7 +79,7 @@ class QueryUnitTest {
         CompiledQuery q = compile("""
                 {"columns":["ts","region"],"metrics":["revenue"],"orderby":[["region",false],["revenue",true],["region",true]]}
                 """, new H2Dialect(), "full");
-        assertThat(q.main().text()).endsWith(" ORDER BY 2 DESC NULLS LAST, 3 ASC NULLS LAST, 1 ASC NULLS LAST");
+        assertThat(q.main().text()).endsWith(" ORDER BY 2 DESC NULLS LAST, 3 ASC NULLS LAST, 1 ASC NULLS LAST LIMIT 50000");
     }
 
     @Test
@@ -180,6 +180,31 @@ class QueryUnitTest {
         assertThat(CsvWriter.cell(0L, true)).isEqualTo("1970-01-01T00:00:00.000Z");
         assertThat(CsvWriter.text(1.5e-9)).isEqualTo("1.5E-9");
         assertThat(CsvWriter.text(0.25)).isEqualTo("0.25");
+    }
+
+    @Test
+    void neutralizesTextThatSpreadsheetsWouldRunAsAFormula() {
+        assertThat(CsvWriter.cell("=HYPERLINK(\"http://x\")", false)).isEqualTo("\"'=HYPERLINK(\"\"http://x\"\")\"");
+        assertThat(CsvWriter.cell("+1", false)).isEqualTo("'+1");
+        assertThat(CsvWriter.cell("-2", false)).isEqualTo("'-2");
+        assertThat(CsvWriter.cell("@SUM(A1)", false)).isEqualTo("'@SUM(A1)");
+        assertThat(CsvWriter.cell("	x", false)).isEqualTo("'	x");
+        assertThat(CsvWriter.cell("ok-text", false)).isEqualTo("ok-text");
+        assertThat(CsvWriter.cell("", false)).isEmpty();
+        // numbers stay numbers
+        assertThat(CsvWriter.cell(-5L, false)).isEqualTo("-5");
+        assertThat(CsvWriter.cell(-2.5, false)).isEqualTo("-2.5");
+    }
+
+    @Test
+    void cachesOnlyResultsUpToTheRowLimitPerEntry() {
+        ResultCache cache = new ResultCache(Duration.ofMinutes(1), 10, 2, new MutableClock());
+        List<Map<String, Object>> rows = new ArrayList<>(List.of(Map.of("a", 1), Map.of("a", 2)));
+        cache.put("two", new QueryResult(List.of("a"), List.of(0), 2, rows, List.of(), List.of(), null, null, null, false, "t"));
+        rows = new ArrayList<>(List.of(Map.of("a", 1), Map.of("a", 2), Map.of("a", 3)));
+        cache.put("three", new QueryResult(List.of("a"), List.of(0), 3, rows, List.of(), List.of(), null, null, null, false, "t"));
+        assertThat(cache.get("two")).isNotNull();
+        assertThat(cache.get("three")).isNull();
     }
 
     @Test

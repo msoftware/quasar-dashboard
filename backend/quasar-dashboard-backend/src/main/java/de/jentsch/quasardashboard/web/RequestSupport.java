@@ -44,12 +44,14 @@ final class RequestSupport {
     }
 
     /** {@code text/csv; charset=utf-8} with {@code Content-Disposition: attachment; filename="…"}. */
-    static ResponseEntity<byte[]> csv(String filename, String content) {
+    static ResponseEntity<byte[]> csv(String rawFilename, String content) {
+        // the chart name comes from users: no control characters (header injection), quotes or backslashes
+        String filename = rawFilename.replaceAll("[\\p{Cntrl}\"\\\\]", "");
         HttpHeaders headers = new HttpHeaders();
         headers.set(HttpHeaders.CONTENT_TYPE, "text/csv; charset=utf-8");
         boolean ascii = StandardCharsets.US_ASCII.newEncoder().canEncode(filename);
         headers.set(HttpHeaders.CONTENT_DISPOSITION, ascii
-                ? "attachment; filename=\"" + filename.replace("\"", "'") + "\""
+                ? "attachment; filename=\"" + filename + "\""
                 : ContentDisposition.attachment().filename(filename, StandardCharsets.UTF_8).build().toString());
         return ResponseEntity.ok().headers(headers).body(content.getBytes(StandardCharsets.UTF_8));
     }

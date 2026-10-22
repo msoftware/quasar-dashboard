@@ -80,20 +80,31 @@ class QueryExecutorTest {
             logger.detachAppender(appender);
         }
         assertThat(appender.list).extracting(ILoggingEvent::getFormattedMessage)
-                .containsExactly("Chart data query: SELECT \"n\" FROM \"qd_notes\" WHERE (\"n\" > 1)");
+                .containsExactly("Chart data query: SELECT \"n\" FROM \"qd_notes\" WHERE (\"n\" > 1) LIMIT 50000");
     }
 
     @Test
     void skipsExecutionForQueryTextAndConstantRows() {
         QueryResult text = new QueryExecutor().execute(compile("{\"columns\":[\"n\"],\"metrics\":null}"), null, "query", NOW);
         assertThat(text.rowcount()).isZero();
-        assertThat(text.query()).isEqualTo("SELECT \"n\" FROM \"qd_notes\"");
+        assertThat(text.query()).isEqualTo("SELECT \"n\" FROM \"qd_notes\" LIMIT 50000");
         CompiledQuery constant = new CompiledQuery(List.of(), List.of(), List.of(), new Sql("", List.of()), null, true, 0, 0, List.of(),
                 List.of(), null, null);
         assertThat(new QueryExecutor().execute(constant, null, "full", NOW).data()).isEmpty();
         CompiledQuery offset = new CompiledQuery(List.of(), List.of(), List.of(), new Sql("", List.of()), null, true, null, 3, List.of(),
                 List.of(), null, null);
         assertThat(new QueryExecutor().execute(offset, null, "full", NOW).data()).isEmpty();
+    }
+
+    @Test
+    void roundsTheTimeoutUpToWholeSeconds() {
+        assertThat(new QueryExecutor().timeoutSeconds()).isZero();
+        assertThat(new QueryExecutor(null).timeoutSeconds()).isZero();
+        assertThat(new QueryExecutor(java.time.Duration.ZERO).timeoutSeconds()).isZero();
+        assertThat(new QueryExecutor(java.time.Duration.ofSeconds(-5)).timeoutSeconds()).isZero();
+        assertThat(new QueryExecutor(java.time.Duration.ofMillis(1)).timeoutSeconds()).isEqualTo(1);
+        assertThat(new QueryExecutor(java.time.Duration.ofMillis(1500)).timeoutSeconds()).isEqualTo(2);
+        assertThat(new QueryExecutor(java.time.Duration.ofSeconds(30)).timeoutSeconds()).isEqualTo(30);
     }
 
     @Test

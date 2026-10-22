@@ -52,7 +52,9 @@ CREATE TABLE IF NOT EXISTS qd_chart (
     params        TEXT         NOT NULL,
     query_context TEXT,
     cache_timeout INT,
-    changed_on    TIMESTAMP    NOT NULL
+    changed_on    TIMESTAMP    NOT NULL,
+    -- optimistic locking: increased by every write
+    version       BIGINT       DEFAULT 1 NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS qd_dashboard (
@@ -64,8 +66,13 @@ CREATE TABLE IF NOT EXISTS qd_dashboard (
     css             TEXT,
     position_json   TEXT         NOT NULL,
     json_metadata   TEXT         NOT NULL,
-    changed_on      TIMESTAMP    NOT NULL
+    changed_on      TIMESTAMP    NOT NULL,
+    version         BIGINT       DEFAULT 1 NOT NULL
 );
+
+-- databases created before optimistic locking (0.1.0 without version)
+ALTER TABLE qd_chart ADD COLUMN IF NOT EXISTS version BIGINT DEFAULT 1 NOT NULL;
+ALTER TABLE qd_dashboard ADD COLUMN IF NOT EXISTS version BIGINT DEFAULT 1 NOT NULL;
 
 -- derived from the chart items of position_json, maintained on every dashboard write
 CREATE TABLE IF NOT EXISTS qd_dashboard_chart (

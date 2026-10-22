@@ -156,12 +156,13 @@ public class QuasarDashboardAutoConfiguration {
      */
     @Bean
     public ResultCache quasarDashboardResultCache(QuasarDashboardProperties properties) {
-        return new ResultCache(properties.getCache().getTimeToLive(), properties.getCache().getMaxEntries(), Clock.systemUTC());
+        return new ResultCache(properties.getCache().getTimeToLive(), properties.getCache().getMaxEntries(),
+                properties.getCache().getMaxRowsPerEntry(), Clock.systemUTC());
     }
 
     @Bean
-    public QueryExecutor quasarDashboardQueryExecutor() {
-        return new QueryExecutor();
+    public QueryExecutor quasarDashboardQueryExecutor(QuasarDashboardProperties properties) {
+        return new QueryExecutor(properties.getQuery().getTimeout());
     }
 
     @Bean
@@ -185,8 +186,10 @@ public class QuasarDashboardAutoConfiguration {
 
     @Bean
     public ChartDataService quasarDashboardChartDataService(DatasetRepository datasets, AnalyticsDataSourceProvider dataSources,
-            SqlDialects dialects, QueryExecutor executor, ResultCache cache, @Qualifier("quasarDashboardClock") Clock clock) {
-        return new ChartDataService(datasets, dataSources, dialects, executor, cache, clock);
+            SqlDialects dialects, QueryExecutor executor, ResultCache cache, @Qualifier("quasarDashboardClock") Clock clock,
+            QuasarDashboardProperties properties) {
+        return new ChartDataService(datasets, dataSources, dialects, executor, cache, clock, properties.getQuery().getMaxRowLimit(),
+                properties.getQuery().getMaxQueriesPerRequest());
     }
 
     /** CORS for the API path when {@code quasar-dashboard.cors.allowed-origins} is set. */

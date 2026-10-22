@@ -11,6 +11,7 @@ import de.jentsch.quasardashboard.list.ListSpec;
 import de.jentsch.quasardashboard.model.Models.Dashboard;
 import java.time.Instant;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -41,7 +42,8 @@ public class DashboardRepository {
             "desc");
 
     private static final String SELECT =
-            "d.id, d.dashboard_title, d.slug, d.description, d.published, d.css, d.position_json, d.json_metadata, d.changed_on";
+            "d.id, d.dashboard_title, d.slug, d.description, d.published, d.css, d.position_json, d.json_metadata, d.changed_on, "
+                    + "d.version";
 
     /** Writable fields of a dashboard. */
     public record DashboardData(
@@ -73,7 +75,8 @@ public class DashboardRepository {
                     position,
                     store.readJson(rs.getString("json_metadata")),
                     Positions.chartIds(position),
-                    Timestamps.iso(rs.getObject("changed_on", LocalDateTime.class)));
+                    Timestamps.iso(rs.getObject("changed_on", LocalDateTime.class)),
+                    rs.getLong("version"));
         };
     }
 
@@ -119,12 +122,26 @@ public class DashboardRepository {
     }
 
     public void update(long id, DashboardData d) {
-        store.jdbc().sql("UPDATE qd_dashboard SET dashboard_title = ?, slug = ?, description = ?, published = ?, css = ?, "
-                        + "position_json = ?, json_metadata = ?, changed_on = ? WHERE id = ?")
-                .params(Arrays.asList(d.dashboardTitle(), d.slug(), d.description(), d.published(), d.css(),
-                        store.writeJson(d.positionJson()), store.writeJson(d.jsonMetadata()), Timestamps.toDb(d.changedOn()), id))
-                .update();
-        replaceLinks(id, d.positionJson());
+        update(id, d, null);
+    }
+
+    /**
+     * Writes the dashboard and increases its {@code version}.
+     *
+     * @param expectedVersion optimistic locking: only if the stored version is this one; {@code null} = always
+     * @return {@code false} if the dashboard was not written (other version or no dashboard)
+     */
+    public boolean update(long id, DashboardData d, Long expectedVersion) {
+        List<Object> params = new ArrayList<>(Arrays.asList(d.dashboardTitle(), d.slug(), d.description(), d.published(), d.css(),
+                store.writeJson(d.positionJson()), store.writeJson(d.jsonMetadata()), Timestamps.toDb(d.changedOn()), id));
+        if (expectedVersion != null) params.add(expectedVersion);
+        boolean written = store.jdbc().sql("UPDATE qd_dashboard SET dashboard_title = ?, slug = ?, description = ?, published = ?, css = ?, "
+                        + "position_json = ?, json_metadata = ?, changed_on = ?, version = version + 1 WHERE id = ?"
+                        + (expectedVersion != null ? " AND version = ?" : ""))
+                .params(params)
+                .update() > 0;
+        if (written) replaceLinks(id, d.positionJson());
+        return written;
     }
 
     public boolean delete(long id) {

@@ -36,4 +36,7 @@ class PostgresApiTest {
 
     @Nested
     class Validation extends ValidationApiTest {}
+
+    @Nested
+    class WriteSafety extends WriteSafetyApiTest {}
 }
