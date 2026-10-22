@@ -26,6 +26,7 @@ interface ControlConfig {
   step?: number // number
   clearable?: boolean
   visibleWhen?: (params: ChartParams, ctx: { dataset: Dataset | null }) => boolean
+  warningWhen?: (params: ChartParams) => string | null // i18n-Schlüssel unter `qd.` oder null
 }
 
 interface ControlOption {
@@ -150,6 +151,23 @@ Eingebaute Hilfetexte: `compare_lag` (Big Number), `normalize_across` (Heatmap),
 `others_threshold` (Pie), `server_pagination` (Tabelle), `series_limit` (Bar/Line/Scatter). Eigene
 Plugins legen ihre Texte unter `qd.explore.descriptions.<name>` ab (DE und EN) oder verwenden einen
 beliebigen anderen Schlüssel unter `qd.`.
+
+## Warnungen (`warningWhen`)
+
+`warningWhen` liefert für den aktuellen Formularzustand einen i18n-Schlüssel (unter `qd.`) oder
+`null`. Der Text erscheint mit Warnsymbol unter dem Control (`role="status"`), **blockiert aber
+nichts**: Anders als Validierungsfehler bleibt „Ausführen“ möglich. Eingebaut: `date_format` warnt,
+wenn das Format gröber ist als das Zeitraster (`dateFormatTooCoarse` aus `utils/format.ts`,
+`qd.explore.dateFormatTooCoarse`).
+
+```ts
+c('date_format', 'date_format', {
+  warningWhen: (p) =>
+    dateFormatTooCoarse(p.date_format as string | null, p.time_grain_sqla as TimeGrain | null)
+      ? 'explore.dateFormatTooCoarse'
+      : null,
+})
+```
 
 ## Standardwerte
 

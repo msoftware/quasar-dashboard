@@ -43,6 +43,15 @@ außerdem `orderby`, `row_limit`, `server_pagination`.
 automatischer Textfarbe). Metrik-Spalten sind rechtsbündig und zeigen den Anzeigenamen gespeicherter
 Metriken.
 
+**Server-Paginierung im Detail** (`TableChart.vue`):
+
+- Jeder Seitenwechsel bricht die noch laufende Anfrage ab; nur die zuletzt angeforderte Seite wird
+  angezeigt.
+- Ein Fehler erscheint als Meldung; die bisherige Seite bleibt stehen.
+- Ein Refresh mit unveränderter Query (Auto-Refresh, „Jetzt aktualisieren“) lädt die aktuelle Seite
+  neu (`force`). Gibt es sie nicht mehr, geht es auf Seite 1. Eine geänderte Query oder
+  Seitengröße beginnt immer auf Seite 1.
+
 **Validierung:** aggregiert ≥ 1 Metrik, eindeutige Labels; roh ≥ 1 Spalte.
 
 ---
@@ -55,8 +64,9 @@ Metriken.
 
 **Query-Bildung**
 
-- Mit Trend: `columns = [granularity]`, `time_grain`, `orderby = [[granularity, true]]`,
-  `is_timeseries: true`.
+- Mit Trend: `columns = [granularity]`, `time_grain`, `orderby = [[granularity, false]]`,
+  `is_timeseries: true`. Die neuesten Perioden kommen zuerst, damit `row_limit` die ältesten
+  abschneidet; `transformProps` sortiert die Punkte wieder aufsteigend.
 - Ohne Trend: `columns = []`, `row_limit: 1`, also eine einzelne Zahl.
 
 **Darstellung:**
@@ -94,6 +104,10 @@ Beide basieren auf `viz/shared/xy.ts`.
 
 **Darstellung:** `pivotXY()` formt die Zeilen clientseitig in Kategorien × Serien um.
 
+- **Kategorien** werden nach dem **Rohwert** gebildet, nicht nach der Beschriftung. Zeigt ein
+  Datumsformat mehrere Perioden gleich an (`%b %Y` bei Tagen), bleiben es getrennte Balken mit
+  derselben Beschriftung. Der Builder warnt in diesem Fall am Control `date_format`
+  (`dateFormatTooCoarse`).
 - **Serien-Namen:**
   - eine Metrik ohne Serie: Anzeigename der Metrik
   - mit Serie: Serienwert
@@ -113,9 +127,13 @@ Beide basieren auf `viz/shared/xy.ts`.
 **Anpassen:** `donut` + `inner_radius`, `label_type` (name/value/percent/name_value/name_percent/none),
 `rose_type`, `others_threshold` (ab Rang N zu „Sonstige“ zusammenfassen), Legende (Standard rechts).
 
-**Query-Bildung:** `columns = [groupby]`, `metrics = [metric]`, `orderby = [[metric, !sort_desc]]`.
+**Query-Bildung:** `columns = [groupby]`, `metrics = [metric]`, `orderby = [[metric, !sort_desc]]`;
+**zweite Query** `columns: []`, `row_limit: 1` für die Gesamtsumme.
 
-**Darstellung:** Prozente bezogen auf die Summe der angezeigten Werte. Beschriftungen brechen bei
+**Darstellung:** Schneidet `row_limit` Stücke ab und ist die Metrik additiv (`SUM`, `COUNT`;
+gespeicherte Metriken mit genau einem solchen Aufruf, `isAdditiveMetric`), kommt der Rest bis zur
+Gesamtsumme in „Sonstige“. Prozente beziehen sich dann auf das Ganze, sonst auf die Summe der
+angezeigten Werte. Beschriftungen brechen bei
 Platzmangel um, überlappende werden ausgeblendet. Ist der Chart schmaler als 760 px (mit
 Beschriftungen) bzw. 480 px (ohne), wandert eine seitliche Legende nach unten.
 
@@ -143,7 +161,8 @@ escaped.
 
 **Query-Bildung:** `columns = [x_axis, y_axis]`, `metrics = [metric]`.
 
-**Darstellung:** Farben aus dem auf 0..1 normierten Wert – über die ganze Heatmap, je Zeile (`x`) oder
+**Darstellung:** Achsen nach Rohwert gebildet und sortiert (Zahlen numerisch, Text natürlich, `∅`
+zuletzt; `compareRawValues`). Farben aus dem auf 0..1 normierten Wert – über die ganze Heatmap, je Zeile (`x`) oder
 je Spalte (`y`). Beschriftungen und Tooltips zeigen Rohwerte. Die Farbskala zeigt bei
 gemeinsamer Normierung Minimum und Maximum, sonst „niedrig/hoch“.
 

@@ -32,15 +32,15 @@ Summenzeile und farbiger Hervorhebung.
 
 **Reiter Daten – Abfrage**
 
-| Feld                          | Bedeutung                                                                                                       |
-| ----------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| **Abfragemodus \***           | **Aggregiert**: gruppieren und rechnen (Dimensionen + Metriken). **Rohdaten**: einzelne Zeilen ohne Berechnung. |
-| **Dimensionen**               | (Aggregiert) Spalten, nach denen gruppiert wird; eine Zeile je Wertkombination                                  |
-| **Metriken \***               | (Aggregiert) mindestens eine                                                                                    |
-| **Spalten \***                | (Rohdaten) die anzuzeigenden Spalten, mindestens eine                                                           |
-| **Sortierung**                | Reihenfolge der Zeilen                                                                                          |
-| **Zeilenlimit**               | höchstens so viele Zeilen (10 … 50.000, Standard 10.000)                                                        |
-| **Serverseitige Paginierung** | lädt immer nur die aktuelle Seite. Für sehr große Ergebnisse; Sortieren per Spaltenkopf ist dann nicht möglich. |
+| Feld                          | Bedeutung                                                                                                                                                                          |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Abfragemodus \***           | **Aggregiert**: gruppieren und rechnen (Dimensionen + Metriken). **Rohdaten**: einzelne Zeilen ohne Berechnung.                                                                    |
+| **Dimensionen**               | (Aggregiert) Spalten, nach denen gruppiert wird; eine Zeile je Wertkombination                                                                                                     |
+| **Metriken \***               | (Aggregiert) mindestens eine                                                                                                                                                       |
+| **Spalten \***                | (Rohdaten) die anzuzeigenden Spalten, mindestens eine                                                                                                                              |
+| **Sortierung**                | Reihenfolge der Zeilen                                                                                                                                                             |
+| **Zeilenlimit**               | höchstens so viele Zeilen (10 … 50.000, Standard 10.000)                                                                                                                           |
+| **Serverseitige Paginierung** | lädt immer nur die aktuelle Seite. Für sehr große Ergebnisse; Sortieren per Spaltenkopf ist dann nicht möglich. Beim automatischen Aktualisieren bleibt die aktuelle Seite stehen. |
 
 **Reiter Anpassen**
 
@@ -78,6 +78,10 @@ gegenüber einer früheren Periode und eine Verlaufslinie (Sparkline).
 | **Zeitspalte \***      | (mit Trend) die Zeitachse                                                                        |
 | **Time Grain \***      | (mit Trend) Periodenlänge, Standard **Tag**                                                      |
 | **Vergleichsperioden** | (mit Trend) mit welcher Periode verglichen wird: 1 = Vorperiode, 12 bei Monaten = Vorjahresmonat |
+
+Gibt es mehr Perioden als das Zeilenlimit (z. B. Minuten über ein Jahr), lädt die Big Number die
+**neuesten** Perioden. Die große Zahl ist also immer die jüngste Periode; die Sparkline beginnt dann
+später.
 
 **Reiter Anpassen:** **Untertitel** (Text unter der Zahl), **Sparkline anzeigen**, **Erhöhung ist
 gut** (aus: ein Anstieg wird rot statt grün dargestellt, z. B. bei Kosten oder Retouren).
@@ -174,12 +178,12 @@ Zeigt Anteile an einem Ganzen. Geeignet für **wenige** Teile (bis etwa 7).
 
 **Reiter Daten**
 
-| Feld                     | Bedeutung                               |
-| ------------------------ | --------------------------------------- |
-| **Dimensionen \***       | genau eine Spalte; ein Stück je Wert    |
-| **Metrik \***            | genau eine                              |
-| **Absteigend sortieren** | größtes Stück zuerst (Standard)         |
-| **Zeilenlimit**          | höchstens so viele Stücke (Standard 25) |
+| Feld                     | Bedeutung                                                                              |
+| ------------------------ | -------------------------------------------------------------------------------------- |
+| **Dimensionen \***       | genau eine Spalte; ein Stück je Wert                                                   |
+| **Metrik \***            | genau eine                                                                             |
+| **Absteigend sortieren** | größtes Stück zuerst (Standard)                                                        |
+| **Zeilenlimit**          | höchstens so viele Stücke (Standard 25); der Rest landet in **Sonstige** (siehe unten) |
 
 **Reiter Anpassen**
 
@@ -192,8 +196,12 @@ Zeigt Anteile an einem Ganzen. Geeignet für **wenige** Teile (bis etwa 7).
 | Legende                | Standard rechts; bei schmalem Platz rückt sie automatisch nach unten                                           |
 
 **Beispiel „Revenue Share by Product Line“:** Dimension `product_line`, Metrik **Total revenue**,
-Donut mit innerem Radius 40 %, Beschriftung Name und Prozent. Die Prozente beziehen sich auf die
-Summe der **angezeigten** Stücke.
+Donut mit innerem Radius 40 %, Beschriftung Name und Prozent.
+
+**Mehr Werte als das Zeilenlimit:** Bei Summen und Anzahlen (z. B. **Total revenue**, **Count**)
+fasst die Torte alle nicht geladenen Werte zu **Sonstige** zusammen. Die Prozente beziehen sich dann
+auf das Ganze. Bei Durchschnitten, Minimum, Maximum und eindeutigen Anzahlen geht das nicht; dort
+zeigt die Torte nur die geladenen Stücke, und die Prozente beziehen sich auf deren Summe.
 
 ---
 

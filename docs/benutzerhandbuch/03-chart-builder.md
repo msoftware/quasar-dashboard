@@ -90,8 +90,9 @@ korrigieren.“_
 
 ### 4. Chart aktualisieren
 
-Ein Klick auf **Chart aktualisieren** (oder **Strg+Enter**, auch während Sie in einem Feld tippen)
-fragt die Daten ab und zeichnet den Chart.
+Ein Klick auf **Chart aktualisieren** (oder **Strg+Enter**, auch während Sie in einem Feld des
+Chart-Builders tippen) fragt die Daten ab und zeichnet den Chart. In geöffneten Dialogen wie
+**Speichern** löst Strg+Enter nichts aus.
 
 Ändern Sie danach eine Einstellung im Reiter **Daten**, passt die Vorschau nicht mehr zu den
 Einstellungen. Der Builder zeigt das deutlich: Der Chart wird blass, der Knopf gelb und ein Hinweis
@@ -270,13 +271,13 @@ Hier bestimmen Sie, **wie** der Chart aussieht. Änderungen wirken sofort.
 
 Bei allen Typen gibt es im Abschnitt **Darstellung**:
 
-| Feld                                           | Wirkung                                                                                                              |
-| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| **Titel anzeigen**                             | In dieser Version ohne sichtbare Wirkung. In Dashboards steht der Name des Charts immer in der Kopfzeile der Kachel. |
-| **Farbschema**                                 | Standard, Pastell, Kräftig, Erdtöne, Monochrom                                                                       |
-| **Zahlenformat**                               | z. B. `Adaptiv`, `1.234`, `1.234,56`, `12,3 %`, `1.234,56 €` (siehe [Formate](09-tipps-und-faq.md#zahlenformate))    |
-| **Datumsformat**                               | z. B. `Adaptiv`, `30.06.2026`, `Jun 2026`                                                                            |
-| **Legende anzeigen**, **Position der Legende** | Oben, unten, links, rechts                                                                                           |
+| Feld                                           | Wirkung                                                                                                                                                                           |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Titel anzeigen**                             | In dieser Version ohne sichtbare Wirkung. In Dashboards steht der Name des Charts immer in der Kopfzeile der Kachel.                                                              |
+| **Farbschema**                                 | Standard, Pastell, Kräftig, Erdtöne, Monochrom                                                                                                                                    |
+| **Zahlenformat**                               | z. B. `Adaptiv`, `1.234`, `1.234,56`, `12,3 %`, `1.234,56 €` (siehe [Formate](09-tipps-und-faq.md#zahlenformate))                                                                 |
+| **Datumsformat**                               | z. B. `Adaptiv`, `30.06.2026`, `Jun 2026`. Ist es gröber als die Zeitkörnung (`Jun 2026` bei Tagen), erscheint ein Warnhinweis: Mehrere Balken tragen dann dieselbe Beschriftung. |
+| **Legende anzeigen**, **Position der Legende** | Oben, unten, links, rechts                                                                                                                                                        |
 
 Dazu kommen typspezifische Optionen, z. B. **Donut** und **Beschriftung** bei der Torte oder
 **Stapeln** bei Balken. Manche Optionen haben einen grauen **Hilfetext** darunter, der ihre Wirkung
@@ -322,7 +323,9 @@ Unter dem Chart stehen drei Reiter. Rechts daneben: Anzahl der Ergebniszeilen un
 | **Beschreibung**            | Optional, erscheint in der Chart-Liste unter dem Namen.                                             |
 | **Zu Dashboard hinzufügen** | **Nicht hinzufügen**, **Bestehendes Dashboard** (Auswahl) oder **Neues Dashboard** (Titel eingeben) |
 
-Wird der Chart einem Dashboard hinzugefügt, landet er dort **unten** in Standardgröße. Position und
+Wird der Chart einem Dashboard hinzugefügt, landet er dort **unten** in Standardgröße. Scheitert das
+Speichern, wird ein dafür neu angelegtes Dashboard wieder entfernt; Sie können es einfach erneut
+versuchen, ohne leere Dashboards zu hinterlassen. Position und
 Größe ändern Sie später im [Bearbeitungsmodus](06-dashboards.md#der-bearbeitungsmodus).
 
 **Bestehenden Chart speichern:** Bei einem bereits gespeicherten Chart bietet der Dialog zwei Knöpfe:

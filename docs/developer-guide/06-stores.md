@@ -113,16 +113,16 @@ Zustand des Chart-Builders. `QdChartBuilder` ist eine UI über diesem Store.
 
 ### Aktionen
 
-| Aktion                                                  | Beschreibung                                                                                                               |
-| ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `init({ chartId?, datasetId?, vizType? })`              | Builder initialisieren; ergänzt fehlende Parameter mit Plugin-Standards; ersetzt `row_limit` 10000 durch `defaultRowLimit` |
-| `setControl(name, value)`                               | einen Parameter setzen                                                                                                     |
-| `changeVizType(type)`                                   | Typ wechseln, kompatible Parameter übernehmen                                                                              |
-| `changeDataset(id)`                                     | Dataset wechseln; liefert die zurückgesetzten Controls                                                                     |
-| `run({ force? })`                                       | Query ausführen (bricht laufende ab)                                                                                       |
-| `fetchSamples()` / `fetchQuery()`                       | Tabs „Samples“ und „Query“ laden                                                                                           |
-| `save({ asNew, sliceName, description?, dashboards? })` | speichern (PUT) oder neu anlegen (POST), inkl. `query_context`; `dashboards` fügt den Chart unten an                       |
-| `resetResults()`                                        | Ergebnisse verwerfen                                                                                                       |
+| Aktion                                                  | Beschreibung                                                                                                                                                                                          |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `init({ chartId?, datasetId?, vizType? })`              | Builder initialisieren; ergänzt fehlende Parameter mit Plugin-Standards; ersetzt `row_limit` 10000 durch `defaultRowLimit`. Liefert `false`, wenn ein späteres `init`/`changeDataset` es überholt hat |
+| `setControl(name, value)`                               | einen Parameter setzen                                                                                                                                                                                |
+| `changeVizType(type)`                                   | Typ wechseln, kompatible Parameter übernehmen                                                                                                                                                         |
+| `changeDataset(id)`                                     | Dataset wechseln; liefert die zurückgesetzten Controls (leer, wenn überholt)                                                                                                                          |
+| `run({ force? })`                                       | Query ausführen (bricht laufende ab)                                                                                                                                                                  |
+| `fetchSamples()` / `fetchQuery()`                       | Tabs „Samples“ und „Query“ laden                                                                                                                                                                      |
+| `save({ asNew, sliceName, description?, dashboards? })` | speichern (PUT) oder neu anlegen (POST), inkl. `query_context`; `dashboards` fügt den Chart unten an                                                                                                  |
+| `resetResults()`                                        | Ergebnisse verwerfen                                                                                                                                                                                  |
 
 ---
 
@@ -136,8 +136,12 @@ Fabrik: Für jeden `key` (ID oder Slug) entsteht ein eigener Store `qd-dashboard
 können mehrere Dashboards gleichzeitig angezeigt werden. `QdDashboard` erzeugt den Store und stellt
 ihn per `provide` bereit.
 
-> **Lebensdauer:** Der Store bleibt bestehen, wenn die Komponente verschwindet (Routenwechsel).
-> `load()` setzt deshalb alles zurück: Bearbeitungsmodus, Dashboard und Chart-Zustände.
+> **Lebensdauer:** `QdDashboard` holt den Store mit `retainDashboardViewStore(key)` und gibt ihn beim
+> Unmount mit `releaseDashboardViewStore(key)` frei. Nach dem letzten Nutzer (dasselbe Dashboard kann
+> zweimal angezeigt werden) bricht `release` laufende Anfragen ab und entfernt den Store samt
+> Ergebnissen aus Pinia; der nächste Besuch beginnt leer. Wer den Store selbst mit
+> `useDashboardViewStore` hält, sollte ihn nach dem Unmount der Komponente nicht weiterverwenden.
+> `load()` setzt unabhängig davon alles zurück: Bearbeitungsmodus, Dashboard und Chart-Zustände.
 
 ### Zustand
 

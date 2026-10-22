@@ -25,6 +25,14 @@ All notable changes to `@jentsch/quasar-dashboard` are documented here. The form
 - `row_limit` missing or `null` now means the maximum of 50,000 rows instead of "unlimited"; a chart
   data request accepts at most 100 queries (400 above). The Spring Boot backend makes both
   configurable (`quasar-dashboard.query.max-row-limit`, `…max-queries-per-request`).
+- Pie: a second query fetches the grand total. If `row_limit` cuts off slices of an additive metric
+  (`SUM`, `COUNT`), the rest goes to "Others" and percentages refer to the whole.
+- Big Number with trend queries the newest periods first (`orderby [[time, false]]`), so `row_limit`
+  drops the oldest periods instead of the current one.
+- `QdDashboard` frees its view store on unmount (`retainDashboardViewStore` /
+  `releaseDashboardViewStore`); results of visited dashboards no longer stay in memory.
+- `useExploreStore().init()` resolves `true`, or `false` when a later `init` / `changeDataset`
+  superseded it.
 
 - Package scope renamed from `@acme` to `@jentsch`: install and import
   `@jentsch/quasar-dashboard` (ADR-025). Replace `@acme/quasar-dashboard` in imports, `style.css` and
@@ -32,6 +40,8 @@ All notable changes to `@jentsch/quasar-dashboard` are documented here. The form
 
 ### Added
 
+- `ControlConfig.warningWhen`: non-blocking hint below a control. `date_format` warns when the
+  format is coarser than the time grain (`dateFormatTooCoarse`).
 - Optimistic locking: charts and dashboards carry a `version` that every write increments. A `PUT`
   (chart, dashboard, dashboard filters) may send the version it is based on; if someone else saved
   meanwhile, the server answers 409 instead of overwriting. The frontend sends the version and
@@ -85,6 +95,18 @@ All notable changes to `@jentsch/quasar-dashboard` are documented here. The form
 
 ### Fixed
 
+- Bar, line and heatmap merged x values with the same label (date format coarser than the time
+  grain, seconds with the default format): later values silently overwrote earlier ones. Categories
+  are now keyed by the raw value; the default format for `PT1S` shows seconds.
+- Heatmap axes are sorted by the raw value (numbers numerically, NULL last) instead of as text.
+- Chart builder: a slower earlier load could replace the chart the route shows, so "Overwrite" saved
+  onto the wrong chart.
+- Table with server pagination: fast paging could show an older page, failed page requests were
+  silent, and every refresh jumped back to page 1.
+- Saving a chart into a new dashboard left an empty dashboard behind when the chart save failed.
+- Ctrl+Enter in the chart builder no longer swallows the key in dialogs and the host app.
+- A chart of an unregistered viz type shows "The visualization type … is not registered" instead of
+  a generic error.
 - Cascading native filters: a parent filter on a column the child's dataset lacks left the child's
   value list empty (the values endpoint answers 422). The filter dialog only offers parents whose
   column exists in the child's dataset, drops unusable parents on save, and `cascadeFilters()` skips
