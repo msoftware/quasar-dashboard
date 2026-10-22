@@ -1,0 +1,76 @@
+# Checks every push and pull request: frontend (lint, types, format, unit and browser tests,
+# fixture drift, build, bundle size) and backend (library, demo app and example service).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    # the screenshot baselines of the browser tests are rendered on Windows (*-chromium-win32.png)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4 # version from "packageManager" in package.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm format:check
+      - name: Install Chromium for the browser tests
+        run: pnpm --filter @jentsch/quasar-dashboard exec playwright install chromium
+      - run: pnpm test
+      - name: Backend fixtures match the mock backend
+        # the mock backend is the specification; the Java oracle tests read the exported fixtures
+        shell: bash
+        run: |
+          pnpm --filter @jentsch/mock-backend export:backend-fixtures
+          git diff --exit-code -- backend/quasar-dashboard-backend-sample-data
+      - run: pnpm build
+      - run: pnpm size-check
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: frontend-test-results
+          path: test-results/
+          retention-days: 7
+
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v5
+      # tests on H2 and an embedded PostgreSQL, including the shared oracle cases
+      - run: ./gradlew build --console=plain
+      - name: Example service (Spring Security, Flyway)
+        run: ./gradlew -p examples/reporting-service build --console=plain
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: backend-test-reports
+          path: |
+            backend/**/build/reports/tests/
+            backend/**/build/test-results/
+          retention-days: 7
