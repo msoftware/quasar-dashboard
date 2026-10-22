@@ -5,7 +5,7 @@ quellen:
   - docs/DECISIONS.md
   - docs/developer-guide/02-architektur.md
   - docs/backend-handbuch/01-ueberblick.md
-aktualisiert: 2026-10-21
+aktualisiert: 2026-10-22
 tags: [uebersicht, synthese]
 ---
 
@@ -44,7 +44,10 @@ flowchart LR
    Router, Pinia, i18n, Sicherheit und Datenbank. Die [Demo-App](entitaeten/demo-app.md) und der
    [Reporting-Service](entitaeten/reporting-service.md) zeigen die Einbindung.
 5. **Strenge Grenzen.** [Abhängigkeitsregeln](konzepte/abhaengigkeitsregeln.md) per ESLint, gekapselte
-   Fremdbibliotheken, `-Werror` im Java-Build, hohe Testabdeckung.
+   Fremdbibliotheken, `-Werror` im Java-Build, hohe Testabdeckung, CI bei jedem Push. Zur Laufzeit
+   begrenzen Zeilenlimit, Abfragezahl und Timeout jeden Request, und `version` verhindert, dass
+   gleichzeitige Bearbeitungen sich still überschreiben
+   ([Code-Review 2026-10](analysen/code-review-2026-10.md)).
 6. **Erweiterbar ohne Fork.** Eigene [Viz-Plugins](konzepte/viz-plugins.md), eigene SQL-Dialekte,
    ersetzbare Beans, Slots in den Seitenkomponenten.
 

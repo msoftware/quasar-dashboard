@@ -217,3 +217,21 @@ Nächster Vorschlag: `docs/developer-guide/06-stores.md` oder das Benutzerhandbu
 Namensregel mit `{0,63}`. Keine andere Stelle der Doku nennt das alte Muster. Aktualisiert:
 [Widersprüche](analysen/widersprueche.md), [Viz-Plugins](konzepte/viz-plugins.md),
 [Quelle Kap. 8](quellen/entwicklerhandbuch-visualisierungen.md), [Übersicht](uebersicht.md), Index.
+
+## [2026-10-22] query | Code-Review und Umsetzung der neun Maßnahmen
+
+Anlass: Code-Review des ganzen Repositorys (Gespräch, 2026-10-22), danach Umsetzung aller Maßnahmen
+in den Commits `75cc3dd`, `967a628`, `543332a`, `2eb8a69`, `bce9bac` und `55f9a60` (ADR-027,
+BE-23 … BE-25). Neu: [Code-Review 2026-10](analysen/code-review-2026-10.md).
+
+Aktualisiert: [REST-Vertrag](konzepte/rest-vertrag.md) (`version`, 409, 504, Grenzen,
+Datenbankfehler mit Referenz), [Query-Engine](konzepte/query-engine.md) (`row_limit` ohne Angabe =
+Maximum, Abfragen je Request, Sicherheit), [Ergebnis-Cache](konzepte/ergebnis-cache.md) (Zeilengrenze),
+[Metadaten-Speicher](konzepte/metadaten-speicher.md) (Spalte `version`, Schema-Upgrade),
+[Reporting-Service](entitaeten/reporting-service.md) (Rechtefilter), [Teststrategie](konzepte/teststrategie.md)
+(CI, Testzahlen), [Quelle ADRs](quellen/decisions.md), [Quelle Kap. 14](quellen/backend-architekturentscheidungen.md),
+[Übersicht](uebersicht.md), Index.
+
+Keine neuen Widersprüche: Die Handbücher wurden im selben Zug angepasst. Die Quellseiten zu Kapitel 6,
+11, 13 und zur REST-Referenz beschreiben den Stand vor dem Review; ihre Aussagen zu `row_limit` und
+Fehlermeldungen gelten nur noch eingeschränkt. Vorschlag: diese Kapitel bei Gelegenheit neu einlesen.

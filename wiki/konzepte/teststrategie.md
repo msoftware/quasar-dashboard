@@ -4,7 +4,7 @@ quellen:
   - README.md (Tests)
   - docs/DECISIONS.md (ADR-010, ADR-011, ADR-020, ADR-022)
   - docs/backend-handbuch/09-testen.md
-aktualisiert: 2026-10-21
+aktualisiert: 2026-10-22
 tags: [tests, qualitaet]
 ---
 
@@ -33,11 +33,29 @@ Welche Testarten es gibt, wo sie laufen und was sie absichern. Alle Ergebnisse l
 - Screenshot-Baselines gibt es nur für Windows/Chromium; Firefox und WebKit laufen optional ohne
   Screenshots (ADR-022).
 
+## CI
+
+Seit 2026-10-22 laufen die Prüfungen in GitHub Actions ([ci.yml](../../.github/workflows/ci.yml)):
+
+| Workflow                | Wann                  | Inhalt                                                                                          |
+| ----------------------- | --------------------- | ----------------------------------------------------------------------------------------------- |
+| `ci.yml`, `frontend`    | Push auf `main`, PR   | Lint, Typecheck, Format, Unit- und Browser-Tests, Fixture-Abgleich, Build, Size-Check (Windows) |
+| `ci.yml`, `backend`     | Push auf `main`, PR   | `./gradlew build` und der Build der Beispielanwendung (Ubuntu, JDK 21)                          |
+| `e2e.yml`               | nachts, auf Abruf     | Playwright gegen die Demo (Windows)                                                             |
+| `dependency-review.yml` | PR                    | neue Abhängigkeiten mit bekannten Schwachstellen (ab „high“)                                    |
+| Dependabot              | wöchentlich/monatlich | Updates für npm, Gradle (beide Builds) und GitHub Actions                                       |
+
+Windows, weil die Screenshot-Baselines dort entstehen (ADR-022). Der Fixture-Abgleich exportiert die
+Orakel-Fälle neu und bricht ab, wenn sie vom Stand im Repository abweichen
+([Orakel-Tests](orakel-tests.md)). Anlass war das [Code-Review 2026-10](../analysen/code-review-2026-10.md).
+
 ## Backend in Zahlen
 
-Stand 2026-10-21: 503 Tests, davon 86 Orakel-Fälle je Datenbank. Abdeckung der Bibliothek 99,9 %
+Stand 2026-10-22: 528 Tests, davon 86 Orakel-Fälle je Datenbank, dazu 16 in der Beispielanwendung. Abdeckung der Bibliothek 99,9 %
 der Anweisungen und 99 % der Zweige. Der Build bricht unter 90 % Zeilen- oder 80 % Zweigabdeckung
-ab ([Kap. 9](../../docs/backend-handbuch/09-testen.md), Commits `3cdddde`, `409349c`).
+ab ([Kap. 9](../../docs/backend-handbuch/09-testen.md), Commits `3cdddde`, `409349c`, `967a628`).
+
+Frontend: 153 Unit- und 62 Browser-Tests, Mock-Backend 79 Tests (Stand 2026-10-22).
 
 ## Siehe auch
 

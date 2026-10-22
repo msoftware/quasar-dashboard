@@ -7,7 +7,7 @@ quellen:
   - docs/backend-handbuch/06-query-engine.md (6.11)
   - backend/quasar-dashboard-backend/src/main/java/de/jentsch/quasardashboard/query/ResultCache.java
   - backend/quasar-dashboard-backend/src/main/java/de/jentsch/quasardashboard/service/ChartDataService.java
-aktualisiert: 2026-10-21
+aktualisiert: 2026-10-22
 tags: [backend, cache, performance]
 ---
 
@@ -26,6 +26,8 @@ die Datenbank nicht bei jedem Aufruf erneut belasten.
   unterscheiden, sind verschiedene Einträge; das Frontend erzeugt `QueryObject`s aber deterministisch
   ([Backend-Handbuch 6.11](../../docs/backend-handbuch/06-query-engine.md)).
 - `force: true` umgeht den Cache. Treffer melden `is_cached: true`.
+- Ergebnisse mit mehr als 10 000 Zeilen (`cache.max-rows-per-entry`) werden nicht gespeichert.
+  Vorher konnten 500 Einträge à 50 000 Zeilen den Speicher füllen (BE-24, [Code-Review 2026-10](../analysen/code-review-2026-10.md)).
 - Änderungen an Fakten-Tabellen werden erst nach Ablauf der TTL sichtbar.
 - Die TTL läuft auf der **Systemuhr**, nicht auf der fachlichen Uhr `quasarDashboardClock`. Sonst
   liefen Einträge bei gesetztem `fixed-now` nie ab; behoben in Commit `d57b631`
@@ -46,7 +48,8 @@ Lesen, das neue Ergebnis ersetzt den Eintrag. `clear()` leert alles, etwa nach e
 ## Mock-Backend
 
 Simuliert den Cache nur: identische Abfragen ohne `force` werden mit `is_cached: true` gemeldet
-(ADR-008).
+(ADR-008). Auch hier gilt die Grenze von 10 000 Zeilen (`MAX_CACHED_ROWS` in
+[chartData.ts](../../packages/mock-backend/src/handlers/chartData.ts)).
 
 ## Siehe auch
 

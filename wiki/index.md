@@ -6,11 +6,12 @@ Pflege: [CLAUDE.md](CLAUDE.md). Verlauf: [Log](log.md). Externe Quellen ablegen:
 
 ## Analysen
 
-| Seite                                              | Zusammenfassung                                                   |
-| -------------------------------------------------- | ----------------------------------------------------------------- |
-| [Übersicht](uebersicht.md)                         | Das Projekt in einem Bild: Teile, tragende Ideen, offene Punkte   |
-| [Widersprüche](analysen/widersprueche.md)          | Wo Quellen sich oder dem Code widersprechen (0 offen, 6 erledigt) |
-| [Bekannte Probleme](analysen/bekannte-probleme.md) | Gefundene Fehler mit Stand: 0 offen, 5 erledigt                   |
+| Seite                                                  | Zusammenfassung                                                     |
+| ------------------------------------------------------ | ------------------------------------------------------------------- |
+| [Übersicht](uebersicht.md)                             | Das Projekt in einem Bild: Teile, tragende Ideen, offene Punkte     |
+| [Widersprüche](analysen/widersprueche.md)              | Wo Quellen sich oder dem Code widersprechen (0 offen, 6 erledigt)   |
+| [Bekannte Probleme](analysen/bekannte-probleme.md)     | Gefundene Fehler mit Stand: 0 offen, 5 erledigt                     |
+| [Code-Review 2026-10](analysen/code-review-2026-10.md) | Neun Befunde (Grenzen, Rechte, Sperren, CSV, CI) und ihre Umsetzung |
 
 ## Entitäten
 
@@ -40,14 +41,14 @@ Pflege: [CLAUDE.md](CLAUDE.md). Verlauf: [Log](log.md). Externe Quellen ablegen:
 | [Metadaten-Speicher](konzepte/metadaten-speicher.md)     | Tabellen `qd_*`, `MetadataStore`, Repositories, Zustand pro Instanz                              |
 | [Entwicklungsumgebung](konzepte/entwicklungsumgebung.md) | Ports, Dev-Proxy, CORS, Stolperfallen wie das überschriebene JAR                                 |
 | [Abhängigkeitsregeln](konzepte/abhaengigkeitsregeln.md)  | wer wen importieren darf und warum                                                               |
-| [Teststrategie](konzepte/teststrategie.md)               | Unit, Komponenten, E2E, Backend; bemerkenswerte Entscheidungen                                   |
+| [Teststrategie](konzepte/teststrategie.md)               | Unit, Komponenten, E2E, Backend, CI; bemerkenswerte Entscheidungen                               |
 
 ## Quellen
 
 | Seite                                                                                                    | Rohquelle                                                               |
 | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | [README](quellen/readme.md)                                                                              | `README.md`                                                             |
-| [ADRs](quellen/decisions.md)                                                                             | `docs/DECISIONS.md` (ADR-001 … ADR-026)                                 |
+| [ADRs](quellen/decisions.md)                                                                             | `docs/DECISIONS.md` (ADR-001 … ADR-027)                                 |
 | [Entwicklerhandbuch: Architektur](quellen/entwicklerhandbuch-architektur.md)                             | `docs/developer-guide/02-architektur.md`                                |
 | [Entwicklerhandbuch: Visualisierungen](quellen/entwicklerhandbuch-visualisierungen.md)                   | `docs/developer-guide/08-visualisierungen/` (4 Dateien)                 |
 | [Entwicklerhandbuch: Backend-Anbindung](quellen/entwicklerhandbuch-backend-anbindung.md)                 | `docs/developer-guide/11-backend-anbindung.md`                          |
@@ -56,4 +57,4 @@ Pflege: [CLAUDE.md](CLAUDE.md). Verlauf: [Log](log.md). Externe Quellen ablegen:
 | [Backend-Handbuch: Überblick](quellen/backend-handbuch-ueberblick.md)                                    | `docs/backend-handbuch/01-ueberblick.md`                                |
 | [Backend-Handbuch: Query-Engine](quellen/backend-handbuch-query-engine.md)                               | `docs/backend-handbuch/06-query-engine.md`                              |
 | [Backend-Handbuch: Implementierungsdetails](quellen/backend-handbuch-implementierungsdetails.md)         | `docs/backend-handbuch/13-implementierungsdetails.md`                   |
-| [Backend-Handbuch: Architekturentscheidungen](quellen/backend-architekturentscheidungen.md)              | `docs/backend-handbuch/14-architekturentscheidungen.md` (BE-01 … BE-22) |
+| [Backend-Handbuch: Architekturentscheidungen](quellen/backend-architekturentscheidungen.md)              | `docs/backend-handbuch/14-architekturentscheidungen.md` (BE-01 … BE-25) |

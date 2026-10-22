@@ -9,7 +9,7 @@ quellen:
   - docs/backend-handbuch/14-architekturentscheidungen.md (BE-03, BE-07 … BE-12)
   - backend/quasar-dashboard-backend/src/main/java/de/jentsch/quasardashboard/query/QueryCompiler.java
   - packages/mock-backend/src/engine/aggregate.ts
-aktualisiert: 2026-10-21
+aktualisiert: 2026-10-22
 tags: [query-engine, backend, mock-backend]
 ---
 
@@ -68,7 +68,9 @@ beide Implementierungen:
 5. **Series-Limit:** nur die Top-N-Serien; die Rangmetrik wird über alle Zeilen einer Serie
    berechnet, nicht als Summe der Einzelwerte.
 6. **Sortierung** nach Spalten, Metrik-Labels oder Metrik-Objekten, `NULL` zuletzt.
-7. **Paginierung:** `row_offset`, dann `row_limit` (0 … 50 000).
+7. **Paginierung:** `row_offset`, dann `row_limit` (0 … 50 000). Fehlt `row_limit` oder ist es
+   `null`, gilt das Maximum; das SQL trägt also immer ein `LIMIT`. Nur die Werteliste einer Spalte
+   hat ein eigenes Limit. Ein Request trägt höchstens 100 Abfragen (BE-24, [Code-Review 2026-10](../analysen/code-review-2026-10.md)).
 
 ### Metriken
 
@@ -201,8 +203,11 @@ zur Anzeige.
 
 Namen nur aus Metadaten, Werte immer gebunden, Suchtexte maskieren `%` und `_`, Aggregate per
 Whitelist, `expressionType` nur `SIMPLE`, gespeicherte Metriken nur aus der Registrierung,
-`row_limit` höchstens 50 000. Die Host-Anwendung bleibt verantwortlich für das Review der
-Metrik-Ausdrücke und einen lesenden Datenbankbenutzer.
+`row_limit` höchstens 50 000 (auch ohne Angabe), höchstens 100 Abfragen je Request, Zeitlimit je
+Anweisung (`query.timeout`, 504 `BACKEND_TIMEOUT_ERROR`), Datenbankmeldungen nur im Log, CSV-Zellen
+gegen Formel-Injektion geschützt ([Kap. 6.13](../../docs/backend-handbuch/06-query-engine.md)). Die
+Host-Anwendung bleibt verantwortlich für das Review der Metrik-Ausdrücke und einen lesenden
+Datenbankbenutzer.
 
 ## Festgelegte Semantik (ADR-008)
 

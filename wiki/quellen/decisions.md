@@ -26,7 +26,8 @@ Datei: [docs/DECISIONS.md](../../docs/DECISIONS.md)
 | 019                | Barrierefreiheit und Farben im Dark Mode                                                       |
 | 021                | Paketierung der Bibliothek                                                                     |
 | 024                | Erweiterungspunkte der öffentlichen API (offener `VizType`, Slots)                             |
-| 026                | Spring-Boot-Backend; Details in BE-01 … BE-22 im Backend-Handbuch                              |
+| 026                | Spring-Boot-Backend; Details in BE-01 … BE-25 im Backend-Handbuch                              |
+| 027                | Schreibschutz, Grenzen für Abfragen und CI nach dem Code-Review                                |
 
 ## Kernaussagen
 
@@ -39,6 +40,9 @@ Datei: [docs/DECISIONS.md](../../docs/DECISIONS.md)
 - **ADR-024**: `VizType` ist offen (`BuiltinVizType | string`), eigene Viz-Typen brauchen keinen Cast.
 - **ADR-026**: Das Java-Backend übersetzt `QueryObject` in ein SQL-Statement, sortiert Text binär,
   löst Gleichstände über Gruppenschlüssel auf und wird gegen 86 Orakel-Fälle getestet.
+- **ADR-027**: optimistisches Sperren mit `version`, `row_limit` ohne Angabe = Maximum, höchstens
+  100 Abfragen, Timeout, Datenbankfehler nur mit Referenz, CSV-Schutz, CI
+  ([Code-Review 2026-10](../analysen/code-review-2026-10.md)).
 
 ## Auffälligkeiten
 

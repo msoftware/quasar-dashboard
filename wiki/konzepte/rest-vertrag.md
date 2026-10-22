@@ -79,7 +79,32 @@ Request- und Antworttypen ([Referenz](../../docs/developer-guide/referenz/rest-a
 | `DELETE /dashboard/{id}`                   | Dashboard löschen, Charts bleiben                                                                                                                                                                 |
 
 Validierung: `slice_name` 1–250 Zeichen, `dashboard_title` 1–500, `slug` passt auf
-`^[a-z0-9-]{1,255}$` und ist eindeutig (sonst 409).
+`^[a-z0-9-]{1,255}$` und ist eindeutig (sonst 409). `query_context` ist ein Objekt oder `null`; eine
+`datasource.id` darin muss `datasource_id` entsprechen (sonst 400). `GET /chart/{id}/data` läuft
+immer auf dem Dataset `datasource_id` ([Kap. 5.7, 5.8](../../docs/backend-handbuch/05-rest-api.md)).
+
+### Gleichzeitiges Bearbeiten (`version`)
+
+Charts und Dashboards tragen eine `version` (ab 1). Jedes Schreiben erhöht sie, auch
+`PUT /dashboard/{id}/filters` und die Wirkung eines Charts auf Dashboards (Anhängen, Löschen). Ein
+`PUT` darf die Version mitsenden, auf der er beruht:
+
+- passt sie → Schreiben, Antwort mit `version + 1`
+- passt sie nicht → **409** `{"message": {"version": ["Chart was changed by someone else. Reload and try again."]}}`
+- keine Ganzzahl → 400 `{"version": ["Must be an integer."]}`
+- fehlt sie → keine Prüfung
+
+Die Prüfung läuft vor der Feldvalidierung und im Java-Backend zusätzlich als Bedingung des `UPDATE`
+(`… AND version = ?`), damit auch zwei gleichzeitige Requests nicht beide gewinnen. Das Frontend
+sendet die Version beim Speichern im Chart-Builder, im Bearbeitungsmodus und im Filterdialog und zeigt
+bei 409 `qd.errors.staleVersion` ([Kap. 5.2](../../docs/backend-handbuch/05-rest-api.md),
+BE-23, [Code-Review 2026-10](../analysen/code-review-2026-10.md)).
+
+### Grenzen
+
+- `row_limit` fehlt oder ist `null` → 50 000 (das Maximum), nicht „unbegrenzt“.
+- Höchstens 100 `queries` je `POST /chart/data` (400 darüber).
+- Java-Backend: jede SQL-Anweisung bricht nach `quasar-dashboard.query.timeout` (30 s) ab → 504.
 
 ### Robustheit der Schnittstelle (Java-Backend)
 
@@ -126,15 +151,20 @@ Die Referenz nennt `id` nicht, beide Backends erlauben es. Andere Spalten ergebe
 
 ## Fehler
 
-| Status | Wann                                | Körper (beide Backends)                                                      | Anzeige im Client              |
-| ------ | ----------------------------------- | ---------------------------------------------------------------------------- | ------------------------------ |
-| 400    | ungültiges `q` oder ungültiger Body | `{"message": "…"}` oder Feldfehler `{"message": {"feld": ["…"]}}`            | Validierungsmeldung            |
-| 404    | Ressource fehlt                     | `{"message": "Chart not found"}`                                             | „nicht gefunden“               |
-| 409    | Slug schon vergeben                 | `{"message": {"slug": ["Slug already exists."]}}`                            | Konfliktmeldung                |
-| 422    | semantisch ungültige Abfrage        | `{"message": "…", "errors": [{"message", "error_type", "level", "extra"}]}`  | Fehlerkarte mit Server-Meldung |
-| 500    | Datenbank- oder unerwarteter Fehler | wie 422, `error_type` `GENERIC_DB_ENGINE_ERROR` bzw. `GENERIC_BACKEND_ERROR` | „Serverfehler (500)“ + Retry   |
+| Status | Wann                                     | Körper (beide Backends)                                                                  | Anzeige im Client                                                |
+| ------ | ---------------------------------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| 400    | ungültiges `q` oder ungültiger Body      | `{"message": "…"}` oder Feldfehler `{"message": {"feld": ["…"]}}`                        | Validierungsmeldung                                              |
+| 404    | Ressource fehlt                          | `{"message": "Chart not found"}`                                                         | „nicht gefunden“                                                 |
+| 409    | Slug schon vergeben, veraltete `version` | `{"message": {"slug": ["Slug already exists."]}}` bzw. `{"message": {"version": ["…"]}}` | Konfliktmeldung bzw. „Jemand anderes hat inzwischen gespeichert“ |
+| 422    | semantisch ungültige Abfrage             | `{"message": "…", "errors": [{"message", "error_type", "level", "extra"}]}`              | Fehlerkarte mit Server-Meldung                                   |
+| 500    | Datenbank- oder unerwarteter Fehler      | wie 422, `error_type` `GENERIC_DB_ENGINE_ERROR` bzw. `GENERIC_BACKEND_ERROR`             | „Serverfehler (500)“ + Retry                                     |
+| 504    | Abfrage zu lange (nur Java-Backend)      | wie 422, `error_type` `BACKEND_TIMEOUT_ERROR`                                            | „Serverfehler (504)“ + Retry                                     |
 
-Das Feld `errors` gibt es nur bei 422 und 500; Feldfehler als Objekt in `message` kommen bei 400 und
+Bei `GENERIC_DB_ENGINE_ERROR` nennt das Java-Backend nur eine Referenz
+(`Database error (reference a1b2c3d4)`), die Meldung der Datenbank steht im Log
+(`expose-database-errors` für die Entwicklung, BE-25).
+
+Das Feld `errors` gibt es nur bei 422, 500 und 504; Feldfehler als Objekt in `message` kommen bei 400 und
 409 vor. Kapitel 11 beschreibt das seit Commit `ca82515` genauso
 ([Widersprüche, W-02](../analysen/widersprueche.md)). Belege:
 [util.ts](../../packages/mock-backend/src/handlers/util.ts),

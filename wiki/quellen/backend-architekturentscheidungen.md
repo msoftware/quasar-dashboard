@@ -8,7 +8,7 @@ tags: [backend, entscheidungen]
 
 # Quelle: Backend-Handbuch, Kapitel 14 „Architekturentscheidungen“
 
-22 Entscheidungen BE-01 … BE-22 des Spring-Boot-Backends, jeweils mit Kontext, Entscheidung,
+25 Entscheidungen BE-01 … BE-25 des Spring-Boot-Backends, jeweils mit Kontext, Entscheidung,
 Alternativen und Konsequenzen. ADR-026 in `docs/DECISIONS.md` fasst sie zusammen.
 
 Datei:
@@ -40,6 +40,9 @@ Datei:
 | BE-20 | Strenger Build (`-Xlint:all -Werror`, feste Zeitzone und Locale) | [Teststrategie](../konzepte/teststrategie.md)               |
 | BE-21 | Beispielanwendung als eigener Build                              | [Reporting-Service](../entitaeten/reporting-service.md)     |
 | BE-22 | Dev-Proxy statt CORS in der Entwicklung                          | [Entwicklungsumgebung](../konzepte/entwicklungsumgebung.md) |
+| BE-23 | Optimistisches Sperren mit Versionsspalte                        | [REST-Vertrag](../konzepte/rest-vertrag.md)                 |
+| BE-24 | Harte Grenzen für Abfragen                                       | [Query-Engine](../konzepte/query-engine.md)                 |
+| BE-25 | Datenbankfehler nur mit Referenz                                 | [REST-Vertrag](../konzepte/rest-vertrag.md)                 |
 
 ## Kernaussagen
 

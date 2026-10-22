@@ -36,6 +36,9 @@ liegen getrennt davon, siehe [Spring-Boot-Backend](../entitaeten/spring-boot-bac
   (BE-05), Zeitstempel als `TIMESTAMP` mit UTC-Wandzeit.
 - Alles mit `IF NOT EXISTS`: `MetadataSchemaInitializer` führt das Skript bei jedem Start aus
   (`initialize-schema: always`), alternativ verwaltet die Anwendung es per Flyway oder Liquibase.
+- `qd_chart` und `qd_dashboard` haben eine Spalte `version` für das optimistische Sperren (BE-23).
+  Ältere Datenbanken bekommen sie über `ALTER TABLE … ADD COLUMN IF NOT EXISTS` am Ende von
+  `schema.sql` (geprüft von `SchemaUpgradeTest`); Hosts mit Flyway brauchen eine eigene Migration.
 
 ## `MetadataStore` und Repositories
 
@@ -44,12 +47,12 @@ liegen getrennt davon, siehe [Spring-Boot-Backend](../entitaeten/spring-boot-bac
 fort (`restartIdentity`), sonst kollidierte der nächste automatische Insert. JSON-`null` wird zu
 SQL-`NULL`.
 
-| Repository            | Besonderheit                                                                                                       |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `DatasetRepository`   | lädt Kopf, Spalten, Metriken und hält sie in einem `ConcurrentHashMap`-Cache; `evictCache()` nach Schemaänderungen |
-| `ChartRepository`     | lädt die `dashboards` einer ganzen Chart-Seite in einem Statement (`WHERE chart_id IN (…)`)                        |
-| `DashboardRepository` | `charts` wird bei jedem Lesen aus `position_json` abgeleitet; Schreiben erneuert `qd_dashboard_chart` komplett     |
-| `DatabaseRepository`  | nur Lesen und `insert`                                                                                             |
+| Repository            | Besonderheit                                                                                                                                                    |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DatasetRepository`   | lädt Kopf, Spalten, Metriken und hält sie in einem `ConcurrentHashMap`-Cache; `evictCache()` nach Schemaänderungen                                              |
+| `ChartRepository`     | lädt die `dashboards` einer ganzen Chart-Seite in einem Statement (`WHERE chart_id IN (…)`); `update` zählt `version` hoch, optional nur bei erwarteter Version |
+| `DashboardRepository` | `charts` wird bei jedem Lesen aus `position_json` abgeleitet; Schreiben erneuert `qd_dashboard_chart` komplett, Versionen wie bei Charts                        |
+| `DatabaseRepository`  | nur Lesen und `insert`                                                                                                                                          |
 
 Listen laufen über `ListSpec`, eine Whitelist der filter- und sortierbaren Felder mit ihrem
 SQL-Ausdruck, siehe [REST-Vertrag](rest-vertrag.md#listen).
@@ -70,6 +73,8 @@ in der Datenbank liegen. Ändert eine Migration ein Dataset, müssen alle Instan
 `evictCache()` aufrufen ([13.13](../../docs/backend-handbuch/13-implementierungsdetails.md)).
 
 ## Siehe auch
+
+- [Code-Review 2026-10](../analysen/code-review-2026-10.md)
 
 - [Dashboard-Layout](dashboard-layout.md)
 - [Ergebnis-Cache](ergebnis-cache.md)
