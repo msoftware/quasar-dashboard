@@ -17,8 +17,9 @@
         :aria-label="t('qd.common.dragHandle')"
         data-testid="qd-drag-handle"
       />
+      <!-- the tile header is the chart title: "Show title" off leaves it empty -->
       <div class="col ellipsis text-subtitle2 qd-dashboard-item__title" :title="title">
-        {{ title }}
+        <template v-if="params?.show_title !== false">{{ title }}</template>
       </div>
       <filter-indicator v-if="chart" :state="filterState" class="q-mr-xs" />
       <q-btn
@@ -122,6 +123,7 @@
         :dataset="store.datasetOf(chart)"
         :extra="filterState.extra"
         :title="title"
+        :show-title="false"
         @retry="reload"
       />
     </div>
@@ -147,6 +149,7 @@
             :status="rendererStatus"
             :error="state.error"
             :extra="filterState.extra"
+            :show-title="false"
             @retry="reload"
           />
         </q-card-section>

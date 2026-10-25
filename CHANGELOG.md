@@ -22,6 +22,10 @@ All notable changes to `@jentsch/quasar-dashboard` are documented here. The form
 
 ### Changed
 
+- "Show title" (`show_title`) now has an effect: `QdChartRenderer` shows the chart name above the
+  chart unless the option is off (prop `showTitle` defaults to `null` = follow the option; pass
+  `false` or `true` to override). In dashboards the option controls the name in the tile header.
+  The demo playground uses the renderer title instead of its own heading.
 - `row_limit` missing or `null` now means the maximum of 50,000 rows instead of "unlimited"; a chart
   data request accepts at most 100 queries (400 above). The Spring Boot backend makes both
   configurable (`quasar-dashboard.query.max-row-limit`, `…max-queries-per-request`).
@@ -95,6 +99,8 @@ All notable changes to `@jentsch/quasar-dashboard` are documented here. The form
 
 ### Fixed
 
+- Time range picker: switching to a taller mode in a low window no longer pushes "Apply" below the
+  window; the menu repositions itself and only its content scrolls.
 - "Unsaved changes" was asked without a change: after opening the chart builder on a dataset
   (`/explore?dataset=…`, a new chart now counts as changed once something beyond the dataset is
   set), when applying or saving filters in the dashboard editor (`useDirtyGuard` has a new option

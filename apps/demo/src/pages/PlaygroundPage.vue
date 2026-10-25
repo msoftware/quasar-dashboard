@@ -26,7 +26,7 @@
     <div class="row q-col-gutter-md">
       <div v-for="chart in examples" :key="chart.id" class="col-12 col-md-6 col-xl-4">
         <q-card flat bordered :data-testid="`demo-playground-${chart.viz_type}`">
-          <q-card-section class="text-subtitle1 q-pb-none">{{ chart.slice_name }}</q-card-section>
+          <!-- the renderer shows the chart name ("Show title") -->
           <q-card-section class="demo-playground__chart">
             <qd-chart-renderer :chart-id="chart.id" />
           </q-card-section>

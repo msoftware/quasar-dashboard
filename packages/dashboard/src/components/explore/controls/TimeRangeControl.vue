@@ -12,6 +12,7 @@
       data-testid="qd-time-range"
     >
       <q-menu
+        ref="menu"
         v-model="open"
         anchor="bottom left"
         self="top left"
@@ -32,59 +33,64 @@
             />
           </q-card-section>
 
-          <q-card-section v-if="mode === 'last'" class="q-pt-none">
-            <q-option-group
-              v-model="preset"
-              :options="presetOptions"
-              type="radio"
-              dense
-              data-testid="qd-time-range-presets"
-            />
-          </q-card-section>
+          <!-- grows with the mode; scrolls when the window is too low, modes and actions stay -->
+          <div class="qd-time-range__body">
+            <q-card-section v-if="mode === 'last'" class="q-pt-none">
+              <q-option-group
+                v-model="preset"
+                :options="presetOptions"
+                type="radio"
+                dense
+                data-testid="qd-time-range-presets"
+              />
+            </q-card-section>
 
-          <q-card-section v-else-if="mode === 'advanced'" class="q-pt-none column q-gutter-sm">
-            <q-input
-              v-model="start"
-              dense
-              outlined
-              clearable
-              :label="t('qd.timeRange.start')"
-              :hint="t('qd.timeRange.startHint')"
-              data-testid="qd-time-range-start"
-            />
-            <q-input
-              v-model="end"
-              dense
-              outlined
-              clearable
-              :label="t('qd.timeRange.end')"
-              :hint="t('qd.timeRange.endHint')"
-              data-testid="qd-time-range-end"
-            />
-          </q-card-section>
+            <q-card-section v-else-if="mode === 'advanced'" class="q-pt-none column q-gutter-sm">
+              <q-input
+                v-model="start"
+                dense
+                outlined
+                clearable
+                :label="t('qd.timeRange.start')"
+                :hint="t('qd.timeRange.startHint')"
+                data-testid="qd-time-range-start"
+              />
+              <q-input
+                v-model="end"
+                dense
+                outlined
+                clearable
+                :label="t('qd.timeRange.end')"
+                :hint="t('qd.timeRange.endHint')"
+                data-testid="qd-time-range-end"
+              />
+            </q-card-section>
 
-          <q-card-section v-else-if="mode === 'custom'" class="q-pt-none flex flex-center">
-            <q-date
-              v-model="dates"
-              range
-              minimal
-              mask="YYYY-MM-DD"
-              :default-year-month="defaultYearMonth"
-              :locale="dateLocale"
-              data-testid="qd-time-range-date"
-            />
-          </q-card-section>
+            <q-card-section v-else-if="mode === 'custom'" class="q-pt-none flex flex-center">
+              <q-date
+                v-model="dates"
+                range
+                minimal
+                mask="YYYY-MM-DD"
+                :default-year-month="defaultYearMonth"
+                :locale="dateLocale"
+                data-testid="qd-time-range-date"
+              />
+            </q-card-section>
 
-          <q-card-section class="q-pt-none">
-            <div class="text-caption qd-time-range__caption">{{ t('qd.timeRange.resolved') }}</div>
-            <div
-              class="qd-time-range__preview text-body2"
-              :class="{ 'text-negative': !preview.valid }"
-              data-testid="qd-time-range-preview"
-            >
-              {{ preview.text }}
-            </div>
-          </q-card-section>
+            <q-card-section class="q-pt-none">
+              <div class="text-caption qd-time-range__caption">
+                {{ t('qd.timeRange.resolved') }}
+              </div>
+              <div
+                class="qd-time-range__preview text-body2"
+                :class="{ 'text-negative': !preview.valid }"
+                data-testid="qd-time-range-preview"
+              >
+                {{ preview.text }}
+              </div>
+            </q-card-section>
+          </div>
 
           <q-card-actions align="right">
             <q-btn
@@ -111,7 +117,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
+import type { QMenu } from 'quasar'
 import { useI18n } from 'vue-i18n'
 import { useDashboardOptions } from '../../../composables/useDashboardApi'
 import { TIME_RANGE_PRESET_KEYS, useTimeRangeLabel } from '../../../composables/useTimeRangeLabel'
@@ -137,6 +144,12 @@ const options = useDashboardOptions()
 
 const open = ref(false)
 const mode = ref<Mode>('none')
+const menu = ref<QMenu | null>(null)
+// the menu keeps its first position; a taller mode must not push "Apply" below the window
+watch(mode, async () => {
+  await nextTick()
+  menu.value?.updatePosition()
+})
 const preset = ref<string>('Last week')
 const start = ref<string | null>('')
 const end = ref<string | null>('')
@@ -286,6 +299,15 @@ function apply(): void {
   &__card {
     min-width: min(380px, calc(100vw - 24px));
     max-width: 460px;
+    // the menu limits its height to the space in the window (Quasar sets max-height inline)
+    max-height: inherit;
+    display: flex;
+    flex-direction: column;
+  }
+  &__body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
   }
   // buttons grow from their label width, so a long label ("Benutzerdefiniert") is not cut off
   &__modes .q-btn {

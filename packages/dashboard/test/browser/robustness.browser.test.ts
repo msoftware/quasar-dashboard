@@ -1,3 +1,4 @@
+/* eslint-disable vue/one-component-per-file -- small harness components (slots, layout around a control) */
 import { describe } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { page, userEvent } from 'vitest/browser'
@@ -230,6 +231,58 @@ describe('manual test run 2026-10: findings', () => {
     expect(clipped).toHaveLength(0)
     await page.getByTestId('qd-time-range-mode-custom').click()
     await expect.poll(() => textOf(page.getByTestId('qd-time-range-date'))).toMatch(/Juni.*2026/)
+  })
+
+  test('Teil F: the time range menu stays inside a low window when it grows', async () => {
+    await page.viewport(1280, 600)
+    try {
+      await render(
+        defineComponent({
+          setup: () => () =>
+            h('div', { style: { paddingTop: '260px', width: '320px' } }, [
+              h(TimeRangeControl, { modelValue: 'No filter' }),
+            ]),
+        }),
+      )
+      await page.getByTestId('qd-time-range').click()
+      const apply = () => page.getByTestId('qd-time-range-apply').element().getBoundingClientRect()
+      for (const mode of ['custom', 'advanced', 'last', 'custom']) {
+        await page.getByTestId(`qd-time-range-mode-${mode}`).click()
+        await expect.poll(() => apply().bottom).toBeLessThanOrEqual(window.innerHeight)
+        expect(apply().top).toBeGreaterThanOrEqual(0)
+      }
+    } finally {
+      await page.viewport(1280, 800)
+    }
+  })
+
+  test('Teil F: "Show title" shows the chart name above a standalone chart', async () => {
+    const title = () => document.querySelector('.qd-chart-renderer__title')?.textContent?.trim()
+    const shown = await render(sized(QdChartRenderer, 640, 400), { props: { chartId: 1 } })
+    await expect.element(page.getByTestId('qd-viz-bar')).toBeVisible()
+    expect(title()).toBe('Revenue by Region')
+    shown.unmount()
+    await render(sized(QdChartRenderer, 640, 400), {
+      props: { chartId: 1, params: { ...chartParams(1), show_title: false } },
+    })
+    await expect.element(page.getByTestId('qd-viz-bar')).toBeVisible()
+    expect(title()).toBeUndefined()
+  })
+
+  test('Teil F: "Show title" off leaves the dashboard tile header empty', async ({ db }) => {
+    db.charts.get(1)!.params.show_title = false
+    await render(sized(QdDashboard, 1280, 900), { props: { dashboardId: 1, syncUrl: false } })
+    const header = (id: string) =>
+      page.getByTestId(`qd-item-${id}`).element().querySelector('.qd-dashboard-item__title')
+    await expect
+      .poll(() => header('chart-2')?.textContent?.trim())
+      .toBe('Monthly Revenue by Region')
+    expect(header('chart-1')?.textContent?.trim()).toBe('')
+    // the name stays available to screen readers
+    expect(page.getByTestId('qd-item-chart-1').element().getAttribute('aria-label')).toMatch(
+      /Revenue by Region/,
+    )
+    expect(document.querySelector('.qd-chart-renderer__title')).toBeNull()
   })
 
   test('C-14: a search without hits says so and offers a reset', async () => {

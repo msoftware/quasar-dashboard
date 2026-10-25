@@ -8,7 +8,10 @@
     :aria-busy="currentStatus === 'loading'"
     data-testid="qd-chart-renderer"
   >
-    <div v-if="showTitle && displayTitle" class="qd-chart-renderer__title text-subtitle2 ellipsis">
+    <div
+      v-if="titleVisible && displayTitle"
+      class="qd-chart-renderer__title text-subtitle2 ellipsis"
+    >
       {{ displayTitle }}
     </div>
     <div class="qd-chart-renderer__body">
@@ -76,7 +79,8 @@ const props = withDefaults(
     /** Native filter overrides. */
     extra?: ExtraFormData
     title?: string | null
-    showTitle?: boolean
+    /** Title above the chart; `null` follows the chart option `show_title` (default on). */
+    showTitle?: boolean | null
     /** Preview is outdated (explore). */
     stale?: boolean
     dataset?: Dataset | null
@@ -89,7 +93,7 @@ const props = withDefaults(
     error: null,
     extra: () => ({ filters: [] }),
     title: null,
-    showTitle: false,
+    showTitle: null,
     stale: false,
     dataset: null,
   },
@@ -138,6 +142,7 @@ const isEmpty = computed(
     (currentResults.value[0]?.rowcount ?? 0) === 0,
 )
 const displayTitle = computed(() => props.title ?? chart.value?.slice_name ?? '')
+const titleVisible = computed(() => props.showTitle ?? currentParams.value?.show_title !== false)
 const ariaLabel = computed(() =>
   t('qd.a11y.chart', {
     type: plugin.value ? t(`qd.${plugin.value.labelKey}`) : '',

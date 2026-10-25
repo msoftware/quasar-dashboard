@@ -57,7 +57,7 @@ test('Anleitungen 1–4', async ({ page, db }) => {
   await newChart(page, 'sales', 'bar')
   await selectOption(page, 'qd-input-x_axis', /region$/)
   await addSavedMetric(page, 'metrics', /Total revenue/)
-  await selectOption(page, 'qd-orderby-key', 'total_revenue')
+  await selectOption(page, 'qd-orderby-key', 'Total revenue')
   await runChart(page, 'bar')
   await page.getByRole('tab', { name: 'Anpassen' }).click()
   await page.getByTestId('qd-input-show_value').click()
