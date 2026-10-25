@@ -5,6 +5,8 @@
       flat
       dense
       class="qd-table-chart__table"
+      :class="{ 'qd-table-chart__table--fixed': !!vm.columnWidth }"
+      :table-style="fixedTableStyle"
       :rows="rows"
       :columns="qColumns"
       row-key="__idx"
@@ -151,6 +153,12 @@ const qColumns = computed<QTableProps['columns']>(() =>
   })),
 )
 
+const fixedTableStyle = computed(() =>
+  vm.value.columnWidth
+    ? { width: `${vm.value.columnWidth * vm.value.columns.length}px` }
+    : undefined,
+)
+
 function formatCell(column: string, value: ResultValue | undefined): string {
   const col = vm.value.columns.find((c) => c.name === column)
   return formatValue(value ?? null, col?.coltype, {
@@ -233,6 +241,16 @@ onBeforeUnmount(() => pageController?.abort())
     height: 100%;
     td {
       font-variant-numeric: tabular-nums;
+    }
+    // with an automatic layout a column width is only a hint and gets squeezed to the content;
+    // the table gets the summed width so spare space is not spread over the columns
+    &--fixed table {
+      table-layout: fixed;
+      td,
+      th {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
     }
     thead tr th {
       position: sticky;

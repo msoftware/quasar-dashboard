@@ -68,13 +68,18 @@ const options = computed(() => {
     seen.add(value)
     out.push({ value, label })
   }
+  // saved metrics and columns are listed by their verbose name, the value stays technical
+  const savedMetrics = new Map(props.dataset?.metrics.map((m) => [m.metric_name, m]) ?? [])
   for (const k of METRIC_KEYS) {
     const v = props.params[k]
     const list = (Array.isArray(v) ? v : v ? [v] : []) as Metric[]
-    list.forEach((m) => push(metricLabel(m)))
+    list.forEach((m) => {
+      const saved = typeof m === 'string' ? savedMetrics.get(m) : undefined
+      push(metricLabel(m), saved?.verbose_name || undefined)
+    })
   }
-  props.dataset?.metrics.forEach((m) => push(m.metric_name))
-  props.dataset?.columns.forEach((c) => push(c.column_name))
+  props.dataset?.metrics.forEach((m) => push(m.metric_name, m.verbose_name || undefined))
+  props.dataset?.columns.forEach((c) => push(c.column_name, c.verbose_name || undefined))
   return out
 })
 

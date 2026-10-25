@@ -38,6 +38,14 @@
   min-height: 0;
 }
 
+// list pages (filter row, table/cards): a single-line column so a wide table scrolls inside instead of
+// widening the page; `gap` instead of q-gutter-y, whose negative margins clash with q-col-gutter rows
+.qd-page-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
 .qd-muted {
   opacity: var(--qd-muted-opacity);
 }

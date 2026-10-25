@@ -1,5 +1,5 @@
 <template>
-  <div class="qd-dataset-browser column q-gutter-y-md" data-testid="qd-dataset-browser">
+  <div class="qd-dataset-browser qd-page-stack" data-testid="qd-dataset-browser">
     <div class="row items-center q-col-gutter-sm">
       <div class="col-12 col-sm-6 col-md-5">
         <q-input

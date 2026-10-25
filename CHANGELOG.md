@@ -95,6 +95,15 @@ All notable changes to `@jentsch/quasar-dashboard` are documented here. The form
 
 ### Fixed
 
+- Metric chips and the "Sort by" options show the verbose name of saved metrics and columns
+  ("Total revenue" instead of `total_revenue`).
+- Table: the column width is applied exactly (fixed table layout); before, the browser shrank the
+  columns to their content.
+- Dashboard editor: an element dropped near the right edge stays inside the grid instead of
+  overlapping other tiles; a tile moved with the arrow keys can be undone (the grid's compaction no
+  longer adds its own undo step, `update:layout` carries `{ record: false }` for it).
+- Dataset, chart and dashboard lists no longer widen the page in narrow windows; wide tables scroll
+  inside (`.qd-page-stack`).
 - Bar, line and heatmap merged x values with the same label (date format coarser than the time
   grain, seconds with the default format): later values silently overwrote earlier ones. Categories
   are now keyed by the raw value; the default format for `PT1S` shows seconds.

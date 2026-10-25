@@ -1,5 +1,5 @@
 <template>
-  <div class="qd-chart-list column q-gutter-y-md" data-testid="qd-chart-list">
+  <div class="qd-chart-list qd-page-stack" data-testid="qd-chart-list">
     <div class="row items-center q-col-gutter-sm">
       <div class="col-12 col-md-4">
         <q-input

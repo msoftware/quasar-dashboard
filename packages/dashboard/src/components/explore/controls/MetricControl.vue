@@ -18,7 +18,7 @@
         text-color="white"
         draggable="true"
         class="qd-metric-control__chip"
-        :title="`${metricLabel(m)} – ${t('qd.explore.metric.reorder')}`"
+        :title="`${displayName(m)} – ${t('qd.explore.metric.reorder')}`"
         :remove-aria-label="t('qd.common.remove')"
         data-testid="qd-metric-chip"
         @remove="remove(index)"
@@ -28,7 +28,7 @@
       >
         <!-- edit and remove are sibling controls (a clickable chip would nest the remove button) -->
         <button type="button" class="qd-chip-button ellipsis" @click="edit(index)">
-          {{ metricLabel(m) }}
+          {{ displayName(m) }}
         </button>
       </q-chip>
       <span v-if="list.length === 0" class="qd-metric-control__empty text-caption">
@@ -81,6 +81,12 @@ const dropActive = ref(false)
 const list = computed<Metric[]>(() =>
   Array.isArray(props.modelValue) ? props.modelValue : props.modelValue ? [props.modelValue] : [],
 )
+
+/** Saved metrics show their verbose name; ad-hoc metrics their label. */
+function displayName(m: Metric): string {
+  if (typeof m !== 'string') return metricLabel(m)
+  return props.dataset?.metrics.find((s) => s.metric_name === m)?.verbose_name || m
+}
 
 const keyOf = (m: Metric, index: number) =>
   typeof m === 'string' ? `s-${m}` : `a-${m.optionName}-${index}`

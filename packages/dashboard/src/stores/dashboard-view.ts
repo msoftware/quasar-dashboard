@@ -463,6 +463,10 @@ function createDashboardViewStore(key: string) {
       draftPosition.value = next
     }
 
+    /** A drop near the right edge keeps the new item inside the grid. */
+    const dropX = (at: { x: number } | undefined, w: number, columns: number) =>
+      Math.max(0, Math.min(at?.x ?? 0, columns - w))
+
     function uniqueItemId(base: string): string {
       const ids = new Set(items.value.map((i) => i.id))
       return ids.has(base) ? newItemId(base) : base
@@ -480,7 +484,7 @@ function createDashboardViewStore(key: string) {
         p.items.push({ id, type: 'chart', chartId })
         p.layout.push({
           i: id,
-          x: at?.x ?? 0,
+          x: dropX(at, size.w, p.columns),
           y: at?.y ?? bottomY(p.layout),
           ...size,
           minW: MIN_W,
@@ -499,7 +503,7 @@ function createDashboardViewStore(key: string) {
         p.items.push({ id, type: 'markdown', markdown, background: 'card' })
         p.layout.push({
           i: id,
-          x: at?.x ?? 0,
+          x: dropX(at, size.w, p.columns),
           y: at?.y ?? bottomY(p.layout),
           ...size,
           minW: MIN_W,
@@ -545,17 +549,28 @@ function createDashboardViewStore(key: string) {
       })
     }
 
-    /** New geometry from the grid (drag/resize). Only real changes create a history entry. */
-    function updateLayout(layout: GridLayoutItem[]): void {
+    /**
+     * New geometry from the grid (drag/resize). Only real changes create a history entry;
+     * `record: false` (the grid compacted a layout it was given) updates the draft without one.
+     */
+    function updateLayout(layout: GridLayoutItem[], opts: { record?: boolean } = {}): void {
       if (!draftPosition.value || layoutKey(layout) === layoutKey(draftPosition.value.layout))
         return
-      mutate((p) => {
+      const apply = (p: DashboardPosition) => {
         const byId = new Map(layout.map((l) => [l.i, l]))
         p.layout = p.layout.map((l) => {
           const n = byId.get(l.i)
           return n ? { ...l, x: n.x, y: n.y, w: n.w, h: n.h } : l
         })
-      })
+      }
+      if (opts.record !== false) {
+        mutate(apply)
+        return
+      }
+      if (!editMode.value) return
+      const next = clone(draftPosition.value)
+      apply(next)
+      draftPosition.value = next
     }
 
     /** Keyboard move/resize (a11y). */

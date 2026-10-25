@@ -134,6 +134,35 @@ describe('dashboard view store – edit details', () => {
     expect(store.items).toHaveLength(1)
   })
 
+  it('a keyboard move followed by the grid compaction is one undo step (G-22)', async () => {
+    const store = freshStore()
+    await store.load('web-traffic')
+    store.enterEdit()
+    const before = JSON.stringify(store.position!.layout)
+    const id = store.position!.layout[0]!.i
+    store.nudge(id, { dy: 1 })
+    expect(store.canUndo).toBe(true)
+    // the grid reports its compacted version of the given layout: no history entry
+    store.updateLayout(
+      store.position!.layout.map((l) => (l.i === id ? { ...l, y: l.y - 1 } : l)),
+      { record: false },
+    )
+    expect(JSON.stringify(store.position!.layout)).toBe(before)
+    store.undo()
+    expect(store.canUndo).toBe(false)
+    expect(JSON.stringify(store.position!.layout)).toBe(before)
+  })
+
+  it('a drop near the right edge keeps the new item inside the grid (G-15)', async () => {
+    const store = freshStore()
+    await store.load('web-traffic')
+    store.enterEdit()
+    const id = await store.addChart(1, { x: 11, y: 0 })
+    expect(store.position?.layout.find((l) => l.i === id)).toMatchObject({ x: 6, w: 6 })
+    const md = store.addMarkdown('x', { x: 10, y: 0 })
+    expect(store.position?.layout.find((l) => l.i === md)).toMatchObject({ x: 8, w: 4 })
+  })
+
   it('saving filters while editing updates the draft metadata and keeps applied values', async () => {
     const store = freshStore()
     await store.load('sales-overview')

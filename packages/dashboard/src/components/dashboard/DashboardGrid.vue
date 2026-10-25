@@ -9,7 +9,7 @@
     @drop="onDrop"
   >
     <!-- narrow screens: items stacked in one column (display only, the layout is not changed) -->
-    <div v-if="stacked" class="qd-dashboard-grid__stack column q-gutter-y-sm">
+    <div v-if="stacked" class="qd-dashboard-grid__stack column no-wrap q-gutter-y-sm">
       <div
         v-for="item in sortedLayout"
         :key="item.i"
@@ -109,7 +109,8 @@ const props = withDefaults(
   },
 )
 const emit = defineEmits<{
-  'update:layout': [GridLayoutItem[]]
+  /** `record: false` = the grid only compacted a layout it was given (no user change). */
+  'update:layout': [GridLayoutItem[], { record: boolean }?]
   /** External element dropped at a grid position. */
   drop: [{ x: number; y: number; data: string }]
 }>()
@@ -120,10 +121,17 @@ const dropActive = ref(false)
 
 const toLib = (items: GridLayoutItem[]): LibItem[] => items.map((l) => ({ ...l }))
 const local = ref<LibItem[]>(toLib(props.layout))
+/**
+ * The library compacts every layout it receives and reports the result like a drag. Such a report
+ * (on mount and after a new layout from outside, e.g. a keyboard move, a drop or undo) is only a
+ * normalization and must not become an undo step of its own.
+ */
+let external = true
 watch(
   () => props.layout,
   (next) => {
     if (layoutKey(next) !== layoutKey(fromLib(local.value)) || next.length !== local.value.length) {
+      external = true
       local.value = toLib(next)
     }
   },
@@ -151,7 +159,9 @@ const sortedLayout = computed(() => [...props.layout].sort((a, b) => a.y - b.y |
 /** End of a drag/resize interaction: emit the new geometry. */
 function onLayoutUpdated(items: LibItem[]): void {
   const next = fromLib(items)
-  if (layoutKey(next) !== layoutKey(props.layout)) emit('update:layout', next)
+  const record = !external
+  external = false
+  if (layoutKey(next) !== layoutKey(props.layout)) emit('update:layout', next, { record })
 }
 
 /** Keyboard move (arrows) and resize (Shift+arrows) for a focused item (a11y). */
