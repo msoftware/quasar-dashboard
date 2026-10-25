@@ -22,7 +22,7 @@ const apiProxy = process.env.QD_API_PROXY
 
 export default defineConfig((ctx) => {
   return {
-    boot: ['i18n', 'msw', 'dashboard'],
+    boot: ['i18n', 'dark', 'msw', 'dashboard'],
 
     css: ['app.scss'],
 

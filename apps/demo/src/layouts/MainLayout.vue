@@ -7,13 +7,14 @@
         <q-badge v-if="mock" color="deep-orange-10" class="q-mr-md" data-testid="demo-mock-badge">
           {{ t('app.mockBadge') }}
         </q-badge>
+        <!-- active button: fixed dark blue, the dark-mode primary (#90caf9) is unreadable on white -->
         <q-btn-toggle
           :model-value="locale"
           dense
           unelevated
           no-caps
           toggle-color="white"
-          toggle-text-color="primary"
+          toggle-text-color="blue-10"
           text-color="white"
           :options="languageOptions"
           :aria-label="t('app.language')"
