@@ -340,35 +340,35 @@ Wenn nicht anders angegeben, gilt Dataset `sales`, Zeitbereich „Kein Filter“
 Basis: Tabelle (aggregiert), Metrik Count, keine Dimension. Nach jedem Filter ausführen und den Wert
 prüfen; danach den Filter wieder entfernen.
 
-| Nr.   | Schritte (Filter)                                             | Erwartetes Ergebnis                                                                                        | Erg. |
-| ----- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ---- |
-| D-080 | **+ Filter hinzufügen**, Spalte öffnen                        | nur filterbare Spalten, auch `order_id`                                                                    | ☐    |
-| D-081 | Textspalte `region`: Operator-Liste                           | gleich, ungleich, in, nicht in, wie, wie (ohne Groß-/Kleinschreibung), nicht wie, ist leer, ist nicht leer | ☐    |
-| D-082 | Zahlspalte `quantity`: Operator-Liste                         | gleich, ungleich, größer/kleiner als, größer/kleiner oder gleich, in, nicht in, ist leer, ist nicht leer   | ☐    |
-| D-083 | Ja/Nein `is_returned`: Operator-Liste                         | ist wahr, ist falsch, ist leer                                                                             | ☐    |
-| D-084 | Zeitspalte `order_date`: Operator-Liste                       | im Zeitbereich                                                                                             | ☐    |
-| D-085 | `region` gleich `EMEA`                                        | 1.680; Chip „region = EMEA“ (oder ähnlich)                                                                 | ☐    |
-| D-086 | `region` ungleich `EMEA`                                      | 3.320                                                                                                      | ☐    |
-| D-087 | `region` in `AMER`, `APAC` (Werte aus Vorschlagsliste)        | 2.658; Vorschlagsliste zeigt die vorhandenen Werte                                                         | ☐    |
-| D-088 | `region` nicht in `AMER`, `APAC`                              | 2.342                                                                                                      | ☐    |
-| D-089 | `country` wie `Ger%`                                          | nur Germany                                                                                                | ☐    |
-| D-090 | `country` wie `%an%`, Dimension `country`                     | Canada, France, Germany, Japan                                                                             | ☐    |
-| D-091 | `country` wie `ger%` (Kleinbuchstaben)                        | 0 Zeilen („Keine Ergebnisse“): „wie“ beachtet Groß-/Kleinschreibung                                        | ☐    |
-| D-092 | `country` wie (ohne Groß-/Kleinschreibung) `ger%`             | Germany                                                                                                    | ☐    |
-| D-093 | `country` nicht wie `%a%`, Dimension `country`                | Chile, Mexico, United Kingdom                                                                              | ☐    |
-| D-094 | `channel` ist leer                                            | 45                                                                                                         | ☐    |
-| D-095 | `channel` ist nicht leer                                      | 4.955                                                                                                      | ☐    |
-| D-096 | `is_returned` ist wahr                                        | 279                                                                                                        | ☐    |
-| D-097 | `is_returned` ist falsch                                      | 4.721                                                                                                      | ☐    |
-| D-098 | `quantity` größer als `15`, dann größer oder gleich `15`      | zweiter Wert größer als der erste                                                                          | ☐    |
-| D-099 | `quantity` kleiner als `2`                                    | nur Positionen mit Menge 1                                                                                 | ☐    |
-| D-100 | `quantity` in `1`, `20`                                       | Summe der Positionen mit Menge 1 oder 20                                                                   | ☐    |
-| D-101 | `order_id` gleich `100001`                                    | 1                                                                                                          | ☐    |
-| D-102 | `order_date` im Zeitbereich „Letzter Monat“                   | nur Positionen 30.05.–29.06.2026 (Samples prüfen)                                                          | ☐    |
-| D-103 | Zwei Filter: `region` = `EMEA` **und** `is_returned` ist wahr | kleiner als 279 und kleiner als 1.680 (UND-Verknüpfung)                                                    | ☐    |
-| D-104 | Chip anklicken, Wert ändern, speichern                        | Chip zeigt neuen Wert                                                                                      | ☐    |
-| D-105 | × im Chip                                                     | Filter entfernt                                                                                            | ☐    |
-| D-106 | Filter-Editor ohne Wert speichern                             | Validierungsmeldung, kein leerer Filter                                                                    | ☐    |
+| Nr.   | Schritte (Filter)                                             | Erwartetes Ergebnis                                                                                             | Erg. |
+| ----- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ---- |
+| D-080 | **+ Filter hinzufügen**, Spalte öffnen                        | nur filterbare Spalten, auch `order_id`                                                                         | ☐    |
+| D-081 | Textspalte `region`: Operator-Liste                           | gleich, ungleich, in, nicht in, wie, wie (ohne Groß-/Kleinschreibung), nicht wie, ist leer, ist nicht leer      | ☐    |
+| D-082 | Zahlspalte `quantity`: Operator-Liste                         | gleich, ungleich, größer/kleiner als, größer/kleiner oder gleich, in, nicht in, ist leer, ist nicht leer        | ☐    |
+| D-083 | Ja/Nein `is_returned`: Operator-Liste                         | ist wahr, ist falsch, ist leer                                                                                  | ☐    |
+| D-084 | Zeitspalte `order_date`: Operator-Liste                       | im Zeitbereich                                                                                                  | ☐    |
+| D-085 | `region` gleich `EMEA`                                        | 1.680; Chip „region = EMEA“ (oder ähnlich)                                                                      | ☐    |
+| D-086 | `region` ungleich `EMEA`                                      | 3.320                                                                                                           | ☐    |
+| D-087 | `region` in `AMER`, `APAC` (Werte aus Vorschlagsliste)        | 2.658; Vorschlagsliste zeigt die vorhandenen Werte                                                              | ☐    |
+| D-088 | `region` nicht in `AMER`, `APAC`                              | 2.342                                                                                                           | ☐    |
+| D-089 | `country` wie `Ger%`                                          | nur Germany                                                                                                     | ☐    |
+| D-090 | `country` wie `%an%`, Dimension `country`                     | Canada, France, Germany, Japan                                                                                  | ☐    |
+| D-091 | `country` wie `ger%` (Kleinbuchstaben)                        | Count 0 (eine Zeile mit 0: ohne Dimension liefert COUNT immer eine Zeile); „wie“ beachtet Groß-/Kleinschreibung | ☐    |
+| D-092 | `country` wie (ohne Groß-/Kleinschreibung) `ger%`             | Germany                                                                                                         | ☐    |
+| D-093 | `country` nicht wie `%a%`, Dimension `country`                | Chile, Mexico, United Kingdom                                                                                   | ☐    |
+| D-094 | `channel` ist leer                                            | 45                                                                                                              | ☐    |
+| D-095 | `channel` ist nicht leer                                      | 4.955                                                                                                           | ☐    |
+| D-096 | `is_returned` ist wahr                                        | 279                                                                                                             | ☐    |
+| D-097 | `is_returned` ist falsch                                      | 4.721                                                                                                           | ☐    |
+| D-098 | `quantity` größer als `15`, dann größer oder gleich `15`      | zweiter Wert größer als der erste                                                                               | ☐    |
+| D-099 | `quantity` kleiner als `2`                                    | nur Positionen mit Menge 1                                                                                      | ☐    |
+| D-100 | `quantity` in `1`, `20`                                       | Summe der Positionen mit Menge 1 oder 20                                                                        | ☐    |
+| D-101 | `order_id` gleich `100001`                                    | 1                                                                                                               | ☐    |
+| D-102 | `order_date` im Zeitbereich „Letzter Monat“                   | nur Positionen 30.05.–29.06.2026 (Samples prüfen)                                                               | ☐    |
+| D-103 | Zwei Filter: `region` = `EMEA` **und** `is_returned` ist wahr | kleiner als 279 und kleiner als 1.680 (UND-Verknüpfung)                                                         | ☐    |
+| D-104 | Chip anklicken, Wert ändern, speichern                        | Chip zeigt neuen Wert                                                                                           | ☐    |
+| D-105 | × im Chip                                                     | Filter entfernt                                                                                                 | ☐    |
+| D-106 | Filter-Editor ohne Wert speichern                             | Validierungsmeldung, kein leerer Filter                                                                         | ☐    |
 
 ### D.9 Zeit
 
@@ -484,19 +484,19 @@ Basis: Balken X-Achse `region`, Metrik Total revenue, Serie `channel`, ausgefüh
 
 ### D.15 Torte / Donut
 
-| Nr.   | Schritte                                                                      | Erwartetes Ergebnis                                                                | Erg. |
-| ----- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ---- |
-| D-240 | Dimension `product_line`, Metrik Total revenue                                | 6 Stücke, größtes zuerst (**Absteigend sortieren** Standard an)                    | ☐    |
-| D-241 | Zwei Dimensionen bzw. zwei Metriken versuchen                                 | nur genau eine erlaubt                                                             | ☐    |
-| D-242 | **Absteigend sortieren** aus                                                  | Reihenfolge aufsteigend                                                            | ☐    |
-| D-243 | **Zeilenlimit** Standard prüfen, dann 3                                       | Standard 25; mit 3 nur die drei größten Stücke                                     | ☐    |
-| D-244 | **Donut** an, **Innerer Radius** 0, 40, 90                                    | Loch wächst; Standard 40                                                           | ☐    |
-| D-245 | **Beschriftung**: Name, Wert, Prozent, Name und Wert, Name und Prozent, Keine | Beschriftungen entsprechend; Prozente bezogen auf die Summe der angezeigten Stücke | ☐    |
-| D-246 | **Rose-Typ** Radius, Fläche, Aus                                              | Stücke unterscheiden sich im Radius                                                | ☐    |
-| D-247 | **„Sonstige“ ab Rang** 5                                                      | vier größte Stücke + „Sonstige“; Hilfetext sichtbar                                | ☐    |
-| D-248 | Legende Standard                                                              | rechts                                                                             | ☐    |
-| D-249 | Vorschau schmaler als 760 px (mit Beschriftungen) bzw. 480 px (ohne)          | Legende rückt nach unten                                                           | ☐    |
-| D-250 | Dimension `channel`                                                           | Stück `∅` für die 45 Positionen ohne Kanal                                         | ☐    |
+| Nr.   | Schritte                                                                      | Erwartetes Ergebnis                                                                                                                               | Erg. |
+| ----- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| D-240 | Dimension `product_line`, Metrik Total revenue                                | 6 Stücke, größtes zuerst (**Absteigend sortieren** Standard an)                                                                                   | ☐    |
+| D-241 | Zwei Dimensionen bzw. zwei Metriken versuchen                                 | nur genau eine erlaubt                                                                                                                            | ☐    |
+| D-242 | **Absteigend sortieren** aus                                                  | Reihenfolge aufsteigend                                                                                                                           | ☐    |
+| D-243 | **Zeilenlimit** Standard prüfen, dann 3; danach Metrik Avg. order value       | Standard 25; mit 3 die drei größten Stücke plus „Sonstige“ mit dem Rest (rund 1,79 Mio. €); bei Avg. order value nur drei Stücke, kein „Sonstige“ | ☐    |
+| D-244 | **Donut** an, **Innerer Radius** 0, 40, 90                                    | Loch wächst; Standard 40                                                                                                                          | ☐    |
+| D-245 | **Beschriftung**: Name, Wert, Prozent, Name und Wert, Name und Prozent, Keine | Beschriftungen entsprechend; Prozente bezogen auf die Gesamtsumme (mit Zeilenlimit 3 einschließlich „Sonstige“), zusammen 100 %                   | ☐    |
+| D-246 | **Rose-Typ** Radius, Fläche, Aus                                              | Stücke unterscheiden sich im Radius                                                                                                               | ☐    |
+| D-247 | **„Sonstige“ ab Rang** 5                                                      | vier größte Stücke + „Sonstige“; Hilfetext sichtbar                                                                                               | ☐    |
+| D-248 | Legende Standard                                                              | rechts                                                                                                                                            | ☐    |
+| D-249 | Vorschau schmaler als 760 px (mit Beschriftungen) bzw. 480 px (ohne)          | Legende rückt nach unten                                                                                                                          | ☐    |
+| D-250 | Dimension `channel`                                                           | Stück `∅` für die 45 Positionen ohne Kanal                                                                                                        | ☐    |
 
 ### D.16 Streudiagramm
 
