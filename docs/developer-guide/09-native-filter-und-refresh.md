@@ -81,9 +81,13 @@ Ein Filter wirkt nur, wenn **alle** Bedingungen erfüllt sind:
    - Zeitfilter: Das Dataset ist das Ziel-Dataset **oder** hat eine zeitliche Spalte.
 3. Der Filter hat einen Wert. Hat er keinen und ist er Pflicht, wird der Chart **blockiert**
    (`missingRequired`).
+4. **Time Grain** nur bei Charts mit Zeitachse: `usesTimeGrain(plugin, params, dataset)`
+   (`viz/shared/query.ts`) baut die Queries probeweise mit einem Raster und prüft, ob eine Query nach
+   einer zeitlichen Spalte gruppiert. Nur dann wendet das Backend ein Raster an (beide Backends
+   bündeln die erste zeitliche Spalte in `columns`). Sonst bleibt die Query unverändert.
 
 Nicht anwendbare Filter mit Wert landen in `rejected` mit Grund (`dataset_mismatch`,
-`no_temporal_column`). Der **Filter-Indikator** am Chart zeigt die Anzahl angewendeter Filter; sein
+`no_temporal_column`, `no_time_axis`). Der **Filter-Indikator** am Chart zeigt die Anzahl angewendeter Filter; sein
 Tooltip listet angewendete und abgelehnte Filter.
 
 Ergebnis ist ein `ExtraFormData`, das `plugin.buildQuery(params, extra)` erhält:

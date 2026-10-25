@@ -101,15 +101,15 @@ Zustand des Chart-Builders. `QdChartBuilder` ist eine UI über diesem Store.
 
 ### Abgeleitete Werte
 
-| Getter                       | Bedeutung                                                                   |
-| ---------------------------- | --------------------------------------------------------------------------- |
-| `plugin`                     | Plugin des aktuellen Viz-Typs                                               |
-| `errors` / `errorsByControl` | Ergebnis von `plugin.validate(params, dataset)`                             |
-| `canRun`                     | Plugin und Dataset vorhanden, keine Validierungsfehler                      |
-| `stale`                      | Daten-Controls seit dem letzten Lauf geändert                               |
-| `dirty`                      | Abweichung vom gespeicherten Stand (neuer Chart mit Dataset gilt als dirty) |
-| `queryContext`               | `QueryContext` der aktuellen Parameter                                      |
-| `customizeControls`          | Namen der Anpassen-Controls (lösen keinen Request aus)                      |
+| Getter                       | Bedeutung                                                                                                            |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `plugin`                     | Plugin des aktuellen Viz-Typs                                                                                        |
+| `errors` / `errorsByControl` | Ergebnis von `plugin.validate(params, dataset)`                                                                      |
+| `canRun`                     | Plugin und Dataset vorhanden, keine Validierungsfehler                                                               |
+| `stale`                      | Daten-Controls seit dem letzten Lauf geändert                                                                        |
+| `dirty`                      | Abweichung vom gespeicherten Stand; bei einem neuen Chart vom Stand direkt nach der Dataset-Wahl (oder Name gesetzt) |
+| `queryContext`               | `QueryContext` der aktuellen Parameter                                                                               |
+| `customizeControls`          | Namen der Anpassen-Controls (lösen keinen Request aus)                                                               |
 
 ### Aktionen
 
@@ -118,7 +118,7 @@ Zustand des Chart-Builders. `QdChartBuilder` ist eine UI über diesem Store.
 | `init({ chartId?, datasetId?, vizType? })`              | Builder initialisieren; ergänzt fehlende Parameter mit Plugin-Standards; ersetzt `row_limit` 10000 durch `defaultRowLimit`. Liefert `false`, wenn ein späteres `init`/`changeDataset` es überholt hat |
 | `setControl(name, value)`                               | einen Parameter setzen                                                                                                                                                                                |
 | `changeVizType(type)`                                   | Typ wechseln, kompatible Parameter übernehmen                                                                                                                                                         |
-| `changeDataset(id)`                                     | Dataset wechseln; liefert die zurückgesetzten Controls (leer, wenn überholt)                                                                                                                          |
+| `changeDataset(id)`                                     | Dataset wechseln; liefert die zurückgesetzten Controls (leer, wenn überholt). Das erste Dataset eines neuen Charts setzt die Plugin-Standards (mit `defaultRowLimit`) und gilt nicht als Änderung     |
 | `run({ force? })`                                       | Query ausführen (bricht laufende ab)                                                                                                                                                                  |
 | `fetchSamples()` / `fetchQuery()`                       | Tabs „Samples“ und „Query“ laden                                                                                                                                                                      |
 | `save({ asNew, sliceName, description?, dashboards? })` | speichern (PUT) oder neu anlegen (POST), inkl. `query_context`; `dashboards` fügt den Chart unten an                                                                                                  |
@@ -161,7 +161,9 @@ außerdem `blocked` (Pflichtfilter fehlt) und `missing` (Chart gelöscht).
 ### Abgeleitete Werte
 
 `position` (Entwurf oder gespeichert), `metadata`, `properties`, `nativeFilters`, `items`,
-`chartItems`, `dirty`, `canUndo`, `canRedo`, `filtersPending`.
+`chartItems`, `dirty`, `canUndo`, `canRedo`, `filtersPending`. `dirty` vergleicht den Entwurf mit dem
+gespeicherten Stand, wie ihn das Raster zeigt: Schließt das Raster Lücken eines gespeicherten Layouts,
+ist das keine Änderung.
 
 ### Helfer
 
@@ -175,23 +177,23 @@ außerdem `blocked` (Pflichtfilter fehlt) und `missing` (Chart gelöscht).
 
 ### Aktionen
 
-| Bereich    | Aktion                                                   | Beschreibung                                                                                                   |
-| ---------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| Laden      | `load(idOrSlug, { initialFilters? })`                    | Dashboard und Charts parallel, dann Datasets und „Ersten Wert als Default“; `initialFilters` z. B. aus der URL |
-| Daten      | `requestChart(itemId)`                                   | beim ersten Sichtbarwerden (Lazy Loading)                                                                      |
-|            | `refreshChart(itemId, { force? })`                       | in die Warteschlange (max. 6 parallel)                                                                         |
-|            | `refreshAll({ force?, respectImmune?, includeHidden? })` | alle sichtbaren Charts; `respectImmune` überspringt `timed_refresh_immune_slices`                              |
-|            | `abortAll()` / `dispose()`                               | alle Requests abbrechen                                                                                        |
-| Filter     | `setFilterDraft(id, value)`                              | Wert sammeln (noch nicht angewendet)                                                                           |
-|            | `applyFilters()`                                         | übernehmen; lädt nur betroffene, sichtbare Charts                                                              |
-|            | `resetFilters()`                                         | Standardwerte wiederherstellen und anwenden                                                                    |
-|            | `saveFilters(filters)`                                   | Konfiguration speichern (sofort per API)                                                                       |
-| Bearbeiten | `enterEdit()` / `discardEdit()` / `save()`               | Entwurf anlegen / verwerfen / speichern (ein `PUT`)                                                            |
-|            | `addChart(chartId, at?)` / `addMarkdown(text, at?)`      | Item hinzufügen (unten oder an Rasterposition)                                                                 |
-|            | `removeItem(id)` / `updateItem(id, patch)`               | entfernen / Titel, Markdown oder Hintergrund ändern                                                            |
-|            | `updateLayout(layout)` / `nudge(id, { dx, dy, dw, dh })` | Geometrie; nur echte Änderungen erzeugen einen Undo-Schritt                                                    |
-|            | `undo()` / `redo()`                                      | Verlauf (bis 50 Schritte)                                                                                      |
-|            | `updateProperties(patch)` / `updateMetadata(patch)`      | Eigenschaften und Metadaten des Entwurfs                                                                       |
+| Bereich    | Aktion                                                                | Beschreibung                                                                                                      |
+| ---------- | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Laden      | `load(idOrSlug, { initialFilters? })`                                 | Dashboard und Charts parallel, dann Datasets und „Ersten Wert als Default“; `initialFilters` z. B. aus der URL    |
+| Daten      | `requestChart(itemId)`                                                | beim ersten Sichtbarwerden (Lazy Loading)                                                                         |
+|            | `refreshChart(itemId, { force? })`                                    | in die Warteschlange (max. 6 parallel)                                                                            |
+|            | `refreshAll({ force?, respectImmune?, includeHidden? })`              | alle sichtbaren Charts; `respectImmune` überspringt `timed_refresh_immune_slices`                                 |
+|            | `abortAll()` / `dispose()`                                            | alle Requests abbrechen                                                                                           |
+| Filter     | `setFilterDraft(id, value)`                                           | Wert sammeln (noch nicht angewendet)                                                                              |
+|            | `applyFilters()`                                                      | übernehmen; lädt nur betroffene, sichtbare Charts                                                                 |
+|            | `resetFilters()`                                                      | Standardwerte wiederherstellen und anwenden                                                                       |
+|            | `saveFilters(filters)`                                                | Konfiguration speichern (sofort per API)                                                                          |
+| Bearbeiten | `enterEdit()` / `discardEdit()` / `save()`                            | Entwurf anlegen / verwerfen / speichern (ein `PUT`)                                                               |
+|            | `addChart(chartId, at?)` / `addMarkdown(text, at?)`                   | Item hinzufügen (unten oder an Rasterposition; `x` wird so begrenzt, dass das Item ins Raster passt)              |
+|            | `removeItem(id)` / `updateItem(id, patch)`                            | entfernen / Titel, Markdown oder Hintergrund ändern                                                               |
+|            | `updateLayout(layout, { record? })` / `nudge(id, { dx, dy, dw, dh })` | Geometrie; nur echte Änderungen erzeugen einen Undo-Schritt, `record: false` (Kompaktierung durch das Raster) nie |
+|            | `undo()` / `redo()`                                                   | Verlauf (bis 50 Schritte)                                                                                         |
+|            | `updateProperties(patch)` / `updateMetadata(patch)`                   | Eigenschaften und Metadaten des Entwurfs                                                                          |
 
 ### Beispiel: Dashboard-Daten außerhalb von `QdDashboard` auswerten
 

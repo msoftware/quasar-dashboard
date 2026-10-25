@@ -35,7 +35,9 @@ Details und Stolperfallen: [Entwicklungsumgebung](../konzepte/entwicklungsumgebu
   weil Quasar v3 nur `QCLI_*` und `.env` liest (ADR-004).
 - Sie setzt die Option `now` aus `VITE_QD_NOW`, damit die Zeitbereichsvorschau zum Backend passt
   (ADR-009, [Determinismus](../konzepte/determinismus.md)).
-- Sie liefert die Dark-Mode-Farben, die die Bibliothek der Host-App überlässt (ADR-019).
+- Sie liefert die Dark-Mode-Farben, die die Bibliothek der Host-App überlässt (ADR-019), und merkt
+  sich den Dunkelmodus wie die Sprache im `localStorage` (Boot-Datei `dark`, Reihenfolge
+  `i18n` → `dark` → `msw` → `dashboard`, [quasar.config.ts](../../apps/demo/quasar.config.ts)).
 
 ## Siehe auch
 

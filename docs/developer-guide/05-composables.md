@@ -183,7 +183,8 @@ const { extraFor, states } = useNativeFilters({
 ```
 
 `states[chartId]` enthält zusätzlich `applied`, `rejected` (mit Grund) und `missingRequired`. Damit
-lassen sich Indikatoren und Pflichtfilter-Hinweise darstellen.
+lassen sich Indikatoren und Pflichtfilter-Hinweise darstellen. Ein Time-Grain-Filter wirkt nur auf
+Charts mit Zeitachse, sonst steht er in `rejected` (`no_time_axis`).
 
 ---
 

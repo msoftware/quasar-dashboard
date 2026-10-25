@@ -57,7 +57,8 @@ Tabs (`qd-tab-preview` …).
 | `header-actions` | `{ chart: Chart \| null; params: ChartParams; dirty: boolean }` | Kopfzeile, vor „CSV exportieren“/„Speichern“ |
 
 `chart` ist bei einem neuen, noch nicht gespeicherten Chart `null`; `dirty` zeigt ungespeicherte
-Änderungen.
+Änderungen. Ein neuer Chart ist erst `dirty`, wenn außer dem Dataset etwas eingestellt oder ein Name
+vergeben wurde.
 
 ```vue
 <qd-chart-builder :chart-id="id">
@@ -90,6 +91,10 @@ Tabs (`qd-tab-preview` …).
   Dataset fehlen, werden zurückgesetzt. Eine Warnung nennt sie (`adaptParamsToDataset`).
 - Metriken und Spalten sind durchsuchbar und **ziehbar**: Spalten auf Spalten- oder Metrik-Controls,
   gespeicherte Metriken auf Metrik-Controls.
+- **Tastatur-Alternative:** Jeder Eintrag ist ein Button (`qd-panel-metric`, `qd-panel-column`) mit
+  einem Menü „Zu „…“ hinzufügen“ (`qd-panel-add`). Es listet die sichtbaren Daten-Controls, zu denen
+  der Eintrag passt (`panelTargets`), und emittiert `add(control, entry)`; der Builder übernimmt den
+  Eintrag mit denselben Regeln wie beim Ablegen (`withPanelEntry`, `viz/shared/params.ts`).
 
 Drag-&-Drop-Format (`components/explore/controls/dnd.ts`):
 

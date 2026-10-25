@@ -7,8 +7,9 @@ quellen:
   - packages/dashboard/src/utils/native-filters.ts
   - packages/dashboard/src/components/filters/FilterConfigDialog.vue
   - packages/dashboard/src/components/filters/NativeFilterControl.vue
+  - packages/dashboard/src/viz/shared/query.ts (usesTimeGrain)
   - backend/quasar-dashboard-backend/src/main/java/de/jentsch/quasardashboard/dashboard/Positions.java
-aktualisiert: 2026-10-21
+aktualisiert: 2026-10-25
 tags: [dashboard, filter]
 ---
 
@@ -69,7 +70,7 @@ Standard“ werden geladen, bevor das Dashboard erscheint (ADR-018).
 
 `buildChartFilterState()` in
 [native-filters.ts](../../packages/dashboard/src/utils/native-filters.ts) entscheidet je Chart. Ein
-Filter wirkt nur, wenn alle drei Bedingungen erfüllt sind:
+Filter wirkt nur, wenn alle Bedingungen erfüllt sind:
 
 1. Der Chart liegt im **Scope**.
 2. **Dataset-Abgleich:** Werte- und Range-Filter brauchen das Ziel-Dataset **oder** eine Spalte
@@ -77,8 +78,14 @@ Filter wirkt nur, wenn alle drei Bedingungen erfüllt sind:
    zeitliche Spalte.
 3. Der Filter hat einen Wert. Fehlt er bei einem Pflichtfilter, wird der Chart blockiert
    (`missingRequired`).
+4. **Time Grain** wirkt nur bei Charts mit Zeitachse. `usesTimeGrain()` baut die Queries probeweise
+   mit einem Raster und prüft, ob eine Aggregat-Query nach einer zeitlichen Spalte gruppiert; dieselbe
+   Regel wenden beide Backends an (erste zeitliche Spalte in `columns`). Sonst bleibt die Query
+   unverändert, der Chart lädt nicht unnötig neu
+   ([Testlauf 2026-10, H-43](../analysen/manueller-testlauf-2026-10.md)).
 
-Nicht anwendbare Filter mit Wert landen in `rejected` (`dataset_mismatch`, `no_temporal_column`) und
+Nicht anwendbare Filter mit Wert landen in `rejected` (`dataset_mismatch`, `no_temporal_column`,
+`no_time_axis`) und
 erscheinen im Tooltip des Filter-Indikators. Das Ergebnis ist ein `ExtraFormData` für
 `plugin.buildQuery(params, extra)`:
 

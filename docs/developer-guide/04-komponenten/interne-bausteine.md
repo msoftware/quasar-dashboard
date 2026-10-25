@@ -51,13 +51,13 @@ Nutze die Funktion für alle `Notify`-Meldungen, statt `error.message` direkt an
 
 ## Composables für Komponenten (intern)
 
-| Composable                                 | Datei                             | Zweck                                                                                                                  |
-| ------------------------------------------ | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `useVizContext(dataset?)`                  | `composables/useVizContext.ts`    | `TransformContext` für Viz-Komponenten: Locale, Dark Mode, Animation, übersetzte Labels, Metrik-Metadaten des Datasets |
-| `useFormat()`                              | `composables/useFormat.ts`        | Zahl-, Datums- und Wertformatierung mit der aktiven Locale                                                             |
-| `useDirtyGuard(dirty, { onLeaveRequest })` | `composables/useDirtyGuard.ts`    | Leave-Dialog bei ungespeicherten Änderungen (Router-Guard + `beforeunload`); liefert `confirmLeave()`                  |
-| `useDashboardOptions()`                    | `composables/useDashboardApi.ts`  | aufgelöste Plugin-Optionen                                                                                             |
-| `useDashboardView()`                       | `components/dashboard/context.ts` | Store des umgebenden `QdDashboard`                                                                                     |
+| Composable                                                  | Datei                             | Zweck                                                                                                                                                                                                |
+| ----------------------------------------------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `useVizContext(dataset?)`                                   | `composables/useVizContext.ts`    | `TransformContext` für Viz-Komponenten: Locale, Dark Mode, Animation, übersetzte Labels, Metrik-Metadaten des Datasets                                                                               |
+| `useFormat()`                                               | `composables/useFormat.ts`        | Zahl-, Datums- und Wertformatierung mit der aktiven Locale                                                                                                                                           |
+| `useDirtyGuard(dirty, { onLeaveRequest, ignoreQueryKeys })` | `composables/useDirtyGuard.ts`    | Leave-Dialog bei ungespeicherten Änderungen (Router-Guard + `beforeunload`); Route-Wechsel, die bei gleichem Pfad nur `ignoreQueryKeys` ändern, gelten nicht als Verlassen; liefert `confirmLeave()` |
+| `useDashboardOptions()`                                     | `composables/useDashboardApi.ts`  | aufgelöste Plugin-Optionen                                                                                                                                                                           |
+| `useDashboardView()`                                        | `components/dashboard/context.ts` | Store des umgebenden `QdDashboard`                                                                                                                                                                   |
 
 ## Hilfsfunktionen (`src/utils/`)
 

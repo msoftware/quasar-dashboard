@@ -32,6 +32,9 @@ Navigation: **Dashboards**
 | Kacheln / Liste (rechts)     | Umschalten zwischen Karten und Tabelle; die Wahl merkt sich der Browser. |
 | **Neues Dashboard**          | Legt ein Dashboard an (siehe unten).                                     |
 
+Passt kein Dashboard zu Suche oder Filter, erscheint „Keine passenden Dashboards“ mit
+**Zurücksetzen**.
+
 Jede Karte zeigt Titel, Status (**Veröffentlicht** / **Entwurf**), Beschreibung, Änderungsdatum und
 Anzahl der Charts. Die Symbole unten:
 
@@ -156,6 +159,9 @@ Zum Hinzufügen gibt es zwei Wege:
 | Auf den Eintrag oder das **+** klicken | Das Element erscheint **unten links** im Raster. |
 | Den Eintrag in das Raster **ziehen**   | Das Element landet dort, wo Sie es loslassen.    |
 
+Lassen Sie ein Element nah am rechten Rand los, rückt es so weit nach links, dass es ganz ins Raster
+passt.
+
 ![Ein leeres Dashboard nach dem Hinzufügen zweier Charts](bilder/dashboard-elemente-hinzugefuegt.png)
 
 Neue Elemente haben Standardgrößen (Breite × Höhe in Rasterfeldern):
@@ -176,7 +182,9 @@ Ein Rasterfeld ist 1/12 der Breite breit und 50 px hoch. Die kleinste Größe is
 | Größe ändern | an der Ecke unten rechts ziehen          | **Umschalt + Pfeiltasten**   |
 
 Die anderen Elemente weichen automatisch aus und rücken nach oben, damit keine Lücken entstehen. Jede
-abgeschlossene Bewegung ist ein Schritt für **Rückgängig**.
+abgeschlossene Bewegung ist ein Schritt für **Rückgängig**, auch eine mit den Pfeiltasten. Hat ein
+gespeichertes Layout Lücken, schließt das Raster sie beim Bearbeiten; das allein gilt nicht als
+ungespeicherte Änderung.
 
 ### Kachel-Menü im Bearbeitungsmodus
 

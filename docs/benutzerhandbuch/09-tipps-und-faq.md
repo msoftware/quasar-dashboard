@@ -123,12 +123,6 @@ Ein leerer Wert (keine Angabe), z. B. die 45 Bestellungen ohne Vertriebskanal. `
 Legenden und Tabellen immer am Ende. Mit dem Filter **ist leer** / **ist nicht leer** finden oder
 entfernen Sie diese Zeilen.
 
-### In der Sortierung und im Metrik-Chip steht „total_revenue“ statt „Total revenue“
-
-Die Auswahl **Sortierung** und die Chips im Feld **Metriken** zeigen bei gespeicherten Metriken deren
-technischen Namen. Gemeint ist dieselbe Metrik; Legenden, Achsen und Tabellen verwenden den
-Anzeigenamen.
-
 ### Der Zeitbereichs-Dialog ist unten abgeschnitten, „Übernehmen“ ist nicht erreichbar
 
 Der Dialog öffnet sich unterhalb des Feldes und wächst beim Wechsel auf **Erweitert** oder

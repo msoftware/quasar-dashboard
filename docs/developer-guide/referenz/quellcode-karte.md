@@ -148,11 +148,11 @@ Jede Datei mit ihrer Aufgabe. Pfade relativ zu `packages/dashboard/src/`, sofern
 
 ## Demo-App (`apps/demo/`)
 
-| Pfad                                           | Aufgabe                                                                |
-| ---------------------------------------------- | ---------------------------------------------------------------------- |
-| `quasar.config.ts`                             | Boot-Reihenfolge, Alias auf Library-Quellen (oder `dist`), Env-Dateien |
-| `src/boot/i18n.ts` · `msw.ts` · `dashboard.ts` | Host-Integration                                                       |
-| `src/pages/*.vue`                              | Beispielseiten für jede Seitenkomponente                               |
-| `src/css/app.scss` · `quasar.variables.scss`   | kontrastsichere Farben, Dark Mode                                      |
-| `e2e/*.spec.ts` · `fixtures.ts` · `helpers.ts` | Playwright-Tests                                                       |
-| `playwright.config.ts`                         | E2E-Konfiguration (Port 9010, Reports)                                 |
+| Pfad                                                       | Aufgabe                                                                |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `quasar.config.ts`                                         | Boot-Reihenfolge, Alias auf Library-Quellen (oder `dist`), Env-Dateien |
+| `src/boot/i18n.ts` · `dark.ts` · `msw.ts` · `dashboard.ts` | Host-Integration (`dark.ts` merkt sich den Dunkelmodus)                |
+| `src/pages/*.vue`                                          | Beispielseiten für jede Seitenkomponente                               |
+| `src/css/app.scss` · `quasar.variables.scss`               | kontrastsichere Farben, Dark Mode                                      |
+| `e2e/*.spec.ts` · `fixtures.ts` · `helpers.ts`             | Playwright-Tests                                                       |
+| `playwright.config.ts`                                     | E2E-Konfiguration (Port 9010, Reports)                                 |

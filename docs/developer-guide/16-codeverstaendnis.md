@@ -131,7 +131,7 @@ Am Ende solltest du die Fragen im [Selbsttest](#teil-j--selbsttest) beantworten 
 7. Optional die globalen Komponenten `Qd*`.
 
 **Reihenfolge im Host ist wichtig:** Pinia und vue-i18n müssen **vor** dem Plugin installiert sein.
-Die Demo regelt das über die Boot-Reihenfolge `boot: ['i18n', 'msw', 'dashboard']`
+Die Demo regelt das über die Boot-Reihenfolge `boot: ['i18n', 'dark', 'msw', 'dashboard']`
 (`apps/demo/quasar.config.ts`); `msw` steht vor `dashboard`, damit der Service Worker läuft, bevor die
 erste Komponente Daten anfragt.
 
@@ -394,6 +394,10 @@ flowchart LR
   **Ende** einer Interaktion (`onLayoutUpdated`) ein neues Layout – und nur, wenn sich die Geometrie
   laut `layoutKey()` geändert hat. Ohne diese Filterung würde jedes Pixel einer Ziehbewegung einen
   Undo-Schritt erzeugen.
+- `grid-layout-plus` kompaktiert jedes Layout, das es bekommt (beim Mounten, nach Tastatur, Drop oder
+  Undo), und meldet das wie ein Ziehen. Diese Meldung trägt `{ record: false }`: `updateLayout`
+  übernimmt sie ohne Undo-Schritt. War der Entwurf noch unverändert, rückt auch `baselinePosition`
+  mit, die Referenz für `dirty`. Ein gespeichertes Layout mit Lücken gilt so nicht als geändert.
 - Tastatur: `DashboardGrid.onKeydown` → `nudgeItem()` (begrenzt auf das Raster) → `update:layout`.
 - `save()` sendet `PUT /dashboard/{id}` mit Eigenschaften, `position_json` und `json_metadata`, ersetzt
   `dashboard` durch die Serverantwort und ruft `discardEdit()` (verlässt den Bearbeitungsmodus).

@@ -1,7 +1,7 @@
 # Demo app
 
 Quasar app (`@quasar/app-vite` 3) that integrates `@jentsch/quasar-dashboard` like a host application:
-boot files `i18n` → `msw` → `dashboard`, Quasar plugins Notify/Dialog/Loading/Dark, history router.
+boot files `i18n` → `dark` (remembers dark mode) → `msw` → `dashboard`, Quasar plugins Notify/Dialog/Loading/Dark, history router.
 
 ```bash
 pnpm dev            # from the repository root, or `pnpm --filter demo dev`

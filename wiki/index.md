@@ -6,12 +6,13 @@ Pflege: [CLAUDE.md](CLAUDE.md). Verlauf: [Log](log.md). Externe Quellen ablegen:
 
 ## Analysen
 
-| Seite                                                  | Zusammenfassung                                                                                                                |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| [Übersicht](uebersicht.md)                             | Das Projekt in einem Bild: Teile, tragende Ideen, offene Punkte                                                                |
-| [Widersprüche](analysen/widersprueche.md)              | Wo Quellen sich oder dem Code widersprechen (0 offen, 6 erledigt)                                                              |
-| [Bekannte Probleme](analysen/bekannte-probleme.md)     | Gefundene Fehler mit Stand: 0 offen, 5 erledigt                                                                                |
-| [Code-Review 2026-10](analysen/code-review-2026-10.md) | Zwei Reviews mit je neun Befunden (Grenzen, Rechte, Sperren, CSV, CI; still falsche Chart-Werte, Wettläufe) und ihre Umsetzung |
+| Seite                                                                | Zusammenfassung                                                                                                                |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| [Übersicht](uebersicht.md)                                           | Das Projekt in einem Bild: Teile, tragende Ideen, offene Punkte                                                                |
+| [Widersprüche](analysen/widersprueche.md)                            | Wo Quellen sich oder dem Code widersprechen (0 offen, 6 erledigt)                                                              |
+| [Bekannte Probleme](analysen/bekannte-probleme.md)                   | Gefundene Fehler mit Stand: 0 offen, 5 erledigt                                                                                |
+| [Code-Review 2026-10](analysen/code-review-2026-10.md)               | Zwei Reviews mit je neun Befunden (Grenzen, Rechte, Sperren, CSV, CI; still falsche Chart-Werte, Wettläufe) und ihre Umsetzung |
+| [Manueller Testlauf 2026-10](analysen/manueller-testlauf-2026-10.md) | Zwei Durchläufe des Testplans (443 Fälle): Ergebnisse, Fehler, Behebungen, Entscheidungen                                      |
 
 ## Entitäten
 

@@ -266,12 +266,12 @@ Eine Kreuztabelle mit Zeilen- und Spaltenköpfen sowie Summen – wie eine Pivot
 
 **Reiter Daten**
 
-| Feld            | Bedeutung                                                                        |
-| --------------- | -------------------------------------------------------------------------------- |
-| **Zeilen \***   | eine oder mehrere Dimensionen für die Zeilenköpfe (mehrere = verschachtelt)      |
-| **Spalten**     | null oder mehr Dimensionen für die Spaltenköpfe (nicht dieselben wie bei Zeilen) |
-| **Metriken \*** | eine oder mehrere                                                                |
-| **Metriken in** | mehrere Metriken als zusätzliche **Spalten** (Standard) oder **Zeilen**          |
+| Feld            | Bedeutung                                                                                                                               |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| **Zeilen \***   | eine oder mehrere Dimensionen für die Zeilenköpfe (mehrere = verschachtelt)                                                             |
+| **Spalten**     | null oder mehr Dimensionen für die Spaltenköpfe (nicht dieselben wie bei Zeilen; sonst meldet das Feld „… ist schon als Zeile gewählt“) |
+| **Metriken \*** | eine oder mehrere                                                                                                                       |
+| **Metriken in** | mehrere Metriken als zusätzliche **Spalten** (Standard) oder **Zeilen**                                                                 |
 
 **Reiter Anpassen**
 

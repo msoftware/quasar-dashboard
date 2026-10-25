@@ -18,7 +18,8 @@ anlegen.
 | **Neuer Chart**          | Öffnet den leeren Chart-Builder.                                  |
 
 Suche und Filter lassen sich kombinieren. Die Liste ist anfangs nach **Geändert** sortiert, der
-zuletzt geänderte Chart steht oben.
+zuletzt geänderte Chart steht oben. Passt kein Chart, zeigt die Liste „Keine passenden Charts“;
+**Zurücksetzen** leert Suche und Filter.
 
 ## Die Spalten
 

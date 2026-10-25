@@ -134,7 +134,7 @@ der Beispielanwendung
 
 ```bash
 cd backend
-./gradlew -p examples/reporting-service build   # 13 Tests, gegen den aktuellen Bibliothekscode
+./gradlew -p examples/reporting-service build   # 16 Tests, gegen den aktuellen Bibliothekscode
 ```
 
 Die Beispielanwendung ist ein eigener Gradle-Build und läuft nicht in `./gradlew build` mit. Nach

@@ -157,7 +157,9 @@ Deviations from / clarifications of the SRS. Format: context → decision → co
 - `DashboardGrid.vue` is the only importer of `grid-layout-plus`. It emits `update:layout` only at the end of a
   drag/resize (`layout-updated`), so every interaction is one undo step. Items are keyboard movable (arrows) and
   resizable (Shift+arrows) when focused in edit mode. Drops from the elements panel are mapped to grid cells by the
-  adapter (`drop` event with `{ x, y }`).
+  adapter (`drop` event with `{ x, y }`); `x` is clamped so the item fits into the grid. The library compacts every
+  layout it receives and reports that like a drag: such a report carries `{ record: false }` and is neither an undo
+  step nor, on an untouched draft, an unsaved change (the store keeps a compacted baseline).
 - Stacking below 600 px uses the _viewport_ width (Quasar `xs`), not the grid container width.
 - Property changes (dialog) are staged in the edit draft and saved with "Speichern" (one `PUT /dashboard/{id}`);
   native filter configuration is saved immediately via `PUT /dashboard/{id}/filters` (FR-NF-1).
@@ -165,7 +167,8 @@ Deviations from / clarifications of the SRS. Format: context → decision → co
   loaded, so lazily loaded items (IntersectionObserver) query with the final filter state.
 - Auto refresh is paused while editing. Fullscreen uses the native Fullscreen API (no extra Quasar plugin needed).
 - The URL state (`native_filters`) is written via the host router found on the app (`$router`) without importing
-  vue-router; it can be disabled with `:sync-url="false"`.
+  vue-router; it can be disabled with `:sync-url="false"`. Writing it is no leaving: the dirty guard ignores route
+  changes that only touch `native_filters` (`useDirtyGuard(…, { ignoreQueryKeys })`).
 
 ## ADR-019 Accessibility and dark-mode colors
 

@@ -6,7 +6,7 @@ quellen:
   - docs/backend-handbuch/01-ueberblick.md (1.6)
   - backend/quasar-dashboard-backend/src/main/java/de/jentsch/quasardashboard/dashboard/Positions.java
   - packages/mock-backend/src/handlers/dashboards.ts
-aktualisiert: 2026-10-21
+aktualisiert: 2026-10-25
 tags: [dashboard, layout, json]
 ---
 
@@ -57,6 +57,13 @@ speichert die UI sofort über `PUT /dashboard/{id}/filters`, alle anderen Eigens
 `DashboardGrid.vue` ist die einzige Komponente, die `grid-layout-plus` importiert. Jede Drag- oder
 Resize-Aktion ist ein Undo-Schritt, Kacheln lassen sich per Tastatur verschieben, unter 600 px
 Viewport-Breite werden sie gestapelt (ADR-018).
+
+Die Bibliothek kompaktiert jedes Layout, das sie bekommt, und meldet das wie ein Ziehen. Diese
+Meldung trägt `{ record: false }`: kein Undo-Schritt, und solange der Entwurf unverändert ist, auch
+keine ungespeicherte Änderung (der Store führt eine kompaktierte `baselinePosition`). Ein
+gespeichertes Layout mit Lücken löste vorher beim Verlassen die Frage „Ungespeicherte Änderungen“ aus
+([Testlauf 2026-10](../analysen/manueller-testlauf-2026-10.md),
+[dashboard-view.ts](../../packages/dashboard/src/stores/dashboard-view.ts)).
 
 ## Speicherung im Java-Backend
 

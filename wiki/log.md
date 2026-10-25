@@ -248,3 +248,19 @@ Schlüssel“), [Teststrategie](konzepte/teststrategie.md) (Testzahlen), Index.
 Keine neuen Widersprüche; die Handbücher wurden im selben Zug angepasst. Die Quellseite zu Kapitel 8
 (`quellen/entwicklerhandbuch-visualisierungen.md`) beschreibt Big Number und Torte noch im alten
 Stand. Vorschlag: Kapitel 8 bei Gelegenheit neu einlesen.
+
+## [2026-10-25] lint | Abgleich nach den manuellen Testläufen
+
+Anlass: zwei vollständige Durchläufe des manuellen Testplans und ihre Korrekturen (Commits
+`4c061f5` bis `e3fe9eb`). Neu: [Manueller Testlauf 2026-10](analysen/manueller-testlauf-2026-10.md).
+
+Aktualisiert: [Native Filter](konzepte/native-filter.md) (Bedingung 4, Grund `no_time_axis`),
+[Dashboard-Layout](konzepte/dashboard-layout.md) (Kompaktierung ohne Undo-Schritt und ohne
+Änderung), [Teststrategie](konzepte/teststrategie.md) (manuelle Ebene, Testzahlen),
+[Demo-App](entitaeten/demo-app.md) (Dunkelmodus, Boot-Reihenfolge), Index.
+
+In den Handbüchern im selben Zug korrigiert: erledigte Einträge in FAQ, Anleitung und Teil F des
+Entwicklerhandbuchs, Anzahl der Tests der Beispielanwendung (16 statt 13), Boot-Reihenfolge der Demo.
+Keine neuen Widersprüche. Die Quellseite zu Kapitel 9
+(`quellen/entwicklerhandbuch-native-filter-und-refresh.md`) fasst die Gründe für `rejected` nicht
+einzeln zusammen und bleibt gültig.
