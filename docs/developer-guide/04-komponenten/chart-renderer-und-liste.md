@@ -67,18 +67,18 @@ const params = {
 
 ### Props
 
-| Prop        | Typ                                           | Standard          | Beschreibung                                                |
-| ----------- | --------------------------------------------- | ----------------- | ----------------------------------------------------------- |
-| `chartId`   | `Id \| null`                                  | `null`            | gespeicherten Chart laden und darstellen                    |
-| `params`    | `ChartParams \| null`                         | `null`            | Chart-Parameter (überschreibt die des gespeicherten Charts) |
-| `results`   | `QueryResult[] \| null`                       | `null`            | Ergebnisse → gesteuerter Modus                              |
-| `status`    | `'idle' \| 'loading' \| 'success' \| 'error'` | `'idle'`          | Status im gesteuerten Modus                                 |
-| `error`     | `ApiError \| Error \| null`                   | `null`            | Fehler im gesteuerten Modus                                 |
-| `extra`     | `ExtraFormData`                               | `{ filters: [] }` | Filter-/Zeit-Überschreibungen (wie native Filter)           |
-| `title`     | `string \| null`                              | `null`            | Titel; Standard ist `slice_name` des Charts                 |
-| `showTitle` | `boolean`                                     | `false`           | Titel über dem Chart anzeigen                               |
-| `stale`     | `boolean`                                     | `false`           | als veraltet abblenden (Builder)                            |
-| `dataset`   | `Dataset \| null`                             | `null`            | Dataset (für Metrik-Namen/-Formate); sonst aus dem Store    |
+| Prop        | Typ                                           | Standard          | Beschreibung                                                                   |
+| ----------- | --------------------------------------------- | ----------------- | ------------------------------------------------------------------------------ |
+| `chartId`   | `Id \| null`                                  | `null`            | gespeicherten Chart laden und darstellen                                       |
+| `params`    | `ChartParams \| null`                         | `null`            | Chart-Parameter (überschreibt die des gespeicherten Charts)                    |
+| `results`   | `QueryResult[] \| null`                       | `null`            | Ergebnisse → gesteuerter Modus                                                 |
+| `status`    | `'idle' \| 'loading' \| 'success' \| 'error'` | `'idle'`          | Status im gesteuerten Modus                                                    |
+| `error`     | `ApiError \| Error \| null`                   | `null`            | Fehler im gesteuerten Modus                                                    |
+| `extra`     | `ExtraFormData`                               | `{ filters: [] }` | Filter-/Zeit-Überschreibungen (wie native Filter)                              |
+| `title`     | `string \| null`                              | `null`            | Titel; Standard ist `slice_name` des Charts                                    |
+| `showTitle` | `boolean \| null`                             | `null`            | Titel über dem Chart; `null` folgt der Chart-Option `show_title` (Standard an) |
+| `stale`     | `boolean`                                     | `false`           | als veraltet abblenden (Builder)                                               |
+| `dataset`   | `Dataset \| null`                             | `null`            | Dataset (für Metrik-Namen/-Formate); sonst aus dem Store                       |
 
 ### Events, Slots, Expose
 

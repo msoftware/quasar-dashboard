@@ -401,19 +401,19 @@ prüfen; danach den Filter wieder entfernen.
 
 Basis: Balken X-Achse `region`, Metrik Total revenue, Serie `channel`, ausgeführt.
 
-| Nr.   | Schritte                                                                 | Erwartetes Ergebnis                                                                  | Erg. |
-| ----- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ | ---- |
-| D-140 | **Farbschema**: Standard, Pastell, Kräftig, Erdtöne, Monochrom           | Farben ändern sich sofort, kein neuer Request                                        | ☐    |
-| D-141 | **Zahlenformat** `,d`                                                    | Tooltips ohne Nachkommastellen, mit Tausenderpunkt                                   | ☐    |
-| D-142 | Zahlenformat `€,.2f`                                                     | `1.234,56 €`-Darstellung in Tooltips                                                 | ☐    |
-| D-143 | Zahlenformat `.1%` mit Dataset `web_traffic`, Metrik Avg. bounce rate    | z. B. `38,0 %`                                                                       | ☐    |
-| D-144 | Zahlenformat **Adaptiv** bei Total revenue                               | Euro-Format der gespeicherten Metrik in Tooltips; Achse kompakt (z. B. „1,5 Mio. €“) | ☐    |
-| D-145 | Zahlenformat frei eingeben (z. B. `$,.0f`)                               | wird übernommen                                                                      | ☐    |
-| D-146 | Linie mit Zeitachse: **Datumsformat** `%d.%m.%Y`, `%b %Y`, `%Y`, Adaptiv | Achsenbeschriftung entsprechend                                                      | ☐    |
-| D-147 | **Legende anzeigen** aus und wieder an                                   | Legende verschwindet bzw. erscheint                                                  | ☐    |
-| D-148 | **Position der Legende** oben, unten, links, rechts                      | Legende wandert; Diagrammfläche passt sich an                                        | ☐    |
-| D-149 | **Titel anzeigen** umschalten                                            | laut Handbuch keine sichtbare Wirkung (dokumentiert)                                 | ☐    |
-| D-150 | Nach jeder Änderung im Netzwerk-Reiter                                   | **keine** neue Anfrage `chart/data`                                                  | ☐    |
+| Nr.   | Schritte                                                                   | Erwartetes Ergebnis                                                                                               | Erg. |
+| ----- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ---- |
+| D-140 | **Farbschema**: Standard, Pastell, Kräftig, Erdtöne, Monochrom             | Farben ändern sich sofort, kein neuer Request                                                                     | ☐    |
+| D-141 | **Zahlenformat** `,d`                                                      | Tooltips ohne Nachkommastellen, mit Tausenderpunkt                                                                | ☐    |
+| D-142 | Zahlenformat `€,.2f`                                                       | `1.234,56 €`-Darstellung in Tooltips                                                                              | ☐    |
+| D-143 | Zahlenformat `.1%` mit Dataset `web_traffic`, Metrik Avg. bounce rate      | z. B. `38,0 %`                                                                                                    | ☐    |
+| D-144 | Zahlenformat **Adaptiv** bei Total revenue                                 | Euro-Format der gespeicherten Metrik in Tooltips; Achse kompakt (z. B. „1,5 Mio. €“)                              | ☐    |
+| D-145 | Zahlenformat frei eingeben (z. B. `$,.0f`)                                 | wird übernommen                                                                                                   | ☐    |
+| D-146 | Linie mit Zeitachse: **Datumsformat** `%d.%m.%Y`, `%b %Y`, `%Y`, Adaptiv   | Achsenbeschriftung entsprechend                                                                                   | ☐    |
+| D-147 | **Legende anzeigen** aus und wieder an                                     | Legende verschwindet bzw. erscheint                                                                               | ☐    |
+| D-148 | **Position der Legende** oben, unten, links, rechts                        | Legende wandert; Diagrammfläche passt sich an                                                                     | ☐    |
+| D-149 | Gespeicherten Chart öffnen, **Titel anzeigen** aus- und wieder einschalten | Name über der Vorschau verschwindet und erscheint wieder; im Dashboard bleibt die Kachel-Kopfzeile bei „aus“ leer | ☐    |
+| D-150 | Nach jeder Änderung im Netzwerk-Reiter                                     | **keine** neue Anfrage `chart/data`                                                                               | ☐    |
 
 ### D.11 Tabelle
 

@@ -264,3 +264,11 @@ Entwicklerhandbuchs, Anzahl der Tests der Beispielanwendung (16 statt 13), Boot-
 Keine neuen Widersprüche. Die Quellseite zu Kapitel 9
 (`quellen/entwicklerhandbuch-native-filter-und-refresh.md`) fasst die Gründe für `rejected` nicht
 einzeln zusammen und bleibt gültig.
+
+## [2026-10-25] lint | Teil F: Zeitbereichs-Dialog und „Titel anzeigen“ erledigt
+
+Die beiden letzten offenen Punkte aus Teil F des Entwicklerhandbuchs sind behoben: Der
+Zeitbereichs-Dialog positioniert sich nach einem Moduswechsel neu und scrollt nur seinen Inhalt;
+`show_title` wirkt im `QdChartRenderer` (Prop `showTitle` folgt standardmäßig der Option) und in der
+Kopfzeile der Dashboard-Kachel. Handbücher, Testplan (D-149) und Screenshots angepasst, FAQ-Einträge
+entfernt. Aktualisiert: [Teststrategie](konzepte/teststrategie.md) (Testzahlen).

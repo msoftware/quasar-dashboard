@@ -275,7 +275,7 @@ Bei allen Typen gibt es im Abschnitt **Darstellung**:
 
 | Feld                                           | Wirkung                                                                                                                                                                           |
 | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Titel anzeigen**                             | In dieser Version ohne sichtbare Wirkung. In Dashboards steht der Name des Charts immer in der Kopfzeile der Kachel.                                                              |
+| **Titel anzeigen**                             | Name des Charts über dem Chart (Vorschau, eingebettete Charts); in Dashboards der Name in der Kopfzeile der Kachel. Aus: kein Name, das Kachel-Menü bleibt.                       |
 | **Farbschema**                                 | Standard, Pastell, Kräftig, Erdtöne, Monochrom                                                                                                                                    |
 | **Zahlenformat**                               | z. B. `Adaptiv`, `1.234`, `1.234,56`, `12,3 %`, `1.234,56 €` (siehe [Formate](09-tipps-und-faq.md#zahlenformate))                                                                 |
 | **Datumsformat**                               | z. B. `Adaptiv`, `30.06.2026`, `Jun 2026`. Ist es gröber als die Zeitkörnung (`Jun 2026` bei Tagen), erscheint ein Warnhinweis: Mehrere Balken tragen dann dieselbe Beschriftung. |

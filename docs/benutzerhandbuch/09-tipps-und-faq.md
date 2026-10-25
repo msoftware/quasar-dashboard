@@ -123,22 +123,6 @@ Ein leerer Wert (keine Angabe), z. B. die 45 Bestellungen ohne Vertriebskanal. `
 Legenden und Tabellen immer am Ende. Mit dem Filter **ist leer** / **ist nicht leer** finden oder
 entfernen Sie diese Zeilen.
 
-### Der Zeitbereichs-Dialog ist unten abgeschnitten, „Übernehmen“ ist nicht erreichbar
-
-Der Dialog öffnet sich unterhalb des Feldes und wächst beim Wechsel auf **Erweitert** oder
-**Benutzerdefiniert** nach unten. Bei niedrigen Fenstern ragt er dann über den Bildschirmrand.
-Abhilfe:
-
-- Die Ansicht verkleinern (**Strg + Minus**), den Zeitbereich festlegen, danach **Strg + 0**.
-- Oder per Tastatur: Nach der Eingabe im Feld **Ende** dreimal **Tab** drücken (der Fokus springt
-  über **Abbrechen** zu **Übernehmen**), dann **Enter**.
-- Oder das Browserfenster vergrößern bzw. den Vollbildmodus des Browsers (**F11**) verwenden.
-
-### Die Option „Titel anzeigen“ bewirkt nichts
-
-Das ist in dieser Version so. In Dashboards steht der Name des Charts immer in der Kopfzeile der
-Kachel; mit **Titel überschreiben** ändern Sie ihn dort.
-
 ### Achsen- oder Tortenbeschriftungen fehlen oder sind abgeschnitten
 
 Bei wenig Platz blendet das Diagramm einzelne Achsenbeschriftungen aus und kürzt oder bricht

@@ -96,7 +96,8 @@ gespeichert.
 
 ### Die Chart-Kachel
 
-Jede Kachel hat eine Kopfzeile mit dem Namen des Charts, rechts gegebenenfalls einen
+Jede Kachel hat eine Kopfzeile mit dem Namen des Charts (leer, wenn **Titel anzeigen** im Chart aus
+ist), rechts gegebenenfalls einen
 **Filter-Indikator** (Trichter mit Anzahl der wirkenden Filter, siehe
 [Kapitel 7](07-filter-aktualisierung-export.md#der-filter-indikator)) und das Menü ⋮:
 

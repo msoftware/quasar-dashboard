@@ -2,18 +2,18 @@
 
 Alle Typen teilen die **gemeinsamen Parameter** (`CommonParams`):
 
-| Parameter                         | Typ                                    | Standard                         | Bedeutung                                                         |
-| --------------------------------- | -------------------------------------- | -------------------------------- | ----------------------------------------------------------------- |
-| `adhoc_filters`                   | `QueryFilter[]`                        | `[]`                             | Filter des Charts (UND)                                           |
-| `granularity_sqla`                | `string \| null`                       | `main_dttm_col` des Datasets     | Zeitspalte, auf die `time_range` wirkt                            |
-| `time_range`                      | `string`                               | `'No filter'`                    | Zeitbereichs-Ausdruck                                             |
-| `time_grain_sqla`                 | `TimeGrain \| null`                    | `null`                           | Körnung zeitlicher Gruppierung                                    |
-| `row_limit`                       | `number`                               | `10000` (bzw. `defaultRowLimit`) | max. Zeilen                                                       |
-| `show_title`                      | `boolean`                              | `true`                           | Titel im Chart                                                    |
-| `color_scheme`                    | `ColorSchemeId`                        | `qdDefault`                      | Palette (`qdDefault`, `qdPastel`, `qdVivid`, `qdEarth`, `qdMono`) |
-| `number_format`                   | `string`                               | `SMART_NUMBER`                   | Zahlenformat                                                      |
-| `date_format`                     | `string`                               | `smart_date`                     | Datumsformat                                                      |
-| `show_legend` / `legend_position` | `boolean` / `top\|bottom\|left\|right` | `true` / `top`                   | Legende                                                           |
+| Parameter                         | Typ                                    | Standard                         | Bedeutung                                                                     |
+| --------------------------------- | -------------------------------------- | -------------------------------- | ----------------------------------------------------------------------------- |
+| `adhoc_filters`                   | `QueryFilter[]`                        | `[]`                             | Filter des Charts (UND)                                                       |
+| `granularity_sqla`                | `string \| null`                       | `main_dttm_col` des Datasets     | Zeitspalte, auf die `time_range` wirkt                                        |
+| `time_range`                      | `string`                               | `'No filter'`                    | Zeitbereichs-Ausdruck                                                         |
+| `time_grain_sqla`                 | `TimeGrain \| null`                    | `null`                           | Körnung zeitlicher Gruppierung                                                |
+| `row_limit`                       | `number`                               | `10000` (bzw. `defaultRowLimit`) | max. Zeilen                                                                   |
+| `show_title`                      | `boolean`                              | `true`                           | Name über dem Chart (`QdChartRenderer`), im Dashboard in der Kachel-Kopfzeile |
+| `color_scheme`                    | `ColorSchemeId`                        | `qdDefault`                      | Palette (`qdDefault`, `qdPastel`, `qdVivid`, `qdEarth`, `qdMono`)             |
+| `number_format`                   | `string`                               | `SMART_NUMBER`                   | Zahlenformat                                                                  |
+| `date_format`                     | `string`                               | `smart_date`                     | Datumsformat                                                                  |
+| `show_legend` / `legend_position` | `boolean` / `top\|bottom\|left\|right` | `true` / `top`                   | Legende                                                                       |
 
 Die Abschnitte „Zeit“ (`granularity_sqla`, ggf. `time_grain_sqla`, `time_range`) und „Filter“
 (`adhoc_filters`) sind bei allen Typen gleich. Gemeinsam ist auch die Query-Basis
