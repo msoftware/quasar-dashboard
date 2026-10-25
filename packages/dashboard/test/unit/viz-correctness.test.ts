@@ -25,8 +25,8 @@ import {
   isAdditiveMetric,
   metricMetaOf,
 } from '../../src/viz/shared/chart-options'
-import { initialParams } from '../../src/viz/shared/params'
-import { compareRawValues, pivotXY } from '../../src/viz/shared/xy'
+import { initialParams, panelTargets, withPanelEntry } from '../../src/viz/shared/params'
+import { compareRawValues, pivotXY, valueFormatter } from '../../src/viz/shared/xy'
 
 /** Regression tests for the viz review of October 2026 (values that were silently wrong). */
 
@@ -350,5 +350,43 @@ describe('pie: "Others" and percentages refer to the whole', () => {
     })
     expect(meta.d!.additive).toBe(false)
     expect(meta.r!.additive).toBe(false)
+  })
+})
+
+describe('manual test run 2026-10: findings', () => {
+  it('D-266: tooltips show the full value like the table, axes stay short', () => {
+    const p = { number_format: 'SMART_NUMBER', metrics: ['SUM(quantity)'] }
+    expect(valueFormatter(p, ctx, false, 'SUM(quantity)')(7884)).toBe('7,884')
+    expect(valueFormatter(p, ctx, false, 'SUM(quantity)')(705340.4)).toBe('705,340.4')
+    expect(valueFormatter(p, ctx, false)(705340.4)).toMatch(/K$/)
+  })
+
+  it('D-065: rows and columns of a pivot table must differ, with a specific message', () => {
+    const pivot = getVizPlugin('pivot_table')!
+    const p = {
+      ...initialParams(pivot, sales),
+      groupbyRows: ['region'],
+      groupbyColumns: ['region'],
+      metrics: ['count'],
+    }
+    expect(pivot.validate(p, sales).map((e) => e.messageKey)).toContain('validation.rowsAndColumns')
+  })
+
+  it('D-390: panel entries go to the matching data controls', () => {
+    const bar = getVizPlugin('bar')!
+    const params = initialParams(bar, sales)
+    const region = sales.columns.find((c) => c.column_name === 'region')!
+    const metricTargets = panelTargets(bar, params, sales, { metric: 'count' }).map((c) => c.name)
+    expect(metricTargets).toEqual(['metrics'])
+    const columnTargets = panelTargets(bar, params, sales, { column: region }).map((c) => c.name)
+    expect(columnTargets).toEqual(expect.arrayContaining(['x_axis', 'metrics']))
+    const metrics = bar.controlPanel.flatMap((s) => s.controls).find((c) => c.name === 'metrics')!
+    expect(withPanelEntry(metrics, ['count'], { metric: 'count' })).toEqual(['count'])
+    expect(withPanelEntry(metrics, ['count'], { column: region })).toMatchObject([
+      'count',
+      { aggregate: 'COUNT_DISTINCT', label: 'COUNT_DISTINCT(region)' },
+    ])
+    const xAxis = bar.controlPanel.flatMap((s) => s.controls).find((c) => c.name === 'x_axis')!
+    expect(withPanelEntry(xAxis, 'country', { column: region })).toBe('region')
   })
 })

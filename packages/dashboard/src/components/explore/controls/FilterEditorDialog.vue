@@ -63,8 +63,11 @@
             new-value-mode="add-unique"
             :options="valueOptions"
             :loading="loadingValues"
-            :label="t('qd.explore.filter.values')"
+            :label="`${t('qd.explore.filter.values')} *`"
+            :error="valueError"
+            :error-message="t('qd.validation.required')"
             data-testid="qd-filter-value"
+            @blur="valueTouched = true"
             @filter="loadValues"
           />
           <q-input
@@ -73,16 +76,22 @@
             type="number"
             outlined
             dense
-            :label="t('qd.explore.filter.value')"
+            :label="`${t('qd.explore.filter.value')} *`"
+            :error="valueError"
+            :error-message="t('qd.validation.required')"
             data-testid="qd-filter-value"
+            @blur="valueTouched = true"
           />
           <q-input
             v-else-if="pattern"
             v-model="textValue"
             outlined
             dense
-            :label="t('qd.explore.filter.value')"
+            :label="`${t('qd.explore.filter.value')} *`"
+            :error="valueError"
+            :error-message="t('qd.validation.required')"
             data-testid="qd-filter-value"
+            @blur="valueTouched = true"
           />
           <q-select
             v-else
@@ -97,8 +106,11 @@
             new-value-mode="add"
             :options="valueOptions"
             :loading="loadingValues"
-            :label="t('qd.explore.filter.value')"
+            :label="`${t('qd.explore.filter.value')} *`"
+            :error="valueError"
+            :error-message="t('qd.validation.required')"
             data-testid="qd-filter-value"
+            @blur="valueTouched = true"
             @filter="loadValues"
             @input-value="(v: string) => (textValue = v)"
           />
@@ -127,7 +139,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { OPERATOR_KEYS } from '../../../i18n'
 import { useDatasetStore } from '../../../stores/datasets'
@@ -190,6 +202,7 @@ const operatorOptions = computed(() =>
 
 function init(): void {
   const f = props.initial
+  valueTouched.value = false
   col.value = f?.col ?? null
   op.value = f?.op ?? null
   textValue.value =
@@ -252,6 +265,13 @@ const result = computed<QueryFilter | null>(() => {
   }
   return isCompleteFilter(f) ? f : null
 })
+
+/** "Required" appears once the value field was left empty, not right after opening the dialog. */
+const valueTouched = ref(false)
+watch([col, op], () => (valueTouched.value = false))
+const valueError = computed(
+  () => valueTouched.value && !!col.value && !!op.value && !noValue.value && !result.value,
+)
 
 function save(): void {
   if (!result.value) return

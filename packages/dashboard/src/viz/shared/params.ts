@@ -1,6 +1,7 @@
 import { clone } from '../../utils/clone'
 import type { Dataset, DatasetColumn } from '../../types/domain'
-import type { Metric, OrderBy, QueryFilter } from '../../types/query'
+import type { AdhocMetric, Metric, OrderBy, QueryFilter } from '../../types/query'
+import { metricOptionName } from '../../utils/id'
 import type {
   ChartParams,
   ColumnKind,
@@ -79,6 +80,61 @@ export function columnMatchesKind(column: DatasetColumn, kind: ColumnKind | unde
     default:
       return true
   }
+}
+
+/** Ad-hoc metric for a column dropped on a metric control: SUM for numbers, else COUNT_DISTINCT. */
+export function adhocMetricFor(column: DatasetColumn): AdhocMetric {
+  const aggregate = column.type_generic === 0 ? 'SUM' : 'COUNT_DISTINCT'
+  return {
+    expressionType: 'SIMPLE',
+    aggregate,
+    column: { column_name: column.column_name },
+    label: `${aggregate}(${column.column_name})`,
+    hasCustomLabel: false,
+    optionName: metricOptionName(),
+  }
+}
+
+/** An entry of the dataset panel: a saved metric or a column. */
+export type PanelEntry = { metric: string } | { column: DatasetColumn }
+
+/**
+ * Data controls an entry of the dataset panel can be added to: the keyboard alternative to drag
+ * & drop, with the same rules (columns become ad-hoc metrics on metric controls).
+ */
+export function panelTargets(
+  plugin: VizPlugin | undefined,
+  params: ChartParams,
+  dataset: Dataset | null,
+  entry: PanelEntry,
+): ControlConfig[] {
+  if (!plugin) return []
+  return pluginControls(plugin, 'data').filter((c) => {
+    if (c.visibleWhen && !c.visibleWhen(params, { dataset })) return false
+    if (c.type === 'metrics' || c.type === 'metric') return true
+    if (c.type === 'columns' || c.type === 'column')
+      return 'column' in entry && columnMatchesKind(entry.column, c.columnKind)
+    return false
+  })
+}
+
+/** New value of `control` after adding a panel entry (unchanged if it is already there). */
+export function withPanelEntry(
+  control: ControlConfig,
+  current: unknown,
+  entry: PanelEntry,
+): unknown {
+  if (control.type === 'metric' || control.type === 'metrics') {
+    const metric: Metric = 'metric' in entry ? entry.metric : adhocMetricFor(entry.column)
+    if (control.type === 'metric') return metric
+    const list = asList<Metric>(current)
+    return typeof metric === 'string' && list.includes(metric) ? current : [...list, metric]
+  }
+  if (!('column' in entry)) return current
+  const name = entry.column.column_name
+  if (control.type === 'column') return name
+  const list = asList<string>(current)
+  return list.includes(name) ? current : [...list, name]
 }
 
 const asList = <T>(v: unknown): T[] =>

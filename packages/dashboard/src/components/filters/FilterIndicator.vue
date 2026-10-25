@@ -14,7 +14,7 @@
     <q-tooltip class="qd-filter-indicator__tooltip" max-width="320px">
       <div class="text-weight-medium">{{ t('qd.filters.indicator.applied') }}</div>
       <div v-if="state.applied.length === 0">{{ t('qd.filters.indicator.none') }}</div>
-      <div v-for="a in state.applied" :key="a.filterId">{{ a.name }}: {{ describe(a.value) }}</div>
+      <div v-for="a in state.applied" :key="a.filterId">{{ a.name }}: {{ describe(a) }}</div>
       <template v-if="state.rejected.length > 0">
         <div class="text-weight-medium q-mt-sm">{{ t('qd.filters.indicator.rejected') }}</div>
         <div v-for="r in state.rejected" :key="r.filterId">
@@ -27,12 +27,19 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import type { ChartFilterState } from '../../utils/native-filters'
+import { useTimeRangeLabel } from '../../composables/useTimeRangeLabel'
+import type { AppliedNativeFilter, ChartFilterState } from '../../utils/native-filters'
 
 defineProps<{ state: ChartFilterState }>()
-const { t } = useI18n()
+const { t, te } = useI18n()
+const timeRange = useTimeRangeLabel()
 
-function describe(value: unknown): string {
+/** Values as the filter bar shows them: time ranges and grains by name, not as API values. */
+function describe(a: AppliedNativeFilter): string {
+  const value = a.value
+  if (a.filterType === 'filter_time') return timeRange.summary(String(value))
+  if (a.filterType === 'filter_timegrain' && te(`qd.grains.${String(value)}`))
+    return t(`qd.grains.${String(value)}`)
   if (Array.isArray(value)) return value.map((v) => (v === null ? '∅' : String(v))).join(', ')
   return value === null || value === undefined ? '∅' : String(value)
 }

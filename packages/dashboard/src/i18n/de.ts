@@ -107,6 +107,8 @@ const de: MessageSchema = {
         groupby: 'gruppierbar',
         filterable: 'filterbar',
         temporal: 'zeitlich',
+        mainDttm: 'Zeitspalte',
+        mainDttmHint: 'Zeitspalte des Datasets: Zeitbereich und Zeitraster beziehen sich auf sie',
       },
       types: {
         numeric: 'numerisch',
@@ -150,7 +152,9 @@ const de: MessageSchema = {
         searchPlaceholder: 'Spalten & Metriken suchen …',
         columns: 'Spalten',
         metrics: 'Metriken',
-        dragHint: 'In ein Steuerelement ziehen',
+        dragHint: 'In ein Steuerelement ziehen oder anklicken',
+        addTo: 'Zu „{control}“ hinzufügen',
+        noTarget: 'Kein passendes Feld für diesen Diagrammtyp',
       },
       save: {
         title: 'Chart speichern',
@@ -172,6 +176,8 @@ const de: MessageSchema = {
         datasetFilter: 'Dataset',
         empty: 'Noch keine Charts',
         createFirst: 'Ersten Chart erstellen',
+        noMatch: 'Keine passenden Charts',
+        noMatchHint: 'Versuchen Sie einen anderen Suchbegriff oder Filter.',
         deleteTitle: 'Chart löschen',
         deleteConfirm: 'Chart „{name}“ löschen? Er wird auch aus allen Dashboards entfernt.',
         deleted: 'Chart „{name}“ gelöscht',
@@ -399,6 +405,8 @@ const de: MessageSchema = {
       empty: 'Noch keine Dashboards',
       emptyHint: 'Dashboards kombinieren Charts und Textblöcke in einem frei anordenbaren Raster.',
       createFirst: 'Erstes Dashboard anlegen',
+      noMatch: 'Keine passenden Dashboards',
+      noMatchHint: 'Versuchen Sie einen anderen Suchbegriff oder zeigen Sie auch Entwürfe an.',
       deleteTitle: 'Dashboard löschen',
       deleteConfirm: 'Dashboard „{name}“ löschen? Die Charts bleiben erhalten.',
       deleted: 'Dashboard „{name}“ gelöscht',
@@ -567,6 +575,8 @@ const de: MessageSchema = {
     validation: {
       required: 'Pflichtfeld',
       duplicateLabel: 'Doppelte Bezeichnung „{label}“',
+      rowsAndColumns:
+        '„{label}“ ist schon als Zeile gewählt; eine Spalte kann nicht Zeile und Spalte zugleich sein',
       exactlyOne: 'Genau eine Metrik auswählen',
       atLeastOne: 'Mindestens einen Eintrag auswählen',
       numericOnly: 'Nur für numerische Spalten erlaubt',

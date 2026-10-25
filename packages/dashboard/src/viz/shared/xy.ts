@@ -14,7 +14,7 @@ import type {
   ValidationError,
   XYParams,
 } from '../../types/viz'
-import { formatAxisNumber, formatNumber } from '../../utils/format'
+import { formatAxisNumber, formatCellNumber } from '../../utils/format'
 import {
   appearanceSection,
   c,
@@ -254,10 +254,10 @@ export function valueFormatter(
     : metric !== undefined
       ? metricFormat(metric, p.number_format, ctx)
       : sharedMetricFormat(p.metrics.map(metricLabel), p.number_format, ctx)
-  // axis ticks stay short; tooltips and value labels show the full format
+  // axis ticks stay short; tooltips and value labels show the full value like the table
   return metric === undefined
     ? (v: number) => formatAxisNumber(v, spec, ctx.locale)
-    : (v: number) => formatNumber(v, spec, ctx.locale)
+    : (v: number) => formatCellNumber(v, spec, ctx.locale)
 }
 
 export function zoomOption(

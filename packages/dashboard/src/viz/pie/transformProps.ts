@@ -1,6 +1,6 @@
 import { MAX_ROW_LIMIT, metricLabel, type QueryResult } from '../../types/query'
 import type { PieParams } from '../../types/viz'
-import { formatNumber } from '../../utils/format'
+import { formatCellNumber, formatNumber } from '../../utils/format'
 import { escapeHtml } from '../../utils/html'
 import {
   baseOption,
@@ -54,7 +54,7 @@ export function transformPieProps(
   }
   const total = data.reduce((s, d) => s + d.value, 0)
   const spec = metricFormat(label, p.number_format, ctx)
-  const fmt = (v: number) => formatNumber(v, spec, ctx.locale)
+  const fmt = (v: number) => formatCellNumber(v, spec, ctx.locale)
   const pct = (v: number) => formatNumber(total ? v / total : 0, '.1%', ctx.locale)
   const labelText = (d: { name: string; value: number }): string => {
     switch (p.label_type) {

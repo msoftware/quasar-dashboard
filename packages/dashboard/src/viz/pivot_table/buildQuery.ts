@@ -32,7 +32,7 @@ export function validatePivot(p: PivotParams, ds: Dataset): ValidationError[] {
   if (overlap)
     errors.push({
       control: 'groupbyColumns',
-      messageKey: 'validation.duplicateLabel',
+      messageKey: 'validation.rowsAndColumns',
       params: { label: overlap },
     })
   return errors

@@ -174,9 +174,10 @@ function cellStyle(column: string, value: ResultValue): Record<string, string> |
 }
 
 function paginationLabel(first: number, last: number, total: number): string {
+  const n = (v: number) => formatValue(v, 0, { numberFormat: ',d', locale: context.value.locale })
   return vm.value.serverPagination
-    ? `${first}–${last}`
-    : t('qd.common.rowsOf', { count: `${first}–${last}`, total })
+    ? `${n(first)}–${n(last)}`
+    : t('qd.common.rowsOf', { count: `${n(first)}–${n(last)}`, total: n(total) })
 }
 
 /** Server side paging: loads `page_length + 1` rows at the requested offset. */

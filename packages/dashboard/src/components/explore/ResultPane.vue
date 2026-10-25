@@ -1,6 +1,7 @@
 <template>
   <div class="qd-result-pane column no-wrap" data-testid="qd-result-pane">
-    <div class="row items-center no-wrap">
+    <!-- the meta info wraps below the tabs in a narrow preview instead of covering them -->
+    <div class="row items-center">
       <q-tabs
         v-model="tab"
         dense
@@ -8,7 +9,7 @@
         inline-label
         active-color="primary"
         indicator-color="primary"
-        class="col"
+        class="col-auto"
       >
         <q-tab
           name="results"
@@ -92,6 +93,7 @@ watch(tab, async (value) => {
   height: 100%;
   min-height: 0;
   &__meta {
+    margin-left: auto;
     white-space: nowrap;
     opacity: 0.8;
   }

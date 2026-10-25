@@ -113,7 +113,8 @@ const columns = computed<QTableProps['columns']>(() =>
 )
 
 function paginationLabel(first: number, last: number, total: number): string {
-  return t('qd.common.rowsOf', { count: `${first}–${last}`, total })
+  const n = (v: number) => fmt.number(v, ',d')
+  return t('qd.common.rowsOf', { count: `${n(first)}–${n(last)}`, total: n(total) })
 }
 
 function onRequest(req: { pagination: ResultTablePagination }): void {

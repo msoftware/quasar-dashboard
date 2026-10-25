@@ -83,7 +83,14 @@
                           :label="t('qd.dataset.flags.filterable')"
                         />
                         <q-badge
-                          v-if="c.is_dttm"
+                          v-if="c.column_name === dataset.main_dttm_col"
+                          class="qd-flag qd-flag--main-dttm"
+                          :label="t('qd.dataset.flags.mainDttm')"
+                          :title="t('qd.dataset.flags.mainDttmHint')"
+                          data-testid="qd-column-main-dttm"
+                        />
+                        <q-badge
+                          v-else-if="c.is_dttm"
                           outline
                           class="qd-flag qd-flag--temporal"
                           :label="t('qd.dataset.flags.temporal')"
@@ -212,6 +219,10 @@ const dataLoading = ref(false)
 const dataError = shallowRef<ApiError | null>(null)
 const durationMs = ref<number | null>(null)
 let controller: AbortController | null = null
+/** Query of the latest request: resetting filters on load must not send the same query again. */
+let requestedKey = ''
+const queryKey = (p: number) =>
+  JSON.stringify([dataset.value?.id, filters.value, timeRange.value, p])
 
 const rowcountLabel = computed(() => (result.value ? fmt.number(result.value.rowcount, ',d') : '–'))
 
@@ -237,6 +248,7 @@ async function loadPage(p: number): Promise<void> {
   controller?.abort()
   const c = new AbortController()
   controller = c
+  requestedKey = queryKey(p)
   page.value = p
   dataLoading.value = true
   dataError.value = null
@@ -276,7 +288,13 @@ async function loadPage(p: number): Promise<void> {
 }
 
 watch(() => props.datasetId, loadDataset, { immediate: true })
-watch([filters, timeRange], () => void loadPage(1), { deep: true })
+watch(
+  [filters, timeRange],
+  () => {
+    if (queryKey(1) !== requestedKey) void loadPage(1)
+  },
+  { deep: true },
+)
 onBeforeUnmount(() => controller?.abort())
 </script>
 

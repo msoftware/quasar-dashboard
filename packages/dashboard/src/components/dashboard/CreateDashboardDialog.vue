@@ -14,6 +14,7 @@
           autofocus
           maxlength="500"
           :label="`${t('qd.dashboard.newDialog.titleLabel')} *`"
+          :rules="[(v: string) => !!v?.trim() || t('qd.validation.required')]"
           data-testid="qd-create-dashboard-title"
           @keydown.enter="submit"
         />

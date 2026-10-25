@@ -22,7 +22,7 @@
           <q-card-section class="q-pb-sm">
             <q-btn-toggle
               v-model="mode"
-              spread
+              class="full-width qd-time-range__modes"
               no-caps
               unelevated
               dense
@@ -69,6 +69,7 @@
               range
               minimal
               mask="YYYY-MM-DD"
+              :default-year-month="defaultYearMonth"
               :locale="dateLocale"
               data-testid="qd-time-range-date"
             />
@@ -113,13 +114,13 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useDashboardOptions } from '../../../composables/useDashboardApi'
+import { TIME_RANGE_PRESET_KEYS, useTimeRangeLabel } from '../../../composables/useTimeRangeLabel'
 import {
   addUnits,
   formatUtc,
   isNoFilter,
   LAST_PRESETS,
   NO_FILTER,
-  parseTimeRange,
   RANGE_SEPARATOR,
 } from '../../../utils/time-range'
 
@@ -141,13 +142,8 @@ const start = ref<string | null>('')
 const end = ref<string | null>('')
 const dates = ref<{ from: string; to: string } | string | null>(null)
 
-const PRESET_KEYS: Record<string, string> = {
-  'Last day': 'qd.timeRange.lastDay',
-  'Last week': 'qd.timeRange.lastWeek',
-  'Last month': 'qd.timeRange.lastMonth',
-  'Last quarter': 'qd.timeRange.lastQuarter',
-  'Last year': 'qd.timeRange.lastYear',
-}
+const PRESET_KEYS = TIME_RANGE_PRESET_KEYS
+const { describe, summary: summaryOf } = useTimeRangeLabel()
 const DATE_ONLY_RANGE = /^(\d{4}-\d{2}-\d{2}) : (\d{4}-\d{2}-\d{2})$/
 
 const modeOptions = computed(() => [
@@ -175,6 +171,12 @@ const modeOptions = computed(() => [
 const presetOptions = computed(() =>
   LAST_PRESETS.map((p) => ({ value: p, label: t(PRESET_KEYS[p] ?? p) })),
 )
+
+/** Without a selection the calendar opens at the app's "now" (fixed in the demo), not the real date. */
+const defaultYearMonth = computed(() => {
+  const now = options.now()
+  return `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}`
+})
 
 const dateLocale = computed(() =>
   locale.value.startsWith('de')
@@ -239,31 +241,12 @@ const draft = computed<string>(() => {
   }
 })
 
-function describe(expr: string | null | undefined): { valid: boolean; text: string } {
-  if (isNoFilter(expr)) return { valid: true, text: t('qd.timeRange.unbounded') }
-  try {
-    const { since, until } = parseTimeRange(expr, options.now())
-    const from = since ? formatUtc(since) : t('qd.timeRange.openStart')
-    const to = until ? formatUtc(until) : t('qd.timeRange.openEnd')
-    return { valid: true, text: `${from} ≤ t < ${to}` }
-  } catch {
-    return { valid: false, text: t('qd.timeRange.invalid') }
-  }
-}
-
 const preview = computed(() =>
   draft.value ? describe(draft.value) : { valid: false, text: t('qd.timeRange.invalid') },
 )
 
 /** Button label of the applied value. */
-const summary = computed(() => {
-  const v = props.modelValue
-  if (isNoFilter(v)) return t('qd.timeRange.noFilter')
-  const presetKey = PRESET_KEYS[v ?? '']
-  if (presetKey) return t(presetKey)
-  const info = describe(v)
-  return info.valid ? info.text : (v ?? '')
-})
+const summary = computed(() => summaryOf(props.modelValue))
 
 function loadDraft(): void {
   const v = props.modelValue ?? NO_FILTER
@@ -301,8 +284,12 @@ function apply(): void {
     text-align: left;
   }
   &__card {
-    min-width: 340px;
-    max-width: 420px;
+    min-width: min(380px, calc(100vw - 24px));
+    max-width: 460px;
+  }
+  // buttons grow from their label width, so a long label ("Benutzerdefiniert") is not cut off
+  &__modes .q-btn {
+    flex: 1 1 auto;
   }
   &__caption {
     opacity: 0.75;

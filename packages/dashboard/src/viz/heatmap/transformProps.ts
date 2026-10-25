@@ -1,7 +1,7 @@
 import { metricLabel, type QueryResult, type ResultValue } from '../../types/query'
 import type { HeatmapParams } from '../../types/viz'
 import { sequentialColors } from '../../utils/colors'
-import { formatNumber } from '../../utils/format'
+import { formatCellNumber, formatNumber } from '../../utils/format'
 import { escapeHtml } from '../../utils/html'
 import {
   baseOption,
@@ -67,7 +67,9 @@ export function transformHeatmapProps(
     return [c[0], c[1], Math.round(norm * 1e6) / 1e6, c[2]]
   })
   const spec = metricFormat(label, p.number_format, ctx)
+  // scale ends and cell labels stay short; the tooltip shows the full value like the table
   const fmt = (v: number) => formatNumber(v, spec, ctx.locale)
+  const fmtFull = (v: number) => formatCellNumber(v, spec, ctx.locale)
   // scale ends: real values for one common scale, otherwise relative ("low"/"high" per row/column)
   const values = raw.map((c) => c[2])
   const scaleText =
@@ -81,7 +83,7 @@ export function transformHeatmapProps(
     tooltip: {
       trigger: 'item',
       formatter: (d: { value: Cell }) =>
-        escapeHtml(`${xs[d.value[0]]} · ${ys[d.value[1]]}: ${fmt(d.value[3])}`),
+        escapeHtml(`${xs[d.value[0]]} · ${ys[d.value[1]]}: ${fmtFull(d.value[3])}`),
     },
     grid: {
       left: pos === 'left' && p.show_legend !== false ? 70 : 16,

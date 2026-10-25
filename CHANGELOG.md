@@ -104,6 +104,27 @@ All notable changes to `@jentsch/quasar-dashboard` are documented here. The form
   longer adds its own undo step, `update:layout` carries `{ record: false }` for it).
 - Dataset, chart and dashboard lists no longer widen the page in narrow windows; wide tables scroll
   inside (`.qd-page-stack`).
+- Time range picker: the mode buttons no longer overlap ("Custom" was cut off); the calendar opens
+  at the month of `now()` (fixed date in the demo) instead of the real date.
+- Chart and dashboard lists: a search or filter without hits says "No matching …" and offers a reset
+  instead of "No charts yet".
+- Required fields: floating labels carry " *" (e.g. X axis), an emptied dashboard title and a filter
+  value left empty show "Required".
+- Pivot table: rows and columns with the same column get their own message instead of "Duplicate
+  label".
+- Metric chips keep the focus after Alt+arrow; the dataset select replaces its text when typing
+  instead of appending to the dataset name.
+- Tooltips of bar, line, scatter, pie and heatmap show the full value like the table (compact
+  numbers stay on axes, scale ends and heatmap cells).
+- Filter indicator tooltip names time ranges and time grains ("Last year", "Quarter") instead of API
+  values; `AppliedNativeFilter` has a new `filterType` field.
+- Dataset preview: one data request on open (was sent twice, the first one aborted), thousands
+  separators in the pagination, the dataset's time column is marked.
+- Chart builder: the result meta info wraps below the tabs in a narrow preview; the dashboard in
+  browser fullscreen has a page background instead of black; charts no longer get scrollbars from a
+  canvas at its previous size (ResizeObserver loop).
+- Dataset panel entries are buttons with a menu "Add to …" for the matching data controls: the
+  keyboard alternative to drag & drop.
 - Bar, line and heatmap merged x values with the same label (date format coarser than the time
   grain, seconds with the default format): later values silently overwrote earlier ones. Categories
   are now keyed by the raw value; the default format for `PT1S` shows seconds.

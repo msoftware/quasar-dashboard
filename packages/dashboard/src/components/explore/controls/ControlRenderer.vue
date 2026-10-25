@@ -27,7 +27,7 @@
       :multiple="control.type === 'columns'"
       :kind="control.type === 'granularity' ? 'temporal' : (control.columnKind ?? 'groupby')"
       :dataset="dataset"
-      :label="label"
+      :label="fieldLabel"
       :clearable="control.clearable ?? !control.required"
       :error="errors.length > 0"
       :testid="`qd-input-${control.name}`"
@@ -55,7 +55,7 @@
       map-options
       :clearable="control.clearable ?? true"
       :options="grainOptions"
-      :label="label"
+      :label="fieldLabel"
       :error="errors.length > 0"
       :data-testid="`qd-input-${control.name}`"
       @update:model-value="set"
@@ -76,7 +76,7 @@
       emit-value
       map-options
       :options="selectOptions"
-      :label="label"
+      :label="fieldLabel"
       :error="errors.length > 0"
       :data-testid="`qd-input-${control.name}`"
       @update:model-value="set"
@@ -99,7 +99,7 @@
       :max="control.max"
       :step="control.step"
       :clearable="control.clearable"
-      :label="label"
+      :label="fieldLabel"
       :error="errors.length > 0"
       :data-testid="`qd-input-${control.name}`"
       @update:model-value="(v) => set(v === null || v === '' ? null : Number(v))"
@@ -110,7 +110,7 @@
       dense
       outlined
       clearable
-      :label="label"
+      :label="fieldLabel"
       :data-testid="`qd-input-${control.name}`"
       @update:model-value="(v) => set(v ?? '')"
     />
@@ -123,7 +123,7 @@
       emit-value
       map-options
       :options="schemeOptions"
-      :label="label"
+      :label="fieldLabel"
       :data-testid="`qd-input-${control.name}`"
       @update:model-value="set"
     >
@@ -147,7 +147,7 @@
       v-else-if="control.type === 'number_format' || control.type === 'date_format'"
       :model-value="value as string"
       :kind="control.type === 'number_format' ? 'number' : 'date'"
-      :label="label"
+      :label="fieldLabel"
       :testid="`qd-input-${control.name}`"
       @update:model-value="set"
     />
@@ -241,6 +241,8 @@ const metricValue = computed(() => value.value as Metric[] | Metric | null)
 const columnValue = computed(() => value.value as string[] | string | null)
 const numberValue = computed(() => value.value as number | null)
 const label = computed(() => t(`qd.${props.control.labelKey}`))
+/** Floating labels mark required fields like the group labels above (" *"). */
+const fieldLabel = computed(() => (props.control.required ? `${label.value} *` : label.value))
 /** Optional help text (`descriptionKey`), linked to the control group via aria-describedby. */
 const description = computed(() =>
   props.control.descriptionKey ? t(`qd.${props.control.descriptionKey}`) : '',

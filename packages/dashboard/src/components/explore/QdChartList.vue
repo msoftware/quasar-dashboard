@@ -65,6 +65,15 @@
 
     <qd-list-skeleton v-if="store.loading && store.list.length === 0" />
     <qd-empty-state
+      v-else-if="!store.loading && store.list.length === 0 && !store.error && filtered"
+      icon="search_off"
+      action-icon="filter_alt_off"
+      :title="t('qd.explore.list.noMatch')"
+      :hint="t('qd.explore.list.noMatchHint')"
+      :action-label="t('qd.common.reset')"
+      @action="resetFilters"
+    />
+    <qd-empty-state
       v-else-if="!store.loading && store.list.length === 0 && !store.error"
       icon="insert_chart"
       :title="t('qd.explore.list.empty')"
@@ -211,6 +220,14 @@ const csv = useCsvExport()
 const search = ref<string | null>('')
 const vizFilter = ref<VizType | null>(null)
 const datasetFilter = ref<Id | null>(null)
+/** Search or filters active: an empty list means "nothing found", not "no charts yet". */
+const filtered = computed(() => !!search.value || !!vizFilter.value || datasetFilter.value != null)
+
+function resetFilters(): void {
+  search.value = ''
+  vizFilter.value = null
+  datasetFilter.value = null
+}
 const datasets = shallowRef<DatasetListItem[]>([])
 const pagination = ref<Pagination>({
   page: 1,

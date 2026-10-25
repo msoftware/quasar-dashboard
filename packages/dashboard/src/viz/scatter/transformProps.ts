@@ -1,6 +1,6 @@
 import { metricLabel, type QueryResult } from '../../types/query'
 import type { ScatterParams } from '../../types/viz'
-import { formatAxisNumber, formatNumber } from '../../utils/format'
+import { formatAxisNumber, formatCellNumber } from '../../utils/format'
 import { escapeHtml } from '../../utils/html'
 import {
   baseOption,
@@ -65,7 +65,7 @@ export function transformScatterProps(
     const spec = metricFormat(metric, p.number_format, ctx)
     return axis
       ? (v: number) => formatAxisNumber(v, spec, ctx.locale)
-      : (v: number) => formatNumber(v, spec, ctx.locale)
+      : (v: number) => formatCellNumber(v, spec, ctx.locale)
   }
   const fmtX = formatterOf(xl)
   const fmtY = formatterOf(yl)

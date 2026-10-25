@@ -9,11 +9,14 @@
         emit-value
         map-options
         use-input
+        hide-selected
+        fill-input
         input-debounce="300"
         :options="options"
         :loading="searching"
         :label="t('qd.explore.chooseDataset')"
         data-testid="qd-dataset-select"
+        @focus="selectText"
         @filter="onFilter"
         @update:model-value="(id: Id) => emit('change-dataset', id)"
       />
@@ -39,16 +42,37 @@
           <q-space />
           <q-badge outline color="primary" :label="metrics.length" />
         </q-item-label>
-        <q-list dense>
+        <!-- entries are buttons (menu "add to …"): a labelled group instead of a list -->
+        <q-list dense role="group" :aria-label="t('qd.explore.datasetPanel.metrics')">
           <q-item
             v-for="m in metrics"
             :key="`m-${m.id}`"
             draggable="true"
+            clickable
             class="qd-dataset-panel__item"
             :title="`${m.expression} – ${t('qd.explore.datasetPanel.dragHint')}`"
             data-testid="qd-panel-metric"
             @dragstart="setMetricDrag($event, m)"
           >
+            <q-menu anchor="bottom left" self="top left">
+              <q-list dense style="min-width: 200px">
+                <q-item
+                  v-for="target in targetsFor({ metric: m.metric_name })"
+                  :key="target.name"
+                  v-close-popup
+                  clickable
+                  data-testid="qd-panel-add"
+                  @click="emit('add', target, { metric: m.metric_name })"
+                >
+                  <q-item-section>{{
+                    t('qd.explore.datasetPanel.addTo', { control: t(`qd.${target.labelKey}`) })
+                  }}</q-item-section>
+                </q-item>
+                <q-item v-if="targetsFor({ metric: m.metric_name }).length === 0" disable>
+                  <q-item-section>{{ t('qd.explore.datasetPanel.noTarget') }}</q-item-section>
+                </q-item>
+              </q-list>
+            </q-menu>
             <q-item-section avatar
               ><q-icon name="functions" color="primary" size="18px"
             /></q-item-section>
@@ -60,16 +84,36 @@
           <q-space />
           <q-badge outline color="primary" :label="columns.length" />
         </q-item-label>
-        <q-list dense>
+        <q-list dense role="group" :aria-label="t('qd.explore.datasetPanel.columns')">
           <q-item
             v-for="c in columns"
             :key="`c-${c.id}`"
             draggable="true"
+            clickable
             class="qd-dataset-panel__item"
             :title="`${c.type} – ${t('qd.explore.datasetPanel.dragHint')}`"
             data-testid="qd-panel-column"
             @dragstart="setColumnDrag($event, c)"
           >
+            <q-menu anchor="bottom left" self="top left">
+              <q-list dense style="min-width: 200px">
+                <q-item
+                  v-for="target in targetsFor({ column: c })"
+                  :key="target.name"
+                  v-close-popup
+                  clickable
+                  data-testid="qd-panel-add"
+                  @click="emit('add', target, { column: c })"
+                >
+                  <q-item-section>{{
+                    t('qd.explore.datasetPanel.addTo', { control: t(`qd.${target.labelKey}`) })
+                  }}</q-item-section>
+                </q-item>
+                <q-item v-if="targetsFor({ column: c }).length === 0" disable>
+                  <q-item-section>{{ t('qd.explore.datasetPanel.noTarget') }}</q-item-section>
+                </q-item>
+              </q-list>
+            </q-menu>
             <q-item-section avatar><qd-column-type-icon :type="c.type_generic" /></q-item-section>
             <q-item-section>{{ c.verbose_name ?? c.column_name }}</q-item-section>
           </q-item>
@@ -84,13 +128,30 @@ import { computed, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useDashboardApi } from '../../composables/useDashboardApi'
 import type { Dataset, DatasetListItem, Id } from '../../types/domain'
+import type { ChartParams, ControlConfig } from '../../types/viz'
+import { getVizPlugin } from '../../viz/registry'
+import { panelTargets, type PanelEntry } from '../../viz/shared/params'
 import QdColumnTypeIcon from '../common/QdColumnTypeIcon.vue'
 import { setColumnDrag, setMetricDrag } from './controls/dnd'
 
-const props = defineProps<{ datasetId: Id | null; dataset: Dataset | null }>()
-const emit = defineEmits<{ 'change-dataset': [Id] }>()
+const props = defineProps<{
+  datasetId: Id | null
+  dataset: Dataset | null
+  /** Current form state: the entries' menus offer the matching data controls. */
+  params?: ChartParams | null
+}>()
+const emit = defineEmits<{
+  'change-dataset': [Id]
+  /** Keyboard/click alternative to drag & drop: add the entry to a control. */
+  add: [ControlConfig, PanelEntry]
+}>()
 const { t } = useI18n()
 const api = useDashboardApi()
+
+const targetsFor = (entry: PanelEntry): ControlConfig[] =>
+  props.params
+    ? panelTargets(getVizPlugin(props.params.viz_type), props.params, props.dataset, entry)
+    : []
 
 const search = ref<string | null>('')
 const found = shallowRef<DatasetListItem[]>([])
@@ -131,8 +192,18 @@ async function load(term: string): Promise<void> {
   }
 }
 
+/**
+ * The input shows the current dataset's name (fill-input); typing replaces it instead of being
+ * appended to it, and opening the list with that name still offers all datasets.
+ */
+function selectText(e: Event): void {
+  const input = e.target
+  if (input instanceof HTMLInputElement) input.select()
+}
+
 function onFilter(val: string, update: (fn: () => void) => void): void {
-  void load(val.trim()).then(() => update(() => undefined))
+  const term = val.trim() === props.dataset?.table_name ? '' : val.trim()
+  void load(term).then(() => update(() => undefined))
 }
 
 watch(
@@ -150,7 +221,7 @@ void load('')
     overflow-y: auto;
     min-height: 0;
   }
-  &__item {
+  &__item.q-item {
     cursor: grab;
     user-select: none;
   }

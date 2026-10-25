@@ -1,5 +1,6 @@
 <template>
   <div
+    ref="root"
     class="qd-metric-control"
     :class="{ 'qd-drop-active': dropActive }"
     data-testid="qd-metric-control"
@@ -23,8 +24,8 @@
         data-testid="qd-metric-chip"
         @remove="remove(index)"
         @dragstart="onChipDragStart($event, index)"
-        @keydown.alt.left.prevent="move(index, -1)"
-        @keydown.alt.right.prevent="move(index, 1)"
+        @keydown.alt.left.prevent="moveByKey(index, -1)"
+        @keydown.alt.right.prevent="moveByKey(index, 1)"
       >
         <!-- edit and remove are sibling controls (a clickable chip would nest the remove button) -->
         <button type="button" class="qd-chip-button ellipsis" @click="edit(index)">
@@ -52,11 +53,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { Dataset } from '../../../types/domain'
 import { metricLabel, type Metric } from '../../../types/query'
-import { metricOptionName } from '../../../utils/id'
+import { adhocMetricFor } from '../../../viz/shared/params'
 import { DND_COLUMN, DND_METRIC, dragKind } from './dnd'
 import MetricEditorDialog from './MetricEditorDialog.vue'
 
@@ -77,6 +78,7 @@ const dialog = ref(false)
 const editing = ref<Metric | null>(null)
 const editingIndex = ref<number | null>(null)
 const dropActive = ref(false)
+const root = ref<HTMLElement | null>(null)
 
 const list = computed<Metric[]>(() =>
   Array.isArray(props.modelValue) ? props.modelValue : props.modelValue ? [props.modelValue] : [],
@@ -128,6 +130,14 @@ function move(index: number, delta: number): void {
   commit(next)
 }
 
+/** Moving the chip re-inserts its element, which drops the focus: put it back on the moved chip. */
+async function moveByKey(index: number, delta: number): Promise<void> {
+  move(index, delta)
+  await nextTick()
+  const target = Math.max(0, Math.min(list.value.length - 1, index + delta))
+  root.value?.querySelectorAll<HTMLElement>('.qd-chip-button')[target]?.focus()
+}
+
 function onChipDragStart(e: DragEvent, index: number): void {
   e.dataTransfer?.setData(INTERNAL, String(index))
   if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move'
@@ -163,18 +173,7 @@ function onDrop(e: DragEvent): void {
   const columnName = dt.getData(DND_COLUMN)
   const column = props.dataset?.columns.find((c) => c.column_name === columnName)
   if (!column) return
-  const aggregate = column.type_generic === 0 ? 'SUM' : 'COUNT_DISTINCT'
-  commit([
-    ...list.value,
-    {
-      expressionType: 'SIMPLE',
-      aggregate,
-      column: { column_name: column.column_name },
-      label: `${aggregate}(${column.column_name})`,
-      hasCustomLabel: false,
-      optionName: metricOptionName(),
-    },
-  ])
+  commit([...list.value, adhocMetricFor(column)])
 }
 </script>
 

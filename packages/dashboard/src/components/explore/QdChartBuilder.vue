@@ -53,7 +53,9 @@
         <dataset-panel
           :dataset-id="store.datasetId"
           :dataset="store.dataset"
+          :params="store.params"
           @change-dataset="changeDataset"
+          @add="addPanelEntry"
         />
       </template>
       <template #after>
@@ -111,7 +113,9 @@
           v-show="mobileTab === 'dataset'"
           :dataset-id="store.datasetId"
           :dataset="store.dataset"
+          :params="store.params"
           @change-dataset="changeDataset"
+          @add="addPanelEntry"
         />
         <div v-show="mobileTab === 'controls'" class="column no-wrap full-height">
           <div class="q-pa-sm">
@@ -156,7 +160,8 @@ import { useDirtyGuard } from '../../composables/useDirtyGuard'
 import { useDashboardStore } from '../../stores/dashboards'
 import { useExploreStore } from '../../stores/explore'
 import type { Chart, Id } from '../../types/domain'
-import type { ChartParams, VizType } from '../../types/viz'
+import type { ChartParams, ControlConfig, VizType } from '../../types/viz'
+import { withPanelEntry, type PanelEntry } from '../../viz/shared/params'
 import { buildQueryContext } from '../../viz/shared/query'
 import { errorMessage } from '../common/error-message'
 import ControlPanel from './ControlPanel.vue'
@@ -203,6 +208,10 @@ async function initialize(): Promise<void> {
   } catch (e) {
     $q.notify({ type: 'negative', message: errorMessage(e, t) })
   }
+}
+
+function addPanelEntry(control: ControlConfig, entry: PanelEntry): void {
+  store.setControl(control.name, withPanelEntry(control, store.params[control.name], entry))
 }
 
 async function changeDataset(id: Id): Promise<void> {

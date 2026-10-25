@@ -81,6 +81,15 @@
 
     <qd-list-skeleton v-if="store.loading && store.list.length === 0" />
     <qd-empty-state
+      v-else-if="!store.loading && store.list.length === 0 && !store.error && filtered"
+      icon="search_off"
+      action-icon="filter_alt_off"
+      :title="t('qd.dashboard.noMatch')"
+      :hint="t('qd.dashboard.noMatchHint')"
+      :action-label="t('qd.common.reset')"
+      @action="resetFilters"
+    />
+    <qd-empty-state
       v-else-if="!store.loading && store.list.length === 0 && !store.error"
       icon="dashboard"
       :title="t('qd.dashboard.empty')"
@@ -229,6 +238,13 @@ const fmt = useFormat()
 
 const search = ref<string | null>('')
 const publishedOnly = ref(false)
+/** Search or filter active: an empty list means "nothing found", not "no dashboards yet". */
+const filtered = computed(() => !!search.value || publishedOnly.value)
+
+function resetFilters(): void {
+  search.value = ''
+  publishedOnly.value = false
+}
 const sort = ref<'changed' | 'title'>('changed')
 const page = ref(1)
 const createDialog = ref(false)

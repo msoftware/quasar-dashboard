@@ -12,6 +12,7 @@ export type RejectReason = 'dataset_mismatch' | 'no_temporal_column'
 export interface AppliedNativeFilter {
   filterId: string
   name: string
+  filterType: NativeFilter['filterType']
   column: string | null
   value: unknown
 }
@@ -169,7 +170,7 @@ export function buildChartFilterState(
         state.extra.granularity = String(value)
         break
     }
-    state.applied.push({ filterId: f.id, name: f.name, column, value })
+    state.applied.push({ filterId: f.id, name: f.name, filterType: f.filterType, column, value })
   }
   return state
 }

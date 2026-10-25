@@ -464,6 +464,15 @@ watch(() => [props.dashboardId, props.slug], load, { immediate: true })
 <style lang="scss">
 .qd-dashboard {
   min-height: 100%;
+  // the fullscreen element has no page behind it: the browser default backdrop is black
+  &:fullscreen {
+    overflow: auto;
+    padding: 16px;
+    background: #fff;
+  }
+  .body--dark &:fullscreen {
+    background: var(--q-dark-page, #121212);
+  }
   &__title {
     max-width: 50%;
   }
