@@ -37,11 +37,12 @@ Jede Spalte zeigt ein Typ-Symbol, ihren Namen, den technischen Datentyp und Eige
 | Uhr      | Zeitpunkt | `order_date`, `ts`      | Zeitspalte, Zeitachse, Zeitbereichs-Filter    |
 | Schalter | Ja/Nein   | `is_returned`, `remote` | Filter („ist wahr“), Dimension                |
 
-| Eigenschaft     | Bedeutung                                                                                    |
-| --------------- | -------------------------------------------------------------------------------------------- |
-| **gruppierbar** | Die Spalte kann als Dimension dienen (Gruppierung, Achse, Serie). IDs sind es bewusst nicht. |
-| **filterbar**   | Die Spalte kann in Filtern verwendet werden.                                                 |
-| **zeitlich**    | Die Spalte enthält Zeitpunkte und kann als Zeitspalte für Zeitbereiche dienen.               |
+| Eigenschaft     | Bedeutung                                                                                     |
+| --------------- | --------------------------------------------------------------------------------------------- |
+| **gruppierbar** | Die Spalte kann als Dimension dienen (Gruppierung, Achse, Serie). IDs sind es bewusst nicht.  |
+| **filterbar**   | Die Spalte kann in Filtern verwendet werden.                                                  |
+| **zeitlich**    | Die Spalte enthält Zeitpunkte und kann als Zeitspalte für Zeitbereiche dienen.                |
+| **Zeitspalte**  | Die Standard-Zeitspalte des Datasets (gefüllt): auf sie beziehen sich Zeitbereich und Raster. |
 
 ### Metriken
 

@@ -161,6 +161,8 @@ Beispiele mit dem Dataset `sales`:
 
 Hier wählen Sie eine im Dataset hinterlegte Metrik, z. B. **Total revenue**. Gespeicherte Metriken
 bringen Namen und Zahlenformat mit. Schneller geht es per Ziehen aus der Liste **Metriken** links.
+Ohne Maus: Eintrag der linken Liste anklicken oder mit Tab ansteuern und Enter drücken; das Menü
+bietet **Zu „…“ hinzufügen** für jedes passende Feld des Diagrammtyps.
 
 > **Ziehen von Spalten:** Ziehen Sie eine **Spalte** auf ein Metrik-Feld, entsteht sofort eine
 > Metrik: `SUM` bei Zahlenspalten, `COUNT_DISTINCT` bei allen anderen.

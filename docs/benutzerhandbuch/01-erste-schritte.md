@@ -154,7 +154,8 @@ Die mitgelieferten Beispiele sind deshalb englisch benannt („Total revenue“,
 
 ![Dashboard im Dunkelmodus](bilder/dunkelmodus.png)
 
-Das Mond-Symbol in der Kopfzeile schaltet um. Alle Charts, Tabellen und Dialoge passen sich an.
+Das Mond-Symbol in der Kopfzeile schaltet um. Alle Charts, Tabellen und Dialoge passen sich an. Die
+Demo-App merkt sich die Wahl wie die Sprache auch nach dem Neuladen.
 
 ## Bedienung mit der Tastatur
 
