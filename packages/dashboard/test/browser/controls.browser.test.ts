@@ -212,7 +212,7 @@ describe('Control panel validation (C-13, FR-EX-12)', () => {
     await page.getByTestId('qd-metric-save').click()
     await expect
       .poll(() => textOf(screen.getByTestId('qd-control-metrics')))
-      .toMatch(/Doppelte Bezeichnung „count“/)
+      .toMatch(/Doppelte Bezeichnung „Count“/)
     await expect.element(screen.getByTestId('qd-run')).toBeDisabled()
     await expect.element(screen.getByTestId('qd-validation-notice')).toBeVisible()
   })

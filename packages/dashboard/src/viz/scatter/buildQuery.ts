@@ -30,7 +30,7 @@ export function validateScatter(p: ScatterParams, ds: Dataset): ValidationError[
     ...validateMetric('size_metric', p.size_metric, ds, false),
     ...validateColumn('entity', p.entity, ds),
     ...validateColumns('series', p.series ? [p.series] : [], ds),
-    ...validateUniqueLabels('y_metric', [p.x_metric, p.y_metric]),
+    ...validateUniqueLabels('y_metric', [p.x_metric, p.y_metric], ds),
     ...validateTimeRange('time_range', p.time_range),
   ]
 }

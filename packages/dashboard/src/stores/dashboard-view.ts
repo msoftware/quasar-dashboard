@@ -38,7 +38,7 @@ import {
   type FilterValues,
 } from '../utils/native-filters'
 import { getVizPlugin } from '../viz/registry'
-import { buildQueryContext } from '../viz/shared/query'
+import { buildQueryContext, usesTimeGrain } from '../viz/shared/query'
 import { useChartStore } from './charts'
 import { useDatasetStore } from './datasets'
 
@@ -80,6 +80,8 @@ function createDashboardViewStore(key: string) {
     // ---- edit mode ---------------------------------------------------------------------------
     const editMode = ref(false)
     const draftPosition = ref<DashboardPosition | null>(null)
+    /** Saved layout as the grid shows it (compacted): the reference for unsaved changes. */
+    const baselinePosition = ref<DashboardPosition | null>(null)
     const draftMetadata = ref<DashboardMetadata | null>(null)
     const draftProperties = ref<DashboardProperties | null>(null)
     const history = reactive(new History<DashboardPosition>(HISTORY_LIMIT))
@@ -132,7 +134,7 @@ function createDashboardViewStore(key: string) {
     const dirty = computed(() => {
       if (!editMode.value || !dashboard.value) return false
       return (
-        json(draftPosition.value) !== json(savedPosition.value) ||
+        json(draftPosition.value) !== json(baselinePosition.value ?? savedPosition.value) ||
         json(draftMetadata.value) !== json(dashboard.value.json_metadata) ||
         json(draftProperties.value) !==
           json({
@@ -174,7 +176,11 @@ function createDashboardViewStore(key: string) {
     ): ChartFilterState {
       const chart = chartOf(itemId)
       if (!chart) return { extra: { filters: [] }, applied: [], rejected: [], missingRequired: [] }
-      return buildChartFilterState(nativeFilters.value, values, chart, datasetOf(chart))
+      const dataset = datasetOf(chart)
+      const plugin = getVizPlugin(chart.viz_type)
+      return buildChartFilterState(nativeFilters.value, values, chart, dataset, {
+        usesTimeGrain: plugin ? usesTimeGrain(plugin, effectiveParams(chart), dataset) : true,
+      })
     }
 
     /** Chart params with the dashboard color scheme override (FR-DB-4). */
@@ -438,6 +444,7 @@ function createDashboardViewStore(key: string) {
     function enterEdit(): void {
       if (!dashboard.value) return
       draftPosition.value = clone(savedPosition.value)
+      baselinePosition.value = clone(savedPosition.value)
       draftMetadata.value = clone(dashboard.value.json_metadata)
       draftProperties.value = clone(properties.value)
       history.clear()
@@ -447,6 +454,7 @@ function createDashboardViewStore(key: string) {
     function discardEdit(): void {
       editMode.value = false
       draftPosition.value = null
+      baselinePosition.value = null
       draftMetadata.value = null
       draftProperties.value = null
       history.clear()
@@ -570,6 +578,9 @@ function createDashboardViewStore(key: string) {
       if (!editMode.value) return
       const next = clone(draftPosition.value)
       apply(next)
+      // compacting the untouched layout is no change of its own (no "unsaved changes" prompt)
+      if (json(draftPosition.value) === json(baselinePosition.value))
+        baselinePosition.value = clone(next)
       draftPosition.value = next
     }
 

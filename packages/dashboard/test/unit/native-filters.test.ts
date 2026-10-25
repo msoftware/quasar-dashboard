@@ -118,6 +118,18 @@ describe('native filter scope & dataset matching (U-29)', () => {
     ])
   })
 
+  it('rejects a time grain for charts without a time axis', () => {
+    const state = buildChartFilterState(all, values, { id: 1, datasource_id: 1 }, sales, {
+      usesTimeGrain: false,
+    })
+    expect(state.extra.time_grain).toBeUndefined()
+    expect(state.extra.time_range).toBe('Last year')
+    expect(state.applied.map((a) => a.filterId)).not.toContain('f-grain')
+    expect(state.rejected).toEqual([
+      { filterId: 'f-grain', name: 'f-grain', reason: 'no_time_axis' },
+    ])
+  })
+
   it('ignores filters for charts outside the scope', () => {
     const scoped = { ...region, scope: { rootPath: ['ROOT_ID'] as ['ROOT_ID'], excluded: [7] } }
     expect(

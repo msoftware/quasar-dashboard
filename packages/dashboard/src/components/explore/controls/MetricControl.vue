@@ -56,8 +56,9 @@
 import { computed, nextTick, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { Dataset } from '../../../types/domain'
-import { metricLabel, type Metric } from '../../../types/query'
+import type { Metric } from '../../../types/query'
 import { adhocMetricFor } from '../../../viz/shared/params'
+import { metricDisplayName } from '../../../viz/shared/validate'
 import { DND_COLUMN, DND_METRIC, dragKind } from './dnd'
 import MetricEditorDialog from './MetricEditorDialog.vue'
 
@@ -85,10 +86,7 @@ const list = computed<Metric[]>(() =>
 )
 
 /** Saved metrics show their verbose name; ad-hoc metrics their label. */
-function displayName(m: Metric): string {
-  if (typeof m !== 'string') return metricLabel(m)
-  return props.dataset?.metrics.find((s) => s.metric_name === m)?.verbose_name || m
-}
+const displayName = (m: Metric): string => metricDisplayName(m, props.dataset)
 
 const keyOf = (m: Metric, index: number) =>
   typeof m === 'string' ? `s-${m}` : `a-${m.optionName}-${index}`

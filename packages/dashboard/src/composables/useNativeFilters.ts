@@ -1,6 +1,8 @@
 import { computed, toValue, type MaybeRefOrGetter } from 'vue'
 import type { Chart, Dataset, Id, NativeFilter } from '../types/domain'
 import type { ExtraFormData } from '../types/viz'
+import { getVizPlugin } from '../viz/registry'
+import { usesTimeGrain } from '../viz/shared/query'
 import {
   buildChartFilterState,
   type ChartFilterState,
@@ -21,10 +23,12 @@ export function useNativeFilters(source: UseNativeFiltersSource) {
     const filters = toValue(source.filters)
     const values = toValue(source.values)
     return Object.fromEntries(
-      toValue(source.charts).map((c) => [
-        c.id,
-        buildChartFilterState(filters, values, c, source.dataset(c.datasource_id)),
-      ]),
+      toValue(source.charts).map((c) => {
+        const dataset = source.dataset(c.datasource_id)
+        const plugin = getVizPlugin(c.viz_type)
+        const grain = plugin ? usesTimeGrain(plugin, c.params, dataset) : true
+        return [c.id, buildChartFilterState(filters, values, c, dataset, { usesTimeGrain: grain })]
+      }),
     )
   })
   const extraFor = (chartId: Id): ExtraFormData => states.value[chartId]?.extra ?? { filters: [] }

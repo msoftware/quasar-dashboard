@@ -312,7 +312,11 @@ const appliedFilterCount = computed(
     }).length,
 )
 
-useDirtyGuard(() => store.dirty, { onLeaveRequest: () => emit('leave-request') })
+// writing the applied filters to the URL (`syncUrl`) is no leaving
+useDirtyGuard(() => store.dirty, {
+  onLeaveRequest: () => emit('leave-request'),
+  ignoreQueryKeys: ['native_filters'],
+})
 
 // ---- auto refresh (FR-REF): not while editing -------------------------------------------------
 const autoRefresh = useAutoRefresh(

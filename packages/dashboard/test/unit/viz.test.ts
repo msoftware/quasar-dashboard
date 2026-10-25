@@ -5,6 +5,7 @@ import { registerBuiltinVizTypes, BUILTIN_PLUGINS } from '../../src/viz/builtins
 import { getVizPlugin } from '../../src/viz/registry'
 import { initialParams, transferParams, adaptParamsToDataset } from '../../src/viz/shared/params'
 import { defaultTransformContext } from '../../src/viz/shared/chart-options'
+import { usesTimeGrain } from '../../src/viz/shared/query'
 import { transformTableProps } from '../../src/viz/table'
 import { transformBigNumberProps } from '../../src/viz/big_number'
 import type { BigNumberParams, TableParams } from '../../src/types'
@@ -35,6 +36,22 @@ describe('seeded charts are consistent with buildQuery', () => {
       expect(plugin.buildQuery(chart.params, { filters: [] })).toEqual(ctxQueries)
     },
   )
+})
+
+describe('usesTimeGrain', () => {
+  it('is true only for charts grouping by a temporal column', () => {
+    const uses = (id: number) => {
+      const chart = tables.charts.find((c) => c.id === id)!
+      return usesTimeGrain(getVizPlugin(chart.viz_type)!, chart.params, sales)
+    }
+    expect(uses(1)).toBe(false) // bar by region
+    expect(uses(2)).toBe(true) // line over order_date
+    expect(uses(3)).toBe(false) // pie
+    expect(uses(4)).toBe(true) // big number with trend
+    const table = getVizPlugin('table')!
+    expect(usesTimeGrain(table, { ...chartParams(5), groupby: ['order_date'] }, sales)).toBe(true)
+    expect(usesTimeGrain(table, { ...chartParams(5), groupby: ['order_date'] }, null)).toBe(true)
+  })
 })
 
 describe('table (U-13/14)', () => {
@@ -89,9 +106,11 @@ describe('table (U-13/14)', () => {
         .validate({ ...p, query_mode: 'raw' }, sales)
         .map((e) => e.control),
     ).toEqual(['all_columns'])
-    expect(plugin().validate({ ...p, metrics: ['count', 'count'] }, sales)[0]?.messageKey).toBe(
-      'validation.duplicateLabel',
-    )
+    // the message names the metric as the chip shows it (verbose name)
+    expect(plugin().validate({ ...p, metrics: ['count', 'count'] }, sales)[0]).toMatchObject({
+      messageKey: 'validation.duplicateLabel',
+      params: { label: 'Count' },
+    })
   })
 
   it('transformProps – columns, formats, totals, conditional formatting', () => {

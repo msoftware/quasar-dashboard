@@ -95,6 +95,17 @@ All notable changes to `@jentsch/quasar-dashboard` are documented here. The form
 
 ### Fixed
 
+- "Unsaved changes" was asked without a change: after opening the chart builder on a dataset
+  (`/explore?dataset=…`, a new chart now counts as changed once something beyond the dataset is
+  set), when applying or saving filters in the dashboard editor (`useDirtyGuard` has a new option
+  `ignoreQueryKeys`; `QdDashboard` ignores its own `native_filters`) and after the grid closed gaps
+  of a saved layout on entering edit mode.
+- Filter indicator: a time grain no longer counts as applied on charts without a time axis; it is
+  listed as "not applicable" (new `RejectReason` `no_time_axis`) and leaves their query unchanged.
+- "Duplicate label" names saved metrics by their verbose name, like the chip ("Count" instead of
+  `count`).
+- Chart builder: choosing the first dataset of a new chart applies the configured
+  `defaultRowLimit`, like opening the builder on a dataset.
 - Metric chips and the "Sort by" options show the verbose name of saved metrics and columns
   ("Total revenue" instead of `total_revenue`).
 - Table: the column width is applied exactly (fixed table layout); before, the browser shrank the

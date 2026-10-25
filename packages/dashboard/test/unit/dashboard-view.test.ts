@@ -251,6 +251,23 @@ describe('dashboard view store – native filters (U-29, U-30)', () => {
     expect(store.filterApplied['NATIVE_FILTER-time']).toBe('No filter')
   })
 
+  it('a time grain counts only for charts with a time axis (H-43)', async () => {
+    const store = freshStore()
+    await store.load(1)
+    store.setFilterDraft('NATIVE_FILTER-timegrain', 'P1Y')
+    await store.applyFilters()
+    // line over order_date: applied
+    const line = store.filterStateOf('chart-2')
+    expect(line.extra.time_grain).toBe('P1Y')
+    expect(line.applied.map((a) => a.filterId)).toContain('NATIVE_FILTER-timegrain')
+    // bar by region: not applicable, and the query stays unchanged (no reload)
+    const bar = store.filterStateOf('chart-1')
+    expect(bar.extra.time_grain).toBeUndefined()
+    expect(bar.rejected).toEqual([
+      { filterId: 'NATIVE_FILTER-timegrain', name: 'Time Grain', reason: 'no_time_axis' },
+    ])
+  })
+
   it('respects timed_refresh_immune_slices and sends force: true for auto refresh', async () => {
     const bodies = captureChartData()
     const store = freshStore()

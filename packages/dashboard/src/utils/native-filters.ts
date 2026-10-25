@@ -7,7 +7,7 @@ import { isNoFilter } from './time-range'
 /** Current value per native filter id (`filterState.value`). */
 export type FilterValues = Record<string, unknown>
 
-export type RejectReason = 'dataset_mismatch' | 'no_temporal_column'
+export type RejectReason = 'dataset_mismatch' | 'no_temporal_column' | 'no_time_axis'
 
 export interface AppliedNativeFilter {
   filterId: string
@@ -100,12 +100,14 @@ export function toQueryFilters(
  * Computes the `ExtraFormData` of one chart from the applied native filter values.
  * A filter acts on a chart only if (a) the chart is in its scope and (b) the chart's dataset equals
  * the filter target's dataset or has a column with the same name (time filters: any temporal column).
+ * A time grain acts only on charts with a time axis (`opts.usesTimeGrain`, see `usesTimeGrain`).
  */
 export function buildChartFilterState(
   filters: NativeFilter[],
   values: FilterValues,
   chart: Pick<Chart, 'id' | 'datasource_id'>,
   dataset: Dataset | null,
+  opts: { usesTimeGrain?: boolean } = {},
 ): ChartFilterState {
   const state: ChartFilterState = {
     extra: { filters: [] },
@@ -143,6 +145,10 @@ export function buildChartFilterState(
       default:
         applicable = sameDataset || hasTemporalColumn(dataset)
         reason = 'no_temporal_column'
+        if (applicable && f.filterType === 'filter_timegrain' && opts.usesTimeGrain === false) {
+          applicable = false
+          reason = 'no_time_axis'
+        }
     }
 
     if (!applicable) {

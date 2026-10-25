@@ -29,11 +29,19 @@ describe('explore store (U-28)', () => {
     expect(db.charts.get(1)?.query_context?.queries).toHaveLength(1)
   })
 
-  it('a new chart on a dataset is dirty; "save as" creates a new chart and adds it to a dashboard', async () => {
+  it('a new chart is dirty only once configured; "save as" creates a new chart and adds it to a dashboard', async () => {
     const store = useExploreStore()
     await store.init({ datasetId: 1, vizType: 'bar' })
     expect(store.params.datasource).toBe('1__table')
     expect(store.params.granularity_sqla).toBe('order_date')
+    // opened from a dataset, nothing changed yet: leaving needs no confirmation
+    expect(store.dirty).toBe(false)
+    const limit = store.params.row_limit
+    store.setControl('row_limit', 5)
+    expect(store.dirty).toBe(true)
+    store.setControl('row_limit', limit)
+    expect(store.dirty).toBe(false)
+    store.sliceName = 'My bar'
     expect(store.dirty).toBe(true)
     const created = await store.save({ asNew: true, sliceName: 'My bar', dashboards: [3] })
     expect(created.dashboards).toEqual([3])
@@ -42,6 +50,17 @@ describe('explore store (U-28)', () => {
     ])
     const charts = useChartStore()
     expect(charts.byId.get(created.id)?.slice_name).toBe('My bar')
+  })
+
+  it('choosing the first dataset of a new chart is no change; switching it later is', async () => {
+    const store = useExploreStore()
+    await store.init({})
+    expect(store.dirty).toBe(false)
+    await store.changeDataset(1)
+    expect(store.params.datasource).toBe('1__table')
+    expect(store.dirty).toBe(false)
+    await store.changeDataset(2)
+    expect(store.dirty).toBe(true)
   })
 
   it('marks results stale only for data controls (FR-EX-8)', async () => {

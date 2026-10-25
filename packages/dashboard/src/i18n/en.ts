@@ -529,6 +529,7 @@ const en = {
       reasons: {
         dataset_mismatch: 'column not in dataset',
         no_temporal_column: 'no time column',
+        no_time_axis: 'chart without time axis',
         not_in_datasource: 'column not in dataset',
         no_temporal_column_backend: 'no time column',
       },

@@ -537,6 +537,7 @@ const de: MessageSchema = {
       reasons: {
         dataset_mismatch: 'Spalte nicht im Dataset',
         no_temporal_column: 'keine Zeitspalte',
+        no_time_axis: 'Chart ohne Zeitachse',
         not_in_datasource: 'Spalte nicht im Dataset',
         no_temporal_column_backend: 'keine Zeitspalte',
       },

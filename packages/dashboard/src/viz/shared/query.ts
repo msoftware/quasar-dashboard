@@ -84,6 +84,28 @@ export function buildQueryContext(
   }
 }
 
+/**
+ * Whether a time grain changes the chart's result. Both backends bucket only the first temporal
+ * column in `columns` of an aggregate query, so a chart without a time axis ignores the grain.
+ * Without the dataset (not loaded yet) the grain counts as used.
+ */
+export function usesTimeGrain(
+  plugin: VizPlugin,
+  params: ChartParams,
+  dataset: Dataset | null | undefined,
+): boolean {
+  if (!dataset) return true
+  const temporal = (c: string) =>
+    dataset.columns.find((x) => x.column_name === c)?.type_generic === 2
+  try {
+    return plugin
+      .buildQuery(params, { filters: [], time_grain: 'P1D' })
+      .some((q) => q.time_grain && q.metrics !== null && q.columns.some(temporal))
+  } catch {
+    return true
+  }
+}
+
 /** All metric labels used by a list of metrics. */
 export const labels = (metrics: Metric[]) => metrics.map(metricLabel)
 

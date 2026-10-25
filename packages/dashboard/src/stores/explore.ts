@@ -5,7 +5,7 @@ import { toApiError, type ApiError } from '../api'
 import { useDashboardApi, useDashboardOptions } from '../composables/useDashboardApi'
 import type { Chart, Dataset, Id } from '../types/domain'
 import type { QueryContext, QueryResult } from '../types/query'
-import type { ChartParams, ValidationError, VizType } from '../types/viz'
+import type { ChartParams, ValidationError, VizPlugin, VizType } from '../types/viz'
 import { getVizPlugin } from '../viz/registry'
 import {
   adaptParamsToDataset,
@@ -44,6 +44,8 @@ export const useExploreStore = defineStore('qd-explore', () => {
   const lastRunParams = shallowRef<ChartParams | null>(null)
   /** Params as saved (dirty detection). */
   const savedParams = shallowRef<ChartParams | null>(null)
+  /** Params of a new chart right after choosing its dataset (nothing configured yet). */
+  const pristineParams = shallowRef<ChartParams | null>(null)
   const sliceName = ref('')
   const savedSliceName = ref('')
   const results = shallowRef<QueryResult[]>([])
@@ -93,7 +95,15 @@ export const useExploreStore = defineStore('qd-explore', () => {
   /** Unsaved changes (FR-GEN-4). */
   const dirty = computed(() => {
     if (initializing.value) return false
-    if (!savedParams.value) return datasetId.value !== null
+    if (!savedParams.value) {
+      // a new chart counts as changed once something beyond the dataset was configured
+      if (datasetId.value === null) return false
+      return (
+        !pristineParams.value ||
+        stable(pristineParams.value) !== stable(params.value) ||
+        sliceName.value !== ''
+      )
+    }
     return (
       stable(savedParams.value) !== stable(params.value) || sliceName.value !== savedSliceName.value
     )
@@ -113,6 +123,13 @@ export const useExploreStore = defineStore('qd-explore', () => {
     error.value = null
     durationMs.value = null
     lastRunParams.value = null
+  }
+
+  /** Default params of a new chart; the generic default row limit is configurable (`defaultRowLimit`). */
+  function freshParams(p: VizPlugin, ds: Dataset | null): ChartParams {
+    const fresh = initialParams(p, ds)
+    if (fresh.row_limit === 10000) fresh.row_limit = options.defaultRowLimit
+    return fresh
   }
 
   /**
@@ -154,12 +171,11 @@ export const useExploreStore = defineStore('qd-explore', () => {
         chart.value = null
         datasetId.value = ds?.id ?? null
         const p = getVizPlugin(target.vizType ?? DEFAULT_VIZ)
-        params.value = p ? initialParams(p, ds) : { viz_type: DEFAULT_VIZ, datasource: '' }
-        // the generic default row limit is configurable (QuasarDashboardOptions.defaultRowLimit)
-        if (params.value.row_limit === 10000) params.value.row_limit = options.defaultRowLimit
+        params.value = p ? freshParams(p, ds) : { viz_type: DEFAULT_VIZ, datasource: '' }
         sliceName.value = ''
       }
       savedParams.value = chart.value ? clone(params.value) : null
+      pristineParams.value = chart.value ? null : clone(params.value)
       savedSliceName.value = sliceName.value
       return true
     } catch (e) {
@@ -197,8 +213,9 @@ export const useExploreStore = defineStore('qd-explore', () => {
     const p = plugin.value
     if (!p) return []
     if (!params.value.datasource) {
-      params.value = initialParams(p, ds)
+      params.value = freshParams(p, ds)
       resetControls.value = []
+      if (!chart.value) pristineParams.value = clone(params.value)
     } else {
       const adapted = adaptParamsToDataset(params.value, p, ds)
       params.value = adapted.params

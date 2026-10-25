@@ -14,6 +14,12 @@ export function metricExists(ds: Dataset, m: Metric): boolean {
   return !NUMERIC_ONLY.includes(m.aggregate) || col.type_generic === 0
 }
 
+/** Name shown to the user: saved metrics by their verbose name, ad-hoc metrics by their label. */
+export function metricDisplayName(m: Metric, ds?: Dataset | null): string {
+  if (typeof m !== 'string') return metricLabel(m)
+  return ds?.metrics.find((s) => s.metric_name === m)?.verbose_name || m
+}
+
 /** Required list of metrics (≥ 1), unique labels, existing in the dataset. */
 export function validateMetrics(
   control: string,
@@ -28,7 +34,11 @@ export function validateMetrics(
   for (const m of list) {
     const label = metricLabel(m)
     if (seen.has(label))
-      errors.push({ control, messageKey: 'validation.duplicateLabel', params: { label } })
+      errors.push({
+        control,
+        messageKey: 'validation.duplicateLabel',
+        params: { label: metricDisplayName(m, ds) },
+      })
     seen.add(label)
     if (!metricExists(ds, m))
       errors.push({ control, messageKey: 'validation.metricMissing', params: { metric: label } })
@@ -76,6 +86,7 @@ export function validateColumns(
 export function validateUniqueLabels(
   control: string,
   metrics: Array<Metric | null | undefined>,
+  ds?: Dataset | null,
 ): ValidationError[] {
   const seen = new Set<string>()
   const errors: ValidationError[] = []
@@ -83,7 +94,11 @@ export function validateUniqueLabels(
     if (!m) continue
     const label = metricLabel(m)
     if (seen.has(label))
-      errors.push({ control, messageKey: 'validation.duplicateLabel', params: { label } })
+      errors.push({
+        control,
+        messageKey: 'validation.duplicateLabel',
+        params: { label: metricDisplayName(m, ds) },
+      })
     seen.add(label)
   }
   return errors

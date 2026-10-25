@@ -153,6 +153,27 @@ describe('dashboard view store – edit details', () => {
     expect(JSON.stringify(store.position!.layout)).toBe(before)
   })
 
+  it('compacting a saved layout with gaps is no unsaved change', async () => {
+    const saved = [...db.dashboards.values()].find((d) => d.slug === 'web-traffic')!
+    // a gap above chart-10 (e.g. left behind by another client); the grid closes it on mount
+    saved.position_json.layout = saved.position_json.layout.map((l) =>
+      l.i === 'chart-10' ? { ...l, y: 3 } : l,
+    )
+    const store = freshStore()
+    await store.load('web-traffic')
+    store.enterEdit()
+    const compacted = store.position!.layout.map((l) => ({ ...l, y: 0 }))
+    store.updateLayout(compacted, { record: false })
+    expect(store.dirty).toBe(false)
+    store.nudge('chart-10', { dy: 1 })
+    expect(store.dirty).toBe(true)
+    store.undo()
+    expect(store.dirty).toBe(false)
+    // saving stores the compacted layout
+    await store.save()
+    expect(db.dashboards.get(saved.id)!.position_json.layout.map((l) => l.y)).toEqual([0, 0])
+  })
+
   it('a drop near the right edge keeps the new item inside the grid (G-15)', async () => {
     const store = freshStore()
     await store.load('web-traffic')

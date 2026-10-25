@@ -11,6 +11,29 @@ interface RouterLike {
 export interface UseDirtyGuardOptions {
   /** Called whenever leaving was requested while dirty (e.g. to emit `leave-request`). */
   onLeaveRequest?: () => void
+  /**
+   * Query keys the component writes itself (e.g. `native_filters`): a route change on the same path
+   * that only changes these keys is no leaving.
+   */
+  ignoreQueryKeys?: string[]
+}
+
+interface RouteLike {
+  fullPath?: string
+  path?: string
+  hash?: string
+  query?: Record<string, unknown>
+}
+
+/** Same path and hash, and the query differs at most in `ignored` keys. */
+function onlyIgnoredQueryChanged(to: RouteLike, from: RouteLike, ignored: string[]): boolean {
+  if (ignored.length === 0 || to.path === undefined || to.path !== from.path) return false
+  if ((to.hash ?? '') !== (from.hash ?? '')) return false
+  const a = to.query ?? {}
+  const b = from.query ?? {}
+  return [...new Set([...Object.keys(a), ...Object.keys(b)])]
+    .filter((k) => !ignored.includes(k))
+    .every((k) => JSON.stringify(a[k] ?? null) === JSON.stringify(b[k] ?? null))
 }
 
 /**
@@ -67,9 +90,10 @@ export function useDirtyGuard(
     const router = instance?.appContext.config.globalProperties.$router as RouterLike | undefined
     if (router && typeof router.beforeEach === 'function') {
       removeGuard = router.beforeEach(async (to, from) => {
-        const target = (to as { fullPath?: string }).fullPath
-        const source = (from as { fullPath?: string }).fullPath
-        if (!toValue(dirty) || target === source) return true
+        const target = to as RouteLike
+        const source = from as RouteLike
+        if (!toValue(dirty) || target.fullPath === source.fullPath) return true
+        if (onlyIgnoredQueryChanged(target, source, options.ignoreQueryKeys ?? [])) return true
         return confirmLeave()
       })
     }

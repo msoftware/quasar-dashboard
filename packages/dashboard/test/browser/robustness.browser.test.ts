@@ -1,4 +1,5 @@
 import { describe } from 'vitest'
+import { defineComponent, h } from 'vue'
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-vue'
 import { delay, http, HttpResponse } from 'msw'
@@ -327,6 +328,35 @@ describe('manual test run 2026-10: findings', () => {
     await expect
       .poll(() => document.querySelector('.qd-filter-indicator__tooltip')?.textContent ?? '')
       .toMatch(/Zeitraum: Letztes Jahr.*Raster: Quartal/)
+  })
+
+  test('B-09, B-20: a builder opened on a dataset is unchanged until configured', async () => {
+    const dirty: boolean[] = []
+    await render(
+      sized(
+        defineComponent({
+          setup: () => () =>
+            h(
+              QdChartBuilder,
+              { datasetId: 1, vizType: 'big_number' },
+              {
+                'header-actions': (p: { dirty: boolean }) => {
+                  dirty.push(p.dirty)
+                  return h('span', { 'data-testid': 'host-builder-slot' })
+                },
+              },
+            ),
+        }),
+        1280,
+        760,
+      ),
+    )
+    await expect.element(page.getByTestId('host-builder-slot')).toBeInTheDocument()
+    await expect.element(page.getByTestId('qd-input-show_trend')).toBeVisible()
+    await new Promise((r) => setTimeout(r, 300))
+    expect(dirty.at(-1)).toBe(false)
+    await page.getByTestId('qd-input-show_trend').click()
+    await expect.poll(() => dirty.at(-1)).toBe(true)
   })
 
   test('B-13, B-15: preview marks the time column, loads once, groups thousands', async ({
