@@ -47,7 +47,11 @@ Globale Aktionen (Speichern, Löschen) melden Erfolg und Fehler per Quasar `Noti
 `QdChartBuilder` und `QdDashboard` (Bearbeitungsmodus) erkennen ungespeicherte Änderungen:
 
 - **Mit vue-router:** Ein globaler `beforeEach`-Guard fragt per Dialog nach (`qd-leave-confirm` /
-  `qd-leave-cancel`).
+  `qd-leave-cancel`). Schreibt `QdDashboard` nur die angewendeten Filter in die URL
+  (`?native_filters=`), fragt er nicht (`useDirtyGuard(…, { ignoreQueryKeys: ['native_filters'] })`).
+- **Was zählt als Änderung?** Ein neuer Chart erst, wenn außer dem Dataset etwas eingestellt oder ein
+  Name vergeben wurde. Im Dashboard schließt das Grid Lücken eines gespeicherten Layouts beim Öffnen
+  des Bearbeitungsmodus; das gilt nicht als Änderung.
 - **Tab schließen / neu laden:** Der Browser zeigt seinen `beforeunload`-Dialog.
 - **Ohne Router:** Die Komponente emittiert `leave-request`, und die App entscheidet selbst.
 

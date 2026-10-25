@@ -184,7 +184,7 @@ Filter Region, Zeitraum, Time Grain), **Web Traffic** (`/dashboards/web-traffic`
 | B-06 | Filter zurücksetzen; Spaltenkopf **Name** zweimal klicken       | Reihenfolge kehrt sich um; zweiter Klick wieder aufsteigend                          | ☐    |
 | B-07 | Nach weiteren Spalten sortieren (z. B. Spaltenanzahl, Geändert) | Sortierung wechselt, Pfeil am Spaltenkopf zeigt die Richtung                         | ☐    |
 | B-08 | **Zeilen pro Seite** auf den kleinsten Wert stellen, blättern   | Pfeile blättern; Anzeige „1–n von 4“ stimmt                                          | ☐    |
-| B-09 | Aktions-Symbol bei `sales`                                      | Chart-Builder öffnet sich mit Dataset `sales` vorgewählt                             | ☐    |
+| B-09 | Aktions-Symbol bei `sales`                                      | Chart-Builder mit Dataset `sales`; ohne Änderung verlassen fragt nicht nach          | ☐    |
 
 ### B.2 Detailansicht `sales`
 
@@ -305,7 +305,7 @@ Wenn nicht anders angegeben, gilt Dataset `sales`, Zeitbereich „Kein Filter“
 | D-053 | × im Chip                                                                              | Metrik entfernt                                                                        | ☐    |
 | D-054 | Chip mit der Maus an eine andere Position ziehen                                       | Reihenfolge geändert; nach Ausführen entspricht die Spaltenreihenfolge der Tabelle     | ☐    |
 | D-055 | Chip mit Tab fokussieren, **Alt+→** und **Alt+←**                                      | Chip wandert nach rechts bzw. links                                                    | ☐    |
-| D-056 | Zweimal die gespeicherte Metrik Count hinzufügen                                       | Meldung „Doppelte Bezeichnung …“; Ausführen gesperrt                                   | ☐    |
+| D-056 | Zweimal die gespeicherte Metrik Count hinzufügen                                       | Meldung „Doppelte Bezeichnung „Count““ (Anzeigename); Ausführen gesperrt               | ☐    |
 | D-057 | Eine der beiden mit eigener Bezeichnung versehen (z. B. Einfach `COUNT(*)` „Anzahl 2“) | Meldung verschwindet                                                                   | ☐    |
 | D-058 | Metrik-Editor öffnen und mit **Escape** bzw. **Abbrechen** schließen                   | keine Änderung am Chip                                                                 | ☐    |
 
@@ -755,7 +755,7 @@ Basis: Sales Overview. Für H.3 den Bearbeitungsmodus verwenden.
 | H-40 | **Geltungsbereich**: Haken bei einem Chart entfernen                                     | Filter wirkt auf diesen Chart nicht mehr                                                                                                                                      | ☐    |
 | H-41 | Typ **Zahlenbereich** auf `sales.quantity`                                               | Schieberegler und Min-/Max-Felder; Grenzen 1 und 20 aus den Daten; Bereich 10–20 filtert entsprechend                                                                         | ☐    |
 | H-42 | Typ **Zeitbereich**                                                                      | Zeitbereichs-Dialog wie im Builder; ersetzt den Zeitbereich der Charts                                                                                                        | ☐    |
-| H-43 | Typ **Time Grain**                                                                       | Auswahl Tag, Woche, Monat …; wirkt nur auf Charts mit zeitlicher Gruppierung                                                                                                  | ☐    |
+| H-43 | Typ **Time Grain**                                                                       | Auswahl Tag, Woche, Monat …; wirkt nur auf Charts mit zeitlicher Gruppierung; bei den anderen zählt der Indikator ihn nicht („Chart ohne Zeitachse“)                          | ☐    |
 | H-44 | Typ **Zeitspalte**                                                                       | Auswahl zeitlicher Spalten; ersetzt die Zeitspalte                                                                                                                            | ☐    |
 | H-45 | Filter löschen (Papierkorb)                                                              | verschwindet aus der Liste; abhängige Filter verlieren den Elternverweis                                                                                                      | ☐    |
 | H-46 | Filter-Dialog **Speichern**, danach im Dashboard **Verwerfen**                           | Filter bleiben gespeichert (sofort per `PUT /dashboard/<id>/filters`)                                                                                                         | ☐    |

@@ -123,11 +123,6 @@ Vorjahr.
 
 4. **Speichern** im Filter-Dialog. Der Filter ist damit bereits dauerhaft gespeichert.
 
-> Legen Sie Filter am besten **vor** den Änderungen am Layout an. Speichern Sie Filter, während das
-> Layout ungespeicherte Änderungen hat, fragt die App fälschlich „Ungespeicherte Änderungen – Trotzdem
-> verlassen?“. Wählen Sie dann **Bleiben**; es geht nichts verloren
-> ([FAQ](09-tipps-und-faq.md#beim-speichern-eines-filters-erscheint-ungespeicherte-änderungen)).
-
 ### Textblock und Chart hinzufügen
 
 5. Im Panel **Elemente** rechts den Reiter **Layout-Elemente** öffnen und auf **Markdown-Text** klicken.

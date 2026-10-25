@@ -140,14 +140,6 @@ Abhilfe:
   über **Abbrechen** zu **Übernehmen**), dann **Enter**.
 - Oder das Browserfenster vergrößern bzw. den Vollbildmodus des Browsers (**F11**) verwenden.
 
-### Beim Speichern eines Filters erscheint „Ungespeicherte Änderungen“
-
-Speichern Sie im Bearbeitungsmodus Filter (**Filter verwalten** → **Speichern**), während das Layout
-noch ungespeicherte Änderungen hat, erscheint fälschlich die Frage „Es gibt ungespeicherte Änderungen.
-Trotzdem verlassen?“. Wählen Sie **Bleiben** – die Filter sind gespeichert, Ihre Layout-Änderungen
-bleiben erhalten. Dasselbe kann beim **Filter anwenden** im Bearbeitungsmodus passieren. Vermeiden
-lässt es sich, indem Sie Filter vor dem Layout bearbeiten oder das Layout vorher speichern.
-
 ### Die Option „Titel anzeigen“ bewirkt nichts
 
 Das ist in dieser Version so. In Dashboards steht der Name des Charts immer in der Kopfzeile der

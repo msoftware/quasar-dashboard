@@ -44,7 +44,8 @@ man mit der Maus darüber (oder fokussiert ihn), listet ein Hinweis:
 
 - **Angewendete Filter** mit ihren Werten, z. B. „Region: EMEA“,
 - **Nicht auf diesen Chart anwendbar** – Filter mit Wert, die diesen Chart nicht betreffen, mit Grund
-  („Spalte nicht im Dataset“, „keine Zeitspalte“).
+  („Spalte nicht im Dataset“, „keine Zeitspalte“, „Chart ohne Zeitachse“). **Time Grain** wirkt nur
+  auf Charts, die nach einer Zeitspalte gruppieren; bei den übrigen steht es hier.
 
 ### Wann wirkt ein Filter auf einen Chart?
 

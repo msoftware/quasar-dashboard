@@ -346,6 +346,9 @@ Verlassen Sie den Builder mit ungespeicherten Änderungen (Navigation, Zurück-T
 nach: **Bleiben** oder **Verlassen** (Änderungen gehen verloren). Beim Schließen oder Neuladen des
 Tabs warnt der Browser.
 
+Ein neuer Chart gilt erst als geändert, wenn Sie außer dem Dataset etwas einstellen oder einen Namen
+vergeben. Öffnen Sie den Builder über ein Dataset und verlassen ihn gleich wieder, fragt die App nicht.
+
 ---
 
 ## CSV exportieren
