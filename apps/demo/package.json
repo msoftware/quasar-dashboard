@@ -20,9 +20,9 @@
     "@quasar/extras": "^2.1.0",
     "echarts": "^6.1.0",
     "pinia": "^4.1.0",
-    "quasar": "^2.35.1",
+    "quasar": "^2.35.2",
     "vue": "^3.5.44",
-    "vue-i18n": "^11.4.16",
+    "vue-i18n": "^11.4.17",
     "vue-router": "^5.0.6"
   },
   "devDependencies": {
@@ -33,12 +33,12 @@
     "@quasar/app-vite": "^3.10.3",
     "@types/node": "^24.0.0",
     "@vue/devtools-api": "^8.2.1",
-    "autoprefixer": "^10.4.27",
+    "autoprefixer": "^10.6.2",
     "cross-env": "^10.0.0",
     "msw": "^3.0.3",
-    "postcss": "^8.5.8",
+    "postcss": "^8.5.32",
     "typescript": "~5.9.3",
-    "vue-tsc": "^3.3.13"
+    "vue-tsc": "^3.3.14"
   },
   "engines": {
     "node": ">= 26 || ^24 || ^22.12"
