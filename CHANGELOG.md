@@ -69,6 +69,11 @@ All notable changes to `@jentsch/quasar-dashboard` are documented here. The form
   library's beans wired by hand in an own `DispatcherServlet`, a PostgreSQL reporting database managed
   by Liquibase, an access interceptor for the application's own login, an export job based on
   QueryDSL, and the frontend steps for an existing Quasar app.
+- Example host application `backend/examples/plain-spring-host`: the guide above as a tested project
+  without Spring Boot (Spring Framework 7.0.8, Hibernate 7.4, QueryDSL 7.7, Jetty 12.1, Liquibase),
+  runnable with `./gradlew -p examples/plain-spring-host run`. 43 tests cover the servlet mapping, the
+  Liquibase schema, the rights of readers and editors, the QueryDSL export (soft deletes, cache) and
+  the error format, with H2 and with an embedded PostgreSQL as reporting database; built in CI.
 - Backend handbook chapter 12 "Am Backend entwickeln": setup, Gradle build, demo app, dev proxy,
   debugging, PostgreSQL, sample data and oracle fixtures, change checklists, troubleshooting.
 - Backend handbook chapters 13 "Implementierungsdetails" (wiring, compiler internals, value mapping,

@@ -1,0 +1,90 @@
+# Example: plain-spring-host
+
+An application **without Spring Boot** that embeds `quasar-dashboard-backend`: plain Spring Framework 7,
+JPA (Hibernate), QueryDSL and embedded Jetty. It is the tested counterpart of the guide
+[Integration in eine bestehende Anwendung ohne Spring Boot](../../../docs/integration-bestehende-anwendung.md)
+(German). The Java classes, the Liquibase changelog and the tests shown there are taken from this
+project, partly shortened; here they are complete.
+
+```bash
+cd backend
+./gradlew -p examples/plain-spring-host build      # compile (-Werror) and 43 tests
+```
+
+The project is a separate Gradle build. `settings.gradle.kts` includes the library build of this
+repository (`includeBuild("../..")`), so it always compiles against the current library sources, and
+nothing has to be published first. Its versions (`gradle/libs.versions.toml`) are those of the
+application the guide was written for.
+
+## How it is built
+
+The package `com.example.app` stands for the application that exists already, `com.example.app.bi`
+is what the integration adds.
+
+```text
+Jetty
+├── AppLogin (filter)          /api/*      the login of the application
+├── OrdersApiServlet           /api/*      its REST API (in the real application: CXF)
+└── DispatcherServlet          /api/bi/*   new: the dashboard API under /api/bi/v1
+      └── DashboardApiConfiguration        own context, child of the application context
+```
+
+Everything of the dashboard lives in the context of the new servlet. The application context keeps its
+single data source and transaction manager and gets exactly one new bean, `CallerRoles`.
+
+## What it shows
+
+| File                                                 | Topic                                                                                                       | Guide      |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ---------- |
+| `build.gradle.kts`, `gradle/libs.versions.toml`      | The library without Spring Boot (`exclude(group = "org.springframework.boot")`), `spring-webmvc`, Jackson 3 | Section 4  |
+| `db/bi/changelog.xml`, `quasar-dashboard-schema.sql` | `qd_*` tables in the reporting database, managed by Liquibase (a copy of the library's `schema.sql`)        | Section 5  |
+| `db/bi/order-facts.sql`                              | A flat reporting table as the table of a dataset                                                            | Section 5  |
+| `DashboardApiConfiguration`, `dashboard.properties`  | The library's beans wired by hand; the reporting data source and its transaction template                   | Section 6  |
+| `HostServer`                                         | The `DispatcherServlet` next to the existing servlet and filter on embedded Jetty                           | Section 6  |
+| `CallerRoles`, `AppConfig.callerRoles()`             | The bridge to the login of the application                                                                  | Section 7  |
+| `DashboardAccessInterceptor`                         | Rights: readers read and query, editors change; decided by the mapping Spring MVC matched, fails closed     | Section 7  |
+| `BiCatalog`                                          | Registering a dataset on startup without Spring Boot (`InitializingBean`), idempotent                       | Section 8  |
+| `OrderFactsExport`                                   | Filling the reporting table with a QueryDSL query on the entities; clears the result cache                  | Section 9  |
+| `AbstractDashboardApiTest`                           | The seams over HTTP against the real server: mapping, schema, rights, export, cache, CSV, error format      | Section 11 |
+| `DashboardApiOnH2Test`, `DashboardApiOnPostgresTest` | The same 17 tests with H2 and with a real PostgreSQL (embedded binaries, no Docker) as reporting database   | Section 11 |
+| `DashboardAccessInterceptorTest`                     | The rights matrix without a server                                                                          | Section 7  |
+| `AppConfig`, `OrderService`, `OrderLine`, `Customer` | The existing application: `@Transactional`, JPA, QueryDSL, an entity with a soft delete (`@SQLRestriction`) | –          |
+| `AppLogin`, `OrdersApiServlet`                       | Stand-ins for the application's login and REST API                                                          | –          |
+
+Both databases are H2 in memory, so the build needs no database server: `app` stands for the
+operational database, `bi` for the reporting database. In production the reporting database is
+PostgreSQL (`bi.datasource.*` in `dashboard.properties`; the driver is on the classpath).
+
+## Running it
+
+```bash
+./gradlew -p examples/plain-spring-host run                  # port 8080
+./gradlew -p examples/plain-spring-host run --args=9090      # another port
+```
+
+The server starts with a few orders and runs the export once. The demo login is HTTP Basic with three
+users whose password is their name: `viewer` (`BI_VIEWER`), `editor` (`BI_EDITOR`) and `clerk` (no
+dashboard role).
+
+```bash
+curl -u viewer:viewer http://localhost:8080/api/bi/v1/dataset/
+curl -u viewer:viewer -H 'Content-Type: application/json' \
+  -d '{"datasource":{"id":1,"type":"table"},"queries":[{"columns":["region"],"metrics":["revenue"]}],"result_format":"json","result_type":"full"}' \
+  http://localhost:8080/api/bi/v1/chart/data
+curl -u clerk:clerk http://localhost:8080/api/orders        # the application's own API
+```
+
+## Using it as a template
+
+1. Copy the package `com.example.app.bi` and `src/main/resources/db/bi` into your application.
+   `AppConfig`, `AppLogin`, `OrdersApiServlet`, `OrderService` and the entities only stand for what you
+   have already.
+2. Replace `includeBuild("../..")` in `settings.gradle.kts` with the repository that holds the
+   published library: `mavenLocal()` after `./gradlew publishToMavenLocal` in `backend/`, or your
+   company repository. Keep the exclude of `org.springframework.boot`.
+3. Register the `DispatcherServlet` the way your application registers its servlets (`HostServer`
+   shows the programmatic way, the guide a `web.xml`), below the path your login filter covers.
+4. Implement `CallerRoles` with your login and point `bi.datasource.*` to your reporting database.
+5. Keep `quasar-dashboard-schema.sql` unchanged. When a later library version changes `schema.sql`, add
+   the difference as a new changeSet.
+6. Replace the example dataset and the export with your own.

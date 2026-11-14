@@ -1,0 +1,54 @@
+# The stack of the application this example stands for: plain Spring Framework (no Spring Boot),
+# Hibernate, QueryDSL, Jetty, Liquibase. See docs/integration-bestehende-anwendung.md.
+[versions]
+spring = "7.0.8"
+hibernate = "7.4.14.Final"
+querydsl = "7.7"
+jackson3 = "3.2.4"
+jetty = "12.1.14"
+liquibase = "4.31.1"
+# Hibernate's platform raises this to its own HikariCP version during resolution
+hikaricp = "6.3.3"
+h2 = "2.3.232"
+logback = "1.5.38"
+jakarta-persistence = "3.2.0"
+junit4 = "4.13.2"
+# new for the dashboard API
+quasar-dashboard = "0.1.0-SNAPSHOT"
+postgresql = "42.7.10"
+# tests only
+embedded-postgres = "2.2.2"
+embedded-postgres-binaries = "18.6.0"
+
+[libraries]
+# ---- what the application already has ----
+spring-context = { group = "org.springframework", name = "spring-context", version.ref = "spring" }
+spring-orm = { group = "org.springframework", name = "spring-orm", version.ref = "spring" }
+spring-web = { group = "org.springframework", name = "spring-web", version.ref = "spring" }
+spring-jdbc = { group = "org.springframework", name = "spring-jdbc", version.ref = "spring" }
+spring-tx = { group = "org.springframework", name = "spring-tx", version.ref = "spring" }
+spring-test = { group = "org.springframework", name = "spring-test", version.ref = "spring" }
+hibernate-core = { group = "org.hibernate.orm", name = "hibernate-core", version.ref = "hibernate" }
+querydsl-jpa = { group = "io.github.openfeign.querydsl", name = "querydsl-jpa", version.ref = "querydsl" }
+querydsl-apt = { group = "io.github.openfeign.querydsl", name = "querydsl-apt", version.ref = "querydsl" }
+jakarta-persistence-api = { group = "jakarta.persistence", name = "jakarta.persistence-api", version.ref = "jakarta-persistence" }
+jetty-server = { group = "org.eclipse.jetty", name = "jetty-server", version.ref = "jetty" }
+jetty-servlet = { group = "org.eclipse.jetty.ee11", name = "jetty-ee11-servlet", version.ref = "jetty" }
+liquibase = { group = "org.liquibase", name = "liquibase-core", version.ref = "liquibase" }
+hikaricp = { group = "com.zaxxer", name = "HikariCP", version.ref = "hikaricp" }
+h2 = { group = "com.h2database", name = "h2", version.ref = "h2" }
+logback-classic = { group = "ch.qos.logback", name = "logback-classic", version.ref = "logback" }
+junit4 = { group = "junit", name = "junit", version.ref = "junit4" }
+
+# ---- new for the dashboard API ----
+quasar-dashboard-backend = { group = "de.jentsch.quasardashboard", name = "quasar-dashboard-backend", version.ref = "quasar-dashboard" }
+spring-webmvc = { group = "org.springframework", name = "spring-webmvc", version.ref = "spring" }
+jackson3-databind = { group = "tools.jackson.core", name = "jackson-databind", version.ref = "jackson3" }
+postgresql = { group = "org.postgresql", name = "postgresql", version.ref = "postgresql" }
+
+# ---- tests only: a real PostgreSQL without Docker ----
+embedded-postgres = { group = "io.zonky.test", name = "embedded-postgres", version.ref = "embedded-postgres" }
+embedded-postgres-binaries-bom = { group = "io.zonky.test.postgres", name = "embedded-postgres-binaries-bom", version.ref = "embedded-postgres-binaries" }
+
+[bundles]
+spring = ["spring-context", "spring-orm", "spring-web", "spring-jdbc", "spring-tx"]

@@ -13,6 +13,7 @@ updates:
     directories:
       - /backend
       - /backend/examples/reporting-service
+      - /backend/examples/plain-spring-host
     schedule:
       interval: weekly
     open-pull-requests-limit: 5

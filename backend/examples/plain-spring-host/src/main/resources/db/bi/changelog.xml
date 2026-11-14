@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <!-- copy of de/jentsch/quasardashboard/metadata/schema.sql from the library JAR -->
+  <changeSet id="qd-1-metadata" author="bi">
+    <sqlFile path="quasar-dashboard-schema.sql" relativeToChangelogFile="true"/>
+  </changeSet>
+
+  <changeSet id="bi-1-order-facts" author="bi">
+    <sqlFile path="order-facts.sql" relativeToChangelogFile="true"/>
+  </changeSet>
+</databaseChangeLog>

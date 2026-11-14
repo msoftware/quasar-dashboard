@@ -91,6 +91,16 @@ dialect and integration tests. It is a separate Gradle build that includes this 
 ./gradlew -p examples/reporting-service build
 ```
 
+[`examples/plain-spring-host`](examples/plain-spring-host/README.md) embeds the library into an
+application **without Spring Boot**: plain Spring Framework 7 with JPA, QueryDSL and embedded Jetty.
+The library's beans are wired by hand in an own `DispatcherServlet`, the reporting database is managed
+by Liquibase and filled by a QueryDSL export. Its tests run on H2 and on an embedded PostgreSQL:
+
+```bash
+./gradlew -p examples/plain-spring-host build
+./gradlew -p examples/plain-spring-host run        # http://localhost:8080/api/bi/v1, users viewer/editor
+```
+
 ### Properties
 
 | Property                                         | Default                               | Meaning                                                                |

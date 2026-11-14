@@ -11,6 +11,7 @@ backend library (Java 21) for real databases.
 | `apps/demo`                                          | Quasar app (`@quasar/app-vite`) that uses the library like a host would                              |
 | [`backend`](backend/README.md)                       | Spring Boot library implementing the REST API on PostgreSQL/H2, sample data and a demo server        |
 | `backend/examples/reporting-service`                 | Example host application: Flyway, separate warehouse connection, JWT roles, CORS, dataset rights     |
+| `backend/examples/plain-spring-host`                 | Example host without Spring Boot: plain Spring 7, JPA, QueryDSL, Jetty, Liquibase reporting database |
 
 **Developer guide (German):** [`docs/developer-guide/`](docs/developer-guide/README.md) – integration, architecture,
 components, stores, viz plugins, backend contract, testing and extension recipes.
@@ -93,6 +94,7 @@ Backend (in `backend/`, Gradle wrapper):
 | `./gradlew :quasar-dashboard-backend-demo:bootRun`            | Demo backend with the sample data on `http://localhost:8080/api/v1`    |
 | `./gradlew publishToMavenLocal`                               | Publish the libraries to `~/.m2` for host projects                     |
 | `./gradlew -p examples/reporting-service build`               | Build and test the example host application                            |
+| `./gradlew -p examples/plain-spring-host build`               | Build and test the example host without Spring Boot                    |
 | `pnpm --filter @jentsch/mock-backend export:backend-fixtures` | (repository root) export sample data and oracle cases to `backend/`    |
 
 Update screenshot baselines: `pnpm --filter @jentsch/quasar-dashboard test:update-screenshots` (Vitest)

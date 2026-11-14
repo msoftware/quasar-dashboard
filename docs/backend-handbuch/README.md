@@ -13,19 +13,19 @@ die empfohlene Integration.
 
 ## Lesepfade
 
-| Ich möchte …                                     | Lies                                                                                                                                                                                          |
-| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| das Backend in fünf Minuten ausprobieren         | [Schnellstart](02-schnellstart.md)                                                                                                                                                            |
-| eine fertige Host-Anwendung als Vorlage          | [`backend/examples/reporting-service`](../../backend/examples/reporting-service/README.md)                                                                                                    |
-| die Bibliothek in mein Spring-Boot-Backend bauen | [Integrationsguide](03-integrationsguide.md) → [Konfiguration](04-konfiguration.md) → [Best Practices](10-best-practices.md)                                                                  |
-| einen Endpunkt oder ein Feld nachschlagen        | [REST-API](05-rest-api.md) → [Query-Engine](06-query-engine.md)                                                                                                                               |
-| verstehen, wie der Code arbeitet                 | [Überblick](01-ueberblick.md) → [Architektur und Code](07-architektur-und-code.md)                                                                                                            |
-| die Bibliothek ohne Spring Boot einbauen         | [Integration in eine bestehende Anwendung ohne Spring Boot](../integration-bestehende-anwendung.md)                                                                                           |
-| eine weitere Datenbank anbinden                  | [Erweitern](08-erweitern.md#81-eigener-sql-dialekt)                                                                                                                                           |
-| am Code des Backends arbeiten                    | [Am Backend entwickeln](12-am-backend-entwickeln.md) → [Architektur und Code](07-architektur-und-code.md) → [Implementierungsdetails](13-implementierungsdetails.md) → [Testen](09-testen.md) |
-| verstehen, warum das Backend so gebaut ist       | [Architekturentscheidungen](14-architekturentscheidungen.md)                                                                                                                                  |
-| Tests für Bibliothek oder Host schreiben         | [Testen](09-testen.md)                                                                                                                                                                        |
-| ein Problem lösen                                | [Fehlerbehebung und FAQ](11-fehlerbehebung-faq.md)                                                                                                                                            |
+| Ich möchte …                                     | Lies                                                                                                                                                                                             |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| das Backend in fünf Minuten ausprobieren         | [Schnellstart](02-schnellstart.md)                                                                                                                                                               |
+| eine fertige Host-Anwendung als Vorlage          | [`backend/examples/reporting-service`](../../backend/examples/reporting-service/README.md)                                                                                                       |
+| die Bibliothek in mein Spring-Boot-Backend bauen | [Integrationsguide](03-integrationsguide.md) → [Konfiguration](04-konfiguration.md) → [Best Practices](10-best-practices.md)                                                                     |
+| einen Endpunkt oder ein Feld nachschlagen        | [REST-API](05-rest-api.md) → [Query-Engine](06-query-engine.md)                                                                                                                                  |
+| verstehen, wie der Code arbeitet                 | [Überblick](01-ueberblick.md) → [Architektur und Code](07-architektur-und-code.md)                                                                                                               |
+| die Bibliothek ohne Spring Boot einbauen         | [Integration in eine bestehende Anwendung ohne Spring Boot](../integration-bestehende-anwendung.md) → [`backend/examples/plain-spring-host`](../../backend/examples/plain-spring-host/README.md) |
+| eine weitere Datenbank anbinden                  | [Erweitern](08-erweitern.md#81-eigener-sql-dialekt)                                                                                                                                              |
+| am Code des Backends arbeiten                    | [Am Backend entwickeln](12-am-backend-entwickeln.md) → [Architektur und Code](07-architektur-und-code.md) → [Implementierungsdetails](13-implementierungsdetails.md) → [Testen](09-testen.md)    |
+| verstehen, warum das Backend so gebaut ist       | [Architekturentscheidungen](14-architekturentscheidungen.md)                                                                                                                                     |
+| Tests für Bibliothek oder Host schreiben         | [Testen](09-testen.md)                                                                                                                                                                           |
+| ein Problem lösen                                | [Fehlerbehebung und FAQ](11-fehlerbehebung-faq.md)                                                                                                                                               |
 
 ## Inhaltsverzeichnis
 

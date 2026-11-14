@@ -11,9 +11,9 @@ Sie ergänzt die beiden Handbücher und ersetzt sie nicht:
   für eine neue Quasar-App. Abschnitt 10 dieser Anleitung nennt, was in einer vorhandenen App
   zusätzlich zu prüfen ist.
 
-> **Was geprüft ist.** Die Java-Beispiele der Abschnitte 4 bis 9 stammen aus einem Prüfprojekt, das am > 14.11.2026 mit genau den Versionen der Zielanwendung gebaut und getestet wurde: Spring Framework > 7.0.8, Hibernate ORM 7.4.14.Final, QueryDSL 7.7 (`io.github.openfeign.querydsl`), Jackson 3.2.4, > Jetty 12.1.14 (ee11), Liquibase 4.31.1, HikariCP, JUnit 4, **ohne Spring Boot im Klassenpfad**. Die > Reporting-Datenbank war einmal H2 2.3.232 und einmal ein echtes PostgreSQL 18.
+> **Die Java-Beispiele der Abschnitte 4 bis 11 sind geprüft.** Sie stammen aus der Beispielanwendung [`backend/examples/plain-spring-host`](../backend/examples/plain-spring-host/README.md) (`com.example.app`), teils gekürzt. Dort findest du jede Datei vollständig, und `./gradlew -p examples/plain-spring-host build` (im Verzeichnis `backend/`) führt ihre 43 Tests aus. Das Projekt nutzt die Versionen der Zielanwendung: Spring Framework 7.0.8, Hibernate ORM 7.4.14.Final, QueryDSL 7.7 (`io.github.openfeign.querydsl`), Jackson 3.2.4, Jetty 12.1.14 (ee11), Liquibase 4.31.1, JUnit 4, **ohne Spring Boot im Klassenpfad**. Die Tests laufen einmal mit H2 und einmal mit einem echten PostgreSQL 18 als Reporting-Datenbank.
 >
-> **Was nicht geprüft ist:** Oracle, Informix und SQL Server als Datenbank der Bibliothek (Abschnitt 2), CXF und Wicket selbst (im Test stand ein einfaches Servlet auf `/api/*` für CXF), die `web.xml`-Variante in Abschnitt 6 und die Frontend-Beispiele in Abschnitt 10. Diese Stellen sind im Text gekennzeichnet.
+> **Was nicht geprüft ist:** Oracle, Informix und SQL Server als Datenbank der Bibliothek (Abschnitt 2), CXF und Wicket selbst (im Beispiel steht ein einfaches Servlet auf `/api/*` für CXF), die `web.xml`-Variante in Abschnitt 6 und die Frontend-Beispiele in Abschnitt 10. Diese Stellen sind im Text gekennzeichnet.
 
 **Inhalt**
 
@@ -106,7 +106,7 @@ flowchart LR
   lib --> rep[(Reporting-DB PostgreSQL<br/>qd_* und Schema bi)]
 ```
 
-Die wichtigste Eigenschaft dieses Aufbaus: **Alle Beans des Dashboards leben im Kontext des neuen`DispatcherServlet`.** Dieser Kontext ist ein Kind des Anwendungskontexts. Er sieht dessen Beans (etwa die `JPAQueryFactory`), aber der Anwendungskontext sieht nichts vom Dashboard. Im Prüfprojekt hatte der Anwendungskontext danach weiterhin genau eine `DataSource` und einen `PlatformTransactionManager` und keine zusätzliche `Clock`, keinen `JsonMapper`, kein `TransactionTemplate`. Bestehende Injektionen per Typ bleiben damit eindeutig.
+Die wichtigste Eigenschaft dieses Aufbaus: **Alle Beans des Dashboards leben im Kontext des neuen `DispatcherServlet`.** Dieser Kontext ist ein Kind des Anwendungskontexts. Er sieht dessen Beans (etwa die `JPAQueryFactory`), aber der Anwendungskontext sieht nichts vom Dashboard. In der Beispielanwendung hat der Anwendungskontext danach weiterhin genau eine `DataSource` und einen `PlatformTransactionManager` und keine zusätzliche `Clock`, keinen `JsonMapper`, kein `TransactionTemplate` (Test `nothingOfTheDashboardLeaksIntoTheApplicationContext`). Bestehende Injektionen per Typ bleiben damit eindeutig.
 
 ## 4. Abhängigkeiten
 
@@ -141,17 +141,18 @@ dependencies {
 ```
 
 - **Der Ausschluss ist nötig.** Die Bibliothek deklariert `spring-boot-starter-webmvc` und
-  `spring-boot-starter-jdbc` als API-Abhängigkeiten und importiert die Spring-Boot-BOM. Ohne Ausschluss kämen Spring Boot, ein eingebetteter Tomcat und fremde Versionsvorgaben in den Build. Kontrolle: `./gradlew dependencyInsight --dependency spring-boot --configuration runtimeClasspath`  darf nichts finden.
+  `spring-boot-starter-jdbc` als API-Abhängigkeiten und importiert die Spring-Boot-BOM. Ohne Ausschluss kämen Spring Boot, ein eingebetteter Tomcat und fremde Versionsvorgaben in den Build. Kontrolle: `./gradlew dependencyInsight --dependency spring-boot --configuration runtimeClasspath` darf nichts finden.
 - **`spring-jdbc` und `spring-tx`** braucht die Bibliothek ebenfalls. Beide stehen schon im Katalog.
 - **Servlet-API:** Spring Framework 7 arbeitet mit Servlet 6.1. Jetty 12.1 (ee11) bringt diese
-  Version mit; im Prüfprojekt wurde `jakarta.servlet-api` 6.1.0 aufgelöst.
+  Version mit; in der Beispielanwendung wird `jakarta.servlet-api` 6.1.0 aufgelöst.
+- **Übersetzen mit `-Xlint:all -Werror`:** Der Compiler meldet dann die Annotation `@ConfigurationProperties` an `QuasarDashboardProperties`, deren Klasse durch den Ausschluss fehlt. Das ist gewollt; `-Xlint:-classfile` schaltet genau diese Meldung ab (siehe `build.gradle.kts` des Beispiels).
 - Die Version des PostgreSQL-Treibers ist die, mit der geprüft wurde. Nimm die bei euch freigegebene.
 
 ## 5. Reporting-Datenbank anlegen
 
 Die Reporting-Datenbank bekommt ein eigenes Liquibase-Changelog, getrennt von dem der operativen Datenbank. Es enthält zwei Dinge: die Metadaten-Tabellen der Bibliothek und eure Reporting-Tabellen.
 
-1. Kopiere `de/jentsch/quasardashboard/metadata/schema.sql` aus dem JAR der Bibliothek nach   `src/main/resources/db/bi/quasar-dashboard-schema.sql`. Kopieren statt referenzieren: Ändert eine neue Version der Bibliothek die Datei, würde sich sonst die Prüfsumme eines ausgeführten Changesets ändern. Schema-Änderungen neuer Versionen stehen im CHANGELOG und kommen als neues Changeset hinzu.
+1. Kopiere `de/jentsch/quasardashboard/metadata/schema.sql` aus dem JAR der Bibliothek nach `src/main/resources/db/bi/quasar-dashboard-schema.sql`. Kopieren statt referenzieren: Ändert eine neue Version der Bibliothek die Datei, würde sich sonst die Prüfsumme eines ausgeführten Changesets ändern. Schema-Änderungen neuer Versionen stehen im CHANGELOG und kommen als neues Changeset hinzu.
 2. Lege das Changelog an:
 
 ```xml
@@ -384,7 +385,7 @@ Worauf es ankommt:
   Environment. Sie ist der Pfad **unterhalb** der Servlet-Zuordnung: Servlet auf `/api/bi/*` plus
   Präfix `/v1` ergibt `/api/bi/v1/…`. Fehlt sie, gilt der Standard `/api/v1`, und die API läge unter
   `/api/bi/api/v1/…`.
-- **Alle anderen `quasar-dashboard.*`-Properties wirken ohne Spring Boot nicht.** Ihre Werte stehen  hier als Konstruktor-Argumente: Cache-Lebensdauer (5 min), Einträge (500), Zeilen je Eintrag (10 000), Zeitlimit je SQL-Anweisung (30 s), Zeilenlimit (50 000) und Abfragen je Request (100).
+- **Alle anderen `quasar-dashboard.*`-Properties wirken ohne Spring Boot nicht.** Ihre Werte stehen hier als Konstruktor-Argumente: Cache-Lebensdauer (5 min), Einträge (500), Zeilen je Eintrag (10 000), Zeitlimit je SQL-Anweisung (30 s), Zeilenlimit (50 000) und Abfragen je Request (100).
 - **Der Transaktionsmanager der Reporting-Datenbank ist keine Bean.** Er steckt nur im
   `TransactionTemplate`. So gibt es nirgends einen zweiten `PlatformTransactionManager`, der
   `@Transactional` der Anwendung mehrdeutig machen könnte.
@@ -397,20 +398,27 @@ Worauf es ankommt:
 
 ### 6.2 Servlet registrieren
 
-Programmatisch, wie im Prüfprojekt mit eingebettetem Jetty:
+Programmatisch mit eingebettetem Jetty, aus `HostServer` der Beispielanwendung. `AppLogin` und `OrdersApiServlet` stehen dort für die Anmeldung und die REST-API, die es schon gibt:
 
 ```java
-// the application context as it exists today
-AnnotationConfigApplicationContext root = …;
+// ---- as before: the application context ----
+application = new AnnotationConfigApplicationContext(AppConfig.class);
 
-// new: an own DispatcherServlet with the dashboard API, child of the application context
-AnnotationConfigWebApplicationContext dashboard = new AnnotationConfigWebApplicationContext();
-dashboard.setParent(root);
+// ---- new: the context of the dashboard API, a child of the application context ----
+dashboard = new AnnotationConfigWebApplicationContext();
+dashboard.setParent(application);
 dashboard.register(DashboardApiConfiguration.class);
 
+server = new Server(port);
 ServletContextHandler handler = new ServletContextHandler("/");
-handler.addServlet(new ServletHolder(cxfServlet), "/api/*"); // as before
-handler.addServlet(new ServletHolder("dashboard-api", new DispatcherServlet(dashboard)), "/api/bi/*");
+// as before: the login and the REST API of the application
+handler.addFilter(new FilterHolder(new AppLogin()), "/api/*", EnumSet.of(DispatcherType.REQUEST));
+handler.addServlet(new ServletHolder("orders-api", new OrdersApiServlet(application.getBean(OrderService.class))), "/api/*");
+// new: the longer mapping wins, so /api/bi/* never reaches the servlet above
+ServletHolder dashboardApi = new ServletHolder("dashboard-api", new DispatcherServlet(dashboard));
+dashboardApi.setInitOrder(1); // start with the server: Liquibase and the dataset registration fail fast
+handler.addServlet(dashboardApi, "/api/bi/*");
+server.setHandler(handler);
 ```
 
 Mit einer `web.xml` und `ContextLoaderListener` sieht dasselbe so aus (Standard von Spring, in dieser Anleitung nicht ausgeführt). Der `DispatcherServlet` nimmt den Kontext des Listeners von selbst als Elternkontext:
@@ -437,7 +445,7 @@ Mit einer `web.xml` und `ContextLoaderListener` sieht dasselbe so aus (Standard 
 
 **Den Pfad wählen:**
 
-- Die längere Zuordnung gewinnt. `/api/bi/*` liegt neben `/api/*` des CXF-Servlets, ohne dass CXF etwas davon merkt. Im Test beantwortete das Servlet auf `/api/*` weiter alle anderen Pfade.
+- Die längere Zuordnung gewinnt. `/api/bi/*` liegt neben `/api/*` des CXF-Servlets, ohne dass CXF etwas davon merkt. Im Beispiel beantwortet das Servlet auf `/api/*` weiter alle anderen Pfade (Test `theApiOfTheApplicationKeepsWorking`).
 - Lege die API **unter den Pfad, auf dem eure Servlet-Filter für REST schon liegen** (Anmeldung,
   CSRF, Logging). Sie gelten dann automatisch auch für das Dashboard.
 - Liegt ein `WicketFilter` auf `/*`, muss er `/api/bi/` durchlassen, so wie er es heute für das
@@ -464,26 +472,42 @@ public interface CallerRoles {
 ```
 
 Wie ihr sie implementiert, hängt von eurer Anmeldung ab: `request.getUserPrincipal()` und
-`isUserInRole(…)`, ein Attribut, das ein vorhandener Filter setzt, oder ein Blick in die Session. Der
-Interceptor wendet die Rechte an:
+`isUserInRole(…)`, ein Attribut, das ein vorhandener Filter setzt, oder ein Blick in die Session. Im Beispiel setzt der Filter `AppLogin` auf `/api/*` den angemeldeten Nutzer als Request-Attribut, und die Bean im Anwendungskontext liest ihn:
+
+```java
+/** New: tells the dashboard API who is calling, from what {@link AppLogin} found out. */
+@Bean
+CallerRoles callerRoles() {
+    return request -> {
+        AppLogin.User user = AppLogin.current(request);
+        return user == null ? null : user.roles();
+    };
+}
+```
+
+Der Interceptor wendet die Rechte an:
 
 ```java
 /**
  * Rights of the dashboard API: readers ({@code BI_VIEWER}) may read and query, editors
  * ({@code BI_EDITOR}) may also change charts and dashboards. {@code POST …/chart/data} is a read:
  * the query travels in the body.
+ *
+ * <p>Fails closed: whatever is not recognized as a read needs the editor role. The read is
+ * recognized by the mapping Spring MVC matched, not by comparing URL strings, so no spelling of a
+ * URL can make a write look like the query.
  */
-class DashboardAccessInterceptor implements HandlerInterceptor {
+public class DashboardAccessInterceptor implements HandlerInterceptor {
 
-    static final String VIEWER = "BI_VIEWER";
-    static final String EDITOR = "BI_EDITOR";
+    public static final String VIEWER = "BI_VIEWER";
+    public static final String EDITOR = "BI_EDITOR";
 
     private final CallerRoles callerRoles;
-    private final String queryPath;
+    private final String queryMapping;
 
-    DashboardAccessInterceptor(CallerRoles callerRoles, String apiPrefix) {
+    public DashboardAccessInterceptor(CallerRoles callerRoles, String apiPrefix) {
         this.callerRoles = callerRoles;
-        this.queryPath = apiPrefix + "/chart/data";
+        this.queryMapping = apiPrefix + "/chart/data";
     }
 
     @Override
@@ -492,10 +516,14 @@ class DashboardAccessInterceptor implements HandlerInterceptor {
         if ("OPTIONS".equals(method)) return true; // CORS preflight carries no login
         Set<String> roles = callerRoles.of(request);
         if (roles == null) return refuse(response, HttpServletResponse.SC_UNAUTHORIZED, "Not logged in");
-        // path below the servlet mapping, e.g. /v1/chart/data
-        boolean read = "GET".equals(method) || "HEAD".equals(method) || ("POST".equals(method) && queryPath.equals(request.getPathInfo()));
+        boolean read = "GET".equals(method) || "HEAD".equals(method) || ("POST".equals(method) && isQuery(request));
         boolean allowed = roles.contains(EDITOR) || (read && roles.contains(VIEWER));
         return allowed || refuse(response, HttpServletResponse.SC_FORBIDDEN, "Access denied");
+    }
+
+    /** {@code true} if Spring MVC routed the request to {@code POST {api-prefix}/chart/data}. */
+    private boolean isQuery(HttpServletRequest request) {
+        return queryMapping.equals(request.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE));
     }
 
     private static boolean refuse(HttpServletResponse response, int status, String message) throws IOException {
@@ -507,8 +535,9 @@ class DashboardAccessInterceptor implements HandlerInterceptor {
 }
 ```
 
-Geprüft sind: 401 ohne Anmeldung, 403 für Angemeldete ohne BI-Rolle, 403 für Leser bei
-`POST /dashboard/`, 201 für Bearbeiter, 200 für Leser bei `POST /chart/data`.
+Der Interceptor fragt nicht die URL ab, sondern die Zuordnung, die Spring MVC für den Request gefunden hat. Eine anders geschriebene URL kann einen Schreibzugriff deshalb nicht als Abfrage ausgeben, und alles Unbekannte verlangt die Bearbeiter-Rolle.
+
+Geprüft ist das zweifach: `DashboardAccessInterceptorTest` deckt die Rechtematrix ohne Server ab (anonym, Leser, Bearbeiter, Anmeldung ohne BI-Rolle, Preflight, abweichendes Präfix). Über HTTP prüft `readersReadAndQueryEditorsChange` Anlegen, Ändern und Löschen eines Dashboards mit beiden Rollen, und `onlyTheQueryIsAReadingPost` schickt abweichende Schreibweisen des Abfragepfads.
 
 Hinweise:
 
@@ -589,7 +618,11 @@ public class OrderFactsExport {
         this.cache = cache;
     }
 
-    /** Full reload: fine for small tables; large ones load increments by a change timestamp. */
+    /**
+     * Full reload: fine for small tables; large ones load increments by a change timestamp.
+     *
+     * @return the number of rows in the reporting table
+     */
     public int run() {
         QOrderLine line = QOrderLine.orderLine;
         QCustomer customer = QCustomer.customer;
@@ -615,7 +648,11 @@ public class OrderFactsExport {
 }
 ```
 
-Im Test trug die Entity `OrderLine` die Annotation `@SQLRestriction("deleted = false")`. Von vier Bestellpositionen, eine davon gelöscht, kamen drei in der Reporting-Tabelle an. Die Summe, die das Dashboard für eine Region zeigte, stimmte mit der Summe einer QueryDSL-Abfrage auf den Entities überein.
+Die Entity `OrderLine` des Beispiels trägt die Annotation `@SQLRestriction("deleted = false")`. Drei Tests sichern den Weg von der Entity bis zum Chart:
+
+- `cancelledOrderLinesLeaveTheReportingTable`: Eine stornierte Bestellposition ist nach dem nächsten Export aus der Reporting-Tabelle verschwunden.
+- `theDashboardShowsWhatTheApplicationComputes`: Die Summe, die das Dashboard für eine Region zeigt, ist die Summe einer QueryDSL-Abfrage auf den Entities.
+- `theExportClearsTheResultCache`: Eine neue Bestellposition erscheint erst nach dem Export, dann aber sofort und nicht erst nach Ablauf des Caches.
 
 Was beim Übertragen auf eure Daten zu beachten ist:
 
@@ -728,61 +765,74 @@ Der Dev-Server der App leitet `/api` vermutlich schon an das Backend weiter; `/a
 
 ## 11. Testen
 
-Ein Integrationstest prüft die Stellen, an denen Anwendung und Bibliothek zusammentreffen. Das
-Prüfprojekt startet dafür beide Kontexte und einen eingebetteten Jetty und spricht die API über HTTP an (JUnit 4, gekürzt):
+Ein Integrationstest prüft die Stellen, an denen Anwendung und Bibliothek zusammentreffen. Die Beispielanwendung startet dafür den echten Server (`HostServer`, also beide Kontexte und einen eingebetteten Jetty) auf einem freien Port und spricht die API über HTTP an (JUnit 4, gekürzt):
 
 ```java
-public class PlainSpringHostTest {
+public abstract class AbstractDashboardApiTest {
 
-    @BeforeClass
-    public static void start() throws Exception {
-        root = new AnnotationConfigApplicationContext(AppConfig.class, TestLogin.class);
-        dashboard = new AnnotationConfigWebApplicationContext();
-        dashboard.setParent(root);
-        dashboard.register(DashboardApiConfiguration.class);
+    /** Starts the server; {@code dashboardProperties} override {@code dashboard.properties}. */
+    protected static void startHost(Map<String, Object> dashboardProperties) throws Exception {
+        host = new HostServer(0, dashboardProperties);
+        base = "http://localhost:" + host.port();
+    }
 
-        server = new Server(0);
-        ServletContextHandler handler = new ServletContextHandler("/");
-        handler.addServlet(new ServletHolder(new OtherApiServlet()), "/api/*"); // stands for CXF
-        handler.addServlet(new ServletHolder("dashboard-api", new DispatcherServlet(dashboard)), "/api/bi/*");
-        server.setHandler(handler);
-        server.start();
-        base = "http://localhost:" + ((ServerConnector) server.getConnectors()[0]).getLocalPort();
-        // … entities through JPA, then: dashboard.getBean(OrderFactsExport.class).run()
+    /** Three live order lines (EMEA 10.50 and 20.25, AMER 5.00) and a cancelled one, exported. */
+    @Before
+    public void orders() {
+        // … clean both databases, then entities through the application's OrderService
+        assertEquals(3, export.run());
     }
 
     @Test
-    public void theDatasetShowsWhatQuerydslComputes() throws Exception {
-        QOrderLine line = QOrderLine.orderLine;
-        BigDecimal expected = root.getBean(JPAQueryFactory.class)
-                .select(line.netAmount.sumAggregate()).from(line).where(line.region.eq("EMEA")).fetchOne();
-        String query = """
-                {"datasource": {"id": 1, "type": "table"},
-                 "queries": [{"columns": [], "metrics": ["revenue"], "filters": [{"col": "region", "op": "==", "val": "EMEA"}]}],
-                 "result_format": "json", "result_type": "full"}""";
-        JsonNode result = JSON.readTree(send("POST", "/api/bi/v1/chart/data", "BI_VIEWER", query).body());
-        BigDecimal shown = result.get("result").get(0).get("data").get(0).get("revenue").decimalValue();
-        assertEquals(0, expected.compareTo(shown));
+    public void theDashboardShowsWhatTheApplicationComputes() throws Exception {
+        // the number of a QueryDSL query on the entities = the number of the dataset
+        BigDecimal expected = orders.revenue("EMEA");
+        assertAmount("30.75", expected);
+        assertEquals(0, expected.compareTo(revenueEmea()));
+    }
+
+    @Test
+    public void theExportClearsTheResultCache() throws Exception {
+        assertFalse(query(REVENUE_EMEA).get("is_cached").booleanValue());
+        assertTrue(query(REVENUE_EMEA).get("is_cached").booleanValue());
+
+        // a new order line reaches the dashboard with the next export, not before
+        orders.addOrderLine(customer, LocalDateTime.parse("2026-03-05T10:00:00"), "EMEA", new BigDecimal("4.25"));
+        assertAmount("30.75", revenueEmea());
+
+        assertEquals(4, export.run());
+        JsonNode fresh = query(REVENUE_EMEA);
+        assertFalse(fresh.get("is_cached").booleanValue());
+        assertAmount("35", fresh.get("data").get(0).get("revenue").decimalValue());
     }
 }
 ```
 
-Empfohlene Fälle, alle im Prüfprojekt vorhanden:
+`orders.revenue("EMEA")` ist eine QueryDSL-Abfrage im `OrderService` der Anwendung, `revenueEmea()` fragt dieselbe Zahl über `POST /api/bi/v1/chart/data` ab.
 
-| Fall                        | Was er absichert                                                                    |
-| --------------------------- | ----------------------------------------------------------------------------------- |
-| Dataset-Liste über HTTP     | Servlet-Zuordnung, Präfix, Liquibase-Changelog, Registrierung                       |
-| Rechte (401, 403, 201, 200) | Interceptor und `CallerRoles`                                                       |
-| **Abgleich mit QueryDSL**   | Der Export bildet die Fachregeln richtig ab: Zahl im Dashboard = Zahl der Anwendung |
-| Fehlerformat (422, 404)     | `ApiExceptionHandler` ist aktiv                                                     |
-| Nichts im Anwendungskontext | Weiterhin eine `DataSource`, ein Transaktionsmanager, keine Beans der Bibliothek    |
+Die Fälle der Beispielanwendung und was sie absichern:
 
-Für die Reporting-Datenbank im Test gibt es zwei Wege:
+| Test                                                                   | Was er absichert                                                                     |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `servesTheDashboardApiBelowItsOwnMapping`                              | Servlet-Zuordnung, `api-prefix`, Registrierung des Datasets                          |
+| `theApiOfTheApplicationKeepsWorking`                                   | Die vorhandene API auf `/api/*` antwortet unverändert                                |
+| `liquibaseManagesTheReportingDatabase`, `registrationIsIdempotent`     | Changelog mit `qd_*` und Reporting-Tabelle; ein zweiter Start legt nichts doppelt an |
+| `whoIsNotLoggedInGetsNothing`, `aLoginWithoutDashboardRoleIsNotEnough` | 401 und 403 über die vorhandene Anmeldung und `CallerRoles`                          |
+| `readersReadAndQueryEditorsChange`, `onlyTheQueryIsAReadingPost`       | Rechte für Leser und Bearbeiter über HTTP                                            |
+| `DashboardAccessInterceptorTest` (9 Tests)                             | Die Rechtematrix ohne Server                                                         |
+| **`theDashboardShowsWhatTheApplicationComputes`**                      | Der Export bildet die Fachregeln richtig ab: Zahl im Dashboard = Zahl der Anwendung  |
+| `cancelledOrderLinesLeaveTheReportingTable`                            | Soft-Delete der Entity wirkt bis ins Dashboard                                       |
+| `theExportClearsTheResultCache`                                        | Neue Daten erscheinen mit dem Export, nicht erst nach Ablauf des Caches              |
+| `chartDataComesFromTheReportingTable`, `filterValuesAndTimeRanges`     | Abfragen, Wertelisten der Filter, Zeitbereich und Zeitraster                         |
+| `csvExport`                                                            | CSV-Antwort mit Dateiname                                                            |
+| `errorsKeepTheFormatOfTheLibrary`                                      | `ApiExceptionHandler` ist aktiv (422, 404, 400)                                      |
+| `nothingOfTheDashboardLeaksIntoTheApplicationContext`                  | Weiterhin eine `DataSource`, ein Transaktionsmanager, keine Beans der Bibliothek     |
+| `runsWithoutSpringBoot`                                                | Der Ausschluss aus Abschnitt 4 wirkt                                                 |
 
-- **H2** mit `DATABASE_TO_LOWER=TRUE` in der JDBC-URL, damit klein geschriebene Namen wie auf
-  PostgreSQL funktionieren. Schnell, aber kein PostgreSQL.
-- **Ein echtes PostgreSQL.** Das Prüfprojekt nutzt `io.zonky.test:embedded-postgres` und setzt
-  `bi.datasource.url` als System-Property. Dieselben Tests liefen damit unverändert.
+Die Tests über HTTP laufen zweimal, je einmal pro Reporting-Datenbank:
+
+- **`DashboardApiOnH2Test`:** H2 mit `DATABASE_TO_LOWER=TRUE` in der JDBC-URL, damit klein geschriebene Namen wie auf PostgreSQL funktionieren. Schnell, aber kein PostgreSQL.
+- **`DashboardApiOnPostgresTest`:** ein echtes PostgreSQL über `io.zonky.test:embedded-postgres`, ohne Docker. Die Verbindung übergibt der Test als Überschreibung von `dashboard.properties`.
 
 ## 12. Betrieb
 
@@ -790,9 +840,9 @@ Für die Reporting-Datenbank im Test gibt es zwei Wege:
 - **Datenbankbenutzer:** `bi_app` braucht Lese- und Schreibrechte auf `qd_*` und, für den Export,
   auf das Schema `bi`. Ein `statement_timeout` an der Rolle begrenzt jede Abfrage, auch die
   Wertelisten der Filter, für die das Zeitlimit des `QueryExecutor` derzeit nicht gilt.
-- **Zeitzone:** JVM oder Verbindung in UTC betreiben  ([Integrationsguide, Schritt 3](backend-handbuch/03-integrationsguide.md#schritt-3-analysedaten-anbinden)).
+- **Zeitzone:** JVM oder Verbindung in UTC betreiben ([Integrationsguide, Schritt 3](backend-handbuch/03-integrationsguide.md#schritt-3-analysedaten-anbinden)).
 - **Logging:** `de.jentsch.quasardashboard.query.QueryExecutor` auf `DEBUG` schreibt jedes SQL ins Log, samt Filterwerten. Datenbankfehler erscheinen in der Antwort nur als Referenz, die Meldung steht im Log ([Backend-Handbuch 4.8](backend-handbuch/04-konfiguration.md#48-logging)).
-- **Mehrere Instanzen** der Anwendung sind möglich. Der Zustand liegt in der Datenbank; die Caches  gelten je Instanz. Der Export sollte dann nur auf einer Instanz laufen, und sein `cache.clear()`  leert nur deren Cache. Die übrigen Instanzen zeigen bis zum Ablauf der Cache-Lebensdauer alte Werte.
+- **Mehrere Instanzen** der Anwendung sind möglich. Der Zustand liegt in der Datenbank; die Caches gelten je Instanz. Der Export sollte dann nur auf einer Instanz laufen, und sein `cache.clear()` leert nur deren Cache. Die übrigen Instanzen zeigen bis zum Ablauf der Cache-Lebensdauer alte Werte.
 - **Updates der Bibliothek:** CHANGELOG lesen, Schema-Änderungen als neues Changeset übernehmen, `DashboardApiConfiguration` abgleichen (6.1), Tests laufen lassen.
 
 ## 13. Alternativen
@@ -809,11 +859,11 @@ und eine Anmeldung, die über Prozessgrenzen trägt (Token statt Session). Der E
 
 Ohne Reporting-Datenbank müssten Metadaten und Abfragen auf Oracle, Informix oder SQL Server laufen. Das ist in dieser Anleitung **nicht geprüft**. Aus dem Code der Bibliothek ergibt sich für Oracle folgender Aufwand:
 
-- **Metadaten:** ein eigenes DDL für `qd_*`, weil `schema.sql` Typen und Syntax von PostgreSQL und H2  nutzt (`BIGINT … IDENTITY`, `TEXT`, `BOOLEAN`, `IF NOT EXISTS`), und ein Dialekt, der `limitOffset`,  `toText` und `restartIdentity` überschreibt.
+- **Metadaten:** ein eigenes DDL für `qd_*`, weil `schema.sql` Typen und Syntax von PostgreSQL und H2 nutzt (`BIGINT … IDENTITY`, `TEXT`, `BOOLEAN`, `IF NOT EXISTS`), und ein Dialekt, der `limitOffset`, `toText` und `restartIdentity` überschreibt.
 - **Abfragen:** Ein eigener `SqlDialect` deckt Zeitraster, Casts und Paginierung ab. Nicht über den
   Dialekt lösbar sind `ILIKE` (der Dialekt liefert nur den Operator), `IS NOT DISTINCT FROM` beim
-  Serien-Limit und `IS TRUE` / `IS FALSE`. Ob eure Oracle-Version diese Konstrukte kennt, wäre zu  prüfen; sonst sind Änderungen am Compiler nötig.
-- **Namen:** Die Engine quotet Bezeichner. Datasets müssten Tabellen und Spalten in Großbuchstaben  registrieren.
+  Serien-Limit und `IS TRUE` / `IS FALSE`. Ob eure Oracle-Version diese Konstrukte kennt, wäre zu prüfen; sonst sind Änderungen am Compiler nötig.
+- **Namen:** Die Engine quotet Bezeichner. Datasets müssten Tabellen und Spalten in Großbuchstaben registrieren.
 - **Absicherung:** die Orakel-Tests der Bibliothek gegen die neue Datenbank
   ([Backend-Handbuch 8.1](backend-handbuch/08-erweitern.md#81-eigener-sql-dialekt)).
 
@@ -843,7 +893,7 @@ wurde ergänzend geprüft (Spring Boot 4.1.1, Hibernate 7.4.5, Spring Security 7
 | Alle Pfade unter `/api/bi/v1/` liefern 404                     | `api-prefix` fehlt (Standard `/api/v1`) oder enthält die Servlet-Zuordnung | `api-prefix` ist der Pfad unterhalb der Servlet-Zuordnung, hier `/v1` (6.1)              |
 | 404 nur für `/api/bi/…`, CXF antwortet                         | Servlet nicht registriert oder ein Filter auf `/*` fängt den Pfad ab       | Zuordnung und Filterkette prüfen (6.2)                                                   |
 | 401 trotz Anmeldung                                            | `CallerRoles` findet die Anmeldung nicht, oder das Cookie fehlt im Request | `credentials` im `fetch` der Boot-Datei (10.3); Implementierung von `CallerRoles` prüfen |
-| 403 für Leser bei jedem Chart                                  | `POST …/chart/data` nicht als Lesezugriff behandelt                        | Pfadvergleich im Interceptor: `api-prefix + "/chart/data"`                               |
+| 403 für Leser bei jedem Chart                                  | `POST …/chart/data` nicht als Lesezugriff behandelt                        | Zuordnung im Interceptor: `api-prefix + "/chart/data"`                                   |
 | 500 `Database error (reference …)`, im Log `Table … not found` | Reporting-Tabelle fehlt oder Name anders geschrieben als registriert       | Changelog ausgeführt? Namen klein, bei H2 `DATABASE_TO_LOWER=TRUE`                       |
 | Dashboard zeigt alte Zahlen nach dem Export                    | Ergebnis-Cache                                                             | `cache.clear()` am Ende des Exports; Cache-Lebensdauer passend wählen                    |
 | Dashboard zeigt mehr Zeilen als die Anwendung                  | Export umgeht eine Regel der Entities (natives SQL, anderes Werkzeug)      | Export über QueryDSL, Abgleichstest (Abschnitt 11)                                       |
