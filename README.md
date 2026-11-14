@@ -22,6 +22,11 @@ implementation details and architecture decisions.
 **User guide (German):** [`docs/benutzerhandbuch/`](docs/benutzerhandbuch/README.md) – using the demo app: datasets,
 chart builder, all viz types, dashboards, filters, step-by-step guides and FAQ.
 
+**Integration guide (German):**
+[`docs/integration-bestehende-anwendung.md`](docs/integration-bestehende-anwendung.md) – embedding the
+dashboard into an existing application without Spring Boot (Spring Framework 7, JPA, QueryDSL, CXF,
+Jetty; Vue with Quasar).
+
 Further documents: [`docs/DECISIONS.md`](docs/DECISIONS.md) (ADRs and deviations from the SRS),
 [`docs/IMPLEMENTATION_REPORT.md`](docs/IMPLEMENTATION_REPORT.md), [`CHANGELOG.md`](CHANGELOG.md),
 [`docs/manueller-testplan.md`](docs/manueller-testplan.md) (German: manual test plan for the demo app with

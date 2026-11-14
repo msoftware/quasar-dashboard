@@ -27,3 +27,7 @@ yarn-error.log*
 
 # vitest browser attachments (failure screenshots)
 **/.vitest/
+/libs.versions.toml
+.agents
+.claude
+/skills-lock.json

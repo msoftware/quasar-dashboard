@@ -64,6 +64,11 @@ All notable changes to `@jentsch/quasar-dashboard` are documented here. The form
 - Backend handbook (German) in `docs/backend-handbuch/`: REST reference with examples, query engine,
   code architecture, a step-by-step integration guide (Flyway, separate analytics database,
   Spring Security, CORS, dataset permissions), extension, testing, best practices and FAQ.
+- Guide (German) `docs/integration-bestehende-anwendung.md`: embedding the dashboard into an existing
+  application without Spring Boot (Spring Framework 7, JPA/Hibernate, QueryDSL, CXF, Jetty): the
+  library's beans wired by hand in an own `DispatcherServlet`, a PostgreSQL reporting database managed
+  by Liquibase, an access interceptor for the application's own login, an export job based on
+  QueryDSL, and the frontend steps for an existing Quasar app.
 - Backend handbook chapter 12 "Am Backend entwickeln": setup, Gradle build, demo app, dev proxy,
   debugging, PostgreSQL, sample data and oracle fixtures, change checklists, troubleshooting.
 - Backend handbook chapters 13 "Implementierungsdetails" (wiring, compiler internals, value mapping,

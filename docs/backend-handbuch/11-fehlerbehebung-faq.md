@@ -78,6 +78,12 @@
 **Funktioniert die Bibliothek mit Spring Boot 3?**
 Nein. Sie nutzt Jackson 3 und die modularen Starter von Spring Boot 4 (`spring-boot-starter-webmvc`).
 
+**Funktioniert die Bibliothek ohne Spring Boot?**
+Ja, in einer Anwendung mit Spring Framework 7. Die Auto-Konfiguration greift dann nicht; die Beans
+werden von Hand verdrahtet und laufen in einem eigenen `DispatcherServlet`. Die Anleitung
+[Integration in eine bestehende Anwendung ohne Spring Boot](../integration-bestehende-anwendung.md)
+zeigt das Schritt für Schritt, auch für Anwendungen mit JPA, QueryDSL, CXF und Jetty.
+
 **Welche Datenbanken werden unterstützt?**
 PostgreSQL (ab 14) und H2 2.x eingebaut, weitere über einen eigenen Dialekt, sofern sie `NULLS LAST`,
 `IS NOT DISTINCT FROM` und `LIMIT/OFFSET` oder ein Äquivalent beherrschen. DuckDB funktioniert mit dem
