@@ -20,25 +20,25 @@
     "@quasar/extras": "^2.1.0",
     "echarts": "^6.1.0",
     "pinia": "^4.1.0",
-    "quasar": "^2.35.1",
-    "vue": "^3.5.44",
-    "vue-i18n": "^11.4.16",
-    "vue-router": "^5.0.6"
+    "quasar": "^2.35.3",
+    "vue": "^3.5.45",
+    "vue-i18n": "^11.4.18",
+    "vue-router": "^5.5.0"
   },
   "devDependencies": {
     "@jentsch/mock-backend": "workspace:*",
     "@axe-core/playwright": "^4.14.0",
     "@msw/playwright": "0.7.0",
-    "@playwright/test": "^1.64.1",
-    "@quasar/app-vite": "^3.10.3",
+    "@playwright/test": "^1.65.0",
+    "@quasar/app-vite": "^3.10.4",
     "@types/node": "^24.0.0",
     "@vue/devtools-api": "^8.2.1",
-    "autoprefixer": "^10.4.27",
+    "autoprefixer": "^10.6.2",
     "cross-env": "^10.0.0",
-    "msw": "^3.0.3",
-    "postcss": "^8.5.8",
+    "msw": "^3.0.5",
+    "postcss": "^8.5.32",
     "typescript": "~5.9.3",
-    "vue-tsc": "^3.3.13"
+    "vue-tsc": "^3.3.14"
   },
   "engines": {
     "node": ">= 26 || ^24 || ^22.12"
