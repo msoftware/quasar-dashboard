@@ -272,3 +272,71 @@ Zeitbereichs-Dialog positioniert sich nach einem Moduswechsel neu und scrollt nu
 `show_title` wirkt im `QdChartRenderer` (Prop `showTitle` folgt standardmäßig der Option) und in der
 Kopfzeile der Dashboard-Kachel. Handbücher, Testplan (D-149) und Screenshots angepasst, FAQ-Einträge
 entfernt. Aktualisiert: [Teststrategie](konzepte/teststrategie.md) (Testzahlen).
+
+## [2026-11-15] ingest | Integrationsanleitung ohne Spring Boot und Beispiel `plain-spring-host`
+
+Eingelesen: `docs/integration-bestehende-anwendung.md` (Commits `7844d40`, `1eb6078` und der Stand
+im Arbeitsverzeichnis), die README und der Code von `backend/examples/plain-spring-host` (Backend
+aus Commit `47b6c3e`; Session-Login, Frontend und Browser-Tests am 2026-11-15 noch nicht
+committet), dazu `ci.yml`, `e2e.yml`, `pnpm-workspace.yaml` und `eslint.config.js`.
+
+Neu: [Quelle Integrationsanleitung](quellen/integrationsanleitung-ohne-spring-boot.md),
+[Quelle README des Beispiels](quellen/plain-spring-host-readme.md),
+[plain-spring-host](entitaeten/plain-spring-host.md),
+[Einbettung ohne Spring Boot](konzepte/einbettung-ohne-spring-boot.md).
+
+Aktualisiert: [Spring-Boot-Backend](entitaeten/spring-boot-backend.md) (Abschnitt „Ohne Spring
+Boot“, zweites Beispiel), [Reporting-Service](entitaeten/reporting-service.md),
+[Dashboard-Bibliothek](entitaeten/dashboard-bibliothek.md) (Einbau in eine vorhandene App),
+[Demo-App](entitaeten/demo-app.md), [Teststrategie](konzepte/teststrategie.md) (Beispiel-Hosts,
+Job `host-e2e`), [Entwicklungsumgebung](konzepte/entwicklungsumgebung.md) (Ports 9100 und 18090,
+Proxy mit Session-Cookie, Stolperfallen), [Ergebnis-Cache](konzepte/ergebnis-cache.md) (Folgen für
+Hosts), [Metadaten-Speicher](konzepte/metadaten-speicher.md) (Liquibase),
+[Abhängigkeitsregeln](konzepte/abhaengigkeitsregeln.md) (Frontends der Beispiele im Workspace),
+[REST-Vertrag](konzepte/rest-vertrag.md) (Cookie über `fetch`), [Quelle README](quellen/readme.md),
+[Übersicht](uebersicht.md), Index.
+
+Neue Einträge in [Bekannte Probleme](analysen/bekannte-probleme.md): P-06 (Liquibase auf
+wiederverwendeter H2-Datenbank mit `DATABASE_TO_LOWER`), P-07 (Zeitlimit gilt nicht für
+Wertelisten), P-08 (Listen ohne Leser-Modus). Neue Einträge in
+[Widersprüche](analysen/widersprueche.md): W-07 (README nennt 433 statt 443 Fälle des manuellen
+Testplans), W-08 (README-Zeile zu `pnpm test` unvollständig). Die Quellen sind nicht korrigiert.
+
+Am Code nachgeprüft: Testzahlen (55, 25, 35), Ports, `credentials: 'omit'`, die CSRF-Regel in
+`AppLogin`, die Eigenschaften der Listen, der Weg der Wertelisten am `QueryExecutor` vorbei.
+
+Offen: Der CI-Job `host-e2e` ist noch nie gelaufen. Vorschläge für die nächsten Ingests: die README
+des Reporting-Service, Kapitel 3 des Backend-Handbuchs (Integrationsguide, auf den die Anleitung
+oft verweist) und Kapitel 3 des Entwicklerhandbuchs (Konfiguration, Option `fetch`).
+
+## [2026-11-15] lint | Offene Punkte P-06 bis P-08, W-07 und W-08 erledigt
+
+Auf Wunsch des Menschen behoben und in den Quellen nachgezogen (Stand im Arbeitsverzeichnis, noch
+nicht committet):
+
+- **P-07:** `query.timeout` gilt jetzt auch für die Wertelisten der Filter. `QueryExecutor.client()`,
+  neues Konstruktor-Argument an `DatasetService`, zwei Tests in `QueryLimitsApiTest`.
+- **P-08:** Eigenschaft `readonly` an `QdDashboardList` und `QdChartList`, vier Browser-Tests.
+- **P-06:** Ursache geklärt (Liquibase setzt für H2 groß gespeicherte Namen voraus) und im Beispiel
+  mit `LowerCaseH2Database` behoben, neuer `RestartOnH2Test`.
+- **W-07, W-08:** README korrigiert (443 Fälle, Zeile zu `pnpm test`).
+
+Aktualisiert: [Bekannte Probleme](analysen/bekannte-probleme.md) und
+[Widersprüche](analysen/widersprueche.md) (alle fünf Einträge nach „Erledigt“),
+[plain-spring-host](entitaeten/plain-spring-host.md), [Spring-Boot-Backend](entitaeten/spring-boot-backend.md),
+[Dashboard-Bibliothek](entitaeten/dashboard-bibliothek.md),
+[Einbettung ohne Spring Boot](konzepte/einbettung-ohne-spring-boot.md),
+[Teststrategie](konzepte/teststrategie.md) (530 Backend-Tests, 58 im Beispiel, 88 Browser-Tests),
+[Entwicklungsumgebung](konzepte/entwicklungsumgebung.md), [Metadaten-Speicher](konzepte/metadaten-speicher.md),
+[Abhängigkeitsregeln](konzepte/abhaengigkeitsregeln.md), die Quellseiten zur Anleitung, zur README des
+Beispiels und zur README, [Übersicht](uebersicht.md), Index.
+
+Daten präzisiert: Wo der vorige Eintrag nur „November 2026“ nennen konnte, stehen jetzt die Tage
+aus dem Gesprächsprotokoll (Anleitung und Backend des Beispiels 2026-11-14, Frontend und die Funde
+2026-11-15).
+
+Lehre: Die Gegenprobe zu P-07 zeigte, dass ein Test über HTTP das Zeitlimit auf H2 nicht belegt,
+weil es dort an der Verbindung hängen bleibt. Belegt ist die Korrektur durch einen Test, der die
+Anweisungen selbst prüft.
+
+Weiter offen: Der CI-Job `host-e2e` ist noch nie auf GitHub gelaufen.

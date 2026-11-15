@@ -4,7 +4,7 @@ quellen:
   - README.md
   - docs/DECISIONS.md (ADR-001, ADR-004, ADR-009)
   - apps/demo/quasar.config.ts
-aktualisiert: 2026-10-21
+aktualisiert: 2026-11-15
 tags: [demo, frontend, anwendung]
 ---
 
@@ -12,6 +12,9 @@ tags: [demo, frontend, anwendung]
 
 Eine Quasar-App (`@quasar/app-vite`), die die Bibliothek so einbindet wie eine echte Host-Anwendung.
 Sie ist zugleich die Umgebung der E2E-Tests und der Screenshots des Benutzerhandbuchs.
+
+Die Demo kennt keine Anmeldung und keine Rollen. Einen Host mit Anmeldung, Rollen und eingebetteten
+Charts in einer Bestandsseite zeigt das Frontend von [plain-spring-host](plain-spring-host.md).
 
 ## Routen
 
@@ -43,4 +46,5 @@ Details und Stolperfallen: [Entwicklungsumgebung](../konzepte/entwicklungsumgebu
 
 - [Dashboard-Bibliothek](dashboard-bibliothek.md)
 - [Mock-Backend](mock-backend.md)
+- [plain-spring-host](plain-spring-host.md)
 - [Teststrategie](../konzepte/teststrategie.md)

@@ -61,6 +61,7 @@
           ]"
         />
         <q-btn
+          v-if="!readonly"
           unelevated
           no-caps
           color="primary"
@@ -94,7 +95,7 @@
       icon="dashboard"
       :title="t('qd.dashboard.empty')"
       :hint="t('qd.dashboard.emptyHint')"
-      :action-label="t('qd.dashboard.createFirst')"
+      :action-label="readonly ? undefined : t('qd.dashboard.createFirst')"
       @action="createDialog = true"
     />
 
@@ -135,6 +136,7 @@
             <q-card-actions>
               <dashboard-actions
                 :dashboard="d"
+                :readonly="readonly"
                 @open="emit('open', ref_(d))"
                 @edit="emit('edit', ref_(d))"
                 @duplicate="duplicate(d)"
@@ -183,6 +185,7 @@
           <q-td :props="scope" auto-width>
             <dashboard-actions
               :dashboard="scope.row"
+              :readonly="readonly"
               @open="emit('open', ref_(scope.row))"
               @edit="emit('edit', ref_(scope.row))"
               @duplicate="duplicate(scope.row)"
@@ -205,7 +208,7 @@
       </div>
     </template>
 
-    <create-dashboard-dialog v-model="createDialog" @created="onCreated" />
+    <create-dashboard-dialog v-if="!readonly" v-model="createDialog" @created="onCreated" />
   </div>
 </template>
 
@@ -225,7 +228,18 @@ import DashboardActions from './DashboardActions.vue'
 
 const VIEW_KEY = 'qd-dashboard-list-view'
 
-const props = withDefaults(defineProps<{ pageSize?: number }>(), { pageSize: 12 })
+const props = withDefaults(
+  defineProps<{
+    pageSize?: number
+    /**
+     * For users who may not change dashboards: no "New dashboard", and per dashboard only "open"
+     * (no edit, duplicate, publish, delete). Hides the controls only; the backend enforces the
+     * rights.
+     */
+    readonly?: boolean
+  }>(),
+  { pageSize: 12, readonly: false },
+)
 defineSlots<{
   /** Own buttons per dashboard (cards and table, after the built-in actions). */
   actions?: (props: { dashboard: DashboardListItem }) => unknown

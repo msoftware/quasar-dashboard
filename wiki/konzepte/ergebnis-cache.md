@@ -7,7 +7,8 @@ quellen:
   - docs/backend-handbuch/06-query-engine.md (6.11)
   - backend/quasar-dashboard-backend/src/main/java/de/jentsch/quasardashboard/query/ResultCache.java
   - backend/quasar-dashboard-backend/src/main/java/de/jentsch/quasardashboard/service/ChartDataService.java
-aktualisiert: 2026-10-22
+  - docs/integration-bestehende-anwendung.md (7, 9, 12)
+aktualisiert: 2026-11-15
 tags: [backend, cache, performance]
 ---
 
@@ -45,6 +46,22 @@ nächsten `get`, es gibt keinen Hintergrund-Thread. Ein Treffer ist eine Kopie m
 Lesen, das neue Ergebnis ersetzt den Eintrag. `clear()` leert alles, etwa nach einem ETL-Lauf
 ([Kap. 13.6](../../docs/backend-handbuch/13-implementierungsdetails.md)).
 
+### Folgen für Hosts
+
+Aus der [Integrationsanleitung](../../docs/integration-bestehende-anwendung.md) (Abschnitt 7, 9, 12):
+
+- **Der Schlüssel kennt keinen Nutzer.** Liefert dasselbe Dataset je Nutzer oder Mandant andere
+  Zeilen, muss der Cache aus sein, oder es gibt getrennte Datasets je Mandant.
+- **Ein Ladelauf leert den Cache selbst.** Der Export in
+  [plain-spring-host](../entitaeten/plain-spring-host.md) ruft am Ende `cache.clear()`; der Test
+  `theExportClearsTheResultCache` belegt, dass neue Zeilen mit dem Export erscheinen und nicht erst
+  nach Ablauf der TTL.
+- **Je Instanz:** `clear()` leert nur den Cache der Instanz, auf der der Export läuft. Die übrigen
+  Instanzen zeigen bis zum Ablauf der TTL alte Werte.
+- Ohne Spring Boot wirken die Properties `quasar-dashboard.cache.*` nicht; TTL, Einträge und
+  Zeilengrenze sind Konstruktor-Argumente von `ResultCache`
+  ([Einbettung ohne Spring Boot](einbettung-ohne-spring-boot.md)).
+
 ## Mock-Backend
 
 Simuliert den Cache nur: identische Abfragen ohne `force` werden mit `is_cached: true` gemeldet
@@ -55,3 +72,4 @@ Simuliert den Cache nur: identische Abfragen ohne `force` werden mit `is_cached:
 
 - [Query-Engine](query-engine.md)
 - [Determinismus](determinismus.md)
+- [Einbettung ohne Spring Boot](einbettung-ohne-spring-boot.md)

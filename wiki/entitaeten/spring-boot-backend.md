@@ -6,7 +6,8 @@ quellen:
   - docs/backend-handbuch/14-architekturentscheidungen.md
   - docs/DECISIONS.md (ADR-026)
   - backend/quasar-dashboard-backend/src/main/java/de/jentsch/quasardashboard
-aktualisiert: 2026-10-21
+  - docs/integration-bestehende-anwendung.md (1, 6)
+aktualisiert: 2026-11-15
 tags: [backend, java, spring-boot]
 ---
 
@@ -23,10 +24,15 @@ Vertrag verbunden.
 | `quasar-dashboard-backend`             | Bibliothek    | Auto-Konfiguration, Controller, Services, Query-Engine, Dialekte                         |
 | `quasar-dashboard-backend-sample-data` | Bibliothek    | Beispieldaten des Mock-Backends (4 Fakten-Tabellen, 4 Datasets, 10 Charts, 3 Dashboards) |
 | `quasar-dashboard-backend-demo`        | Anwendung     | Bibliothek plus Beispieldaten auf H2, Profil `postgres`                                  |
-| `examples/reporting-service`           | eigener Build | [Reporting-Service](reporting-service.md)                                                |
+| `examples/reporting-service`           | eigener Build | [Reporting-Service](reporting-service.md): Host mit Spring Boot                          |
+| `examples/plain-spring-host`           | eigener Build | [plain-spring-host](plain-spring-host.md): Host ohne Spring Boot, mit Quasar-Frontend    |
 
 Gruppe `de.jentsch.quasardashboard`, Version `0.1.0-SNAPSHOT`
 ([Kap. 1](../../docs/backend-handbuch/01-ueberblick.md)).
+
+Die Bibliothek selbst gehört weiter nicht zum pnpm-Workspace. Seit 2026-11-15 ist aber das Frontend
+von `plain-spring-host` ein Workspace-Paket (`backend/examples/*/frontend` in
+[pnpm-workspace.yaml](../../pnpm-workspace.yaml)).
 
 ## Architektur
 
@@ -43,7 +49,9 @@ flowchart LR
   ersetzbare Bean.
 - **`JdbcClient` statt JPA** (BE-04), Requests als `JsonNode` (BE-06), explizite Transaktionen über
   `TransactionTemplate` (BE-15).
-- **Keine Sicherheitsschicht** (BE-14): Anmeldung und Rechte regelt Spring Security der Host-App.
+- **Keine Sicherheitsschicht** (BE-14): Anmeldung und Rechte regelt Spring Security der Host-App,
+  ohne Spring Security ein `HandlerInterceptor`
+  ([Einbettung ohne Spring Boot](../konzepte/einbettung-ohne-spring-boot.md#rechte)).
 - Metadaten (`qd_*`) und Analysedaten können in getrennten Datenbanken liegen
   (`AnalyticsDataSourceProvider`).
 
@@ -66,6 +74,18 @@ Executor tragen keine Spring-Annotationen und lassen sich ohne Kontext testen
 - Kein `@Transactional`: Transaktionen laufen sichtbar über `TransactionTemplate` (BE-15). Die
   Validierung läuft davor; einen gleichzeitig vergebenen Slug fängt `DashboardService.writing` ab
   und meldet 409.
+
+### Ohne Spring Boot
+
+Weil nichts gescannt wird und alle Klassen öffentliche Konstruktoren haben, läuft die Bibliothek
+auch ohne Spring Boot. Nur die Auto-Konfigurationsklasse und die Annotation
+`@ConfigurationProperties` an `QuasarDashboardProperties` verweisen auf Boot-Klassen. Ein Host bindet
+die Abhängigkeit mit `exclude(group = "org.springframework.boot")` ein und verdrahtet die Beans in
+der Konfiguration eines eigenen `DispatcherServlet`. Dann wirkt von allen Properties nur
+`quasar-dashboard.api-prefix`; die übrigen Werte sind Konstruktor-Argumente
+([Anleitung, 1 und 6](../../docs/integration-bestehende-anwendung.md),
+[Einbettung ohne Spring Boot](../konzepte/einbettung-ohne-spring-boot.md)). Geprüft in
+[plain-spring-host](plain-spring-host.md) mit Spring Framework 7.0.8.
 
 ## HTTP-Schicht
 
@@ -92,8 +112,11 @@ Executor tragen keine Spring-Annotationen und lassen sich ohne Kontext testen
 
 ## Bekannte Punkte
 
-Derzeit keine offenen. Behobene Fehler mit Hintergrund (Cache mit `fixed-now`, Slug-Konflikt,
-`JsonMapper`-Ersatz) stehen in [Bekannte Probleme](../analysen/bekannte-probleme.md).
+Derzeit keine offenen. Behobene Fehler mit Hintergrund stehen in
+[Bekannte Probleme](../analysen/bekannte-probleme.md): Cache mit `fixed-now`, Slug-Konflikt,
+`JsonMapper`-Ersatz und, seit 2026-11-15, das Zeitlimit `query.timeout`, das jetzt auch für die
+Wertelisten der Filter gilt (P-07). `DatasetService` bekommt dafür den `QueryExecutor` im
+Konstruktor. Hosts mit Liquibase und H2 finden dort außerdem P-06.
 
 ## Siehe auch
 
@@ -101,4 +124,5 @@ Derzeit keine offenen. Behobene Fehler mit Hintergrund (Cache mit `fixed-now`, S
 - [Ergebnis-Cache](../konzepte/ergebnis-cache.md)
 - [Orakel-Tests](../konzepte/orakel-tests.md)
 - [Entwicklungsumgebung](../konzepte/entwicklungsumgebung.md)
+- [Einbettung ohne Spring Boot](../konzepte/einbettung-ohne-spring-boot.md)
 - [Quelle: Architekturentscheidungen](../quellen/backend-architekturentscheidungen.md)

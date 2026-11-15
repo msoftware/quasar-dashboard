@@ -11,9 +11,11 @@ Sie ergänzt die beiden Handbücher und ersetzt sie nicht:
   für eine neue Quasar-App. Abschnitt 10 dieser Anleitung nennt, was in einer vorhandenen App
   zusätzlich zu prüfen ist.
 
-> **Die Java-Beispiele der Abschnitte 4 bis 11 sind geprüft.** Sie stammen aus der Beispielanwendung [`backend/examples/plain-spring-host`](../backend/examples/plain-spring-host/README.md) (`com.example.app`), teils gekürzt. Dort findest du jede Datei vollständig, und `./gradlew -p examples/plain-spring-host build` (im Verzeichnis `backend/`) führt ihre 43 Tests aus. Das Projekt nutzt die Versionen der Zielanwendung: Spring Framework 7.0.8, Hibernate ORM 7.4.14.Final, QueryDSL 7.7 (`io.github.openfeign.querydsl`), Jackson 3.2.4, Jetty 12.1.14 (ee11), Liquibase 4.31.1, JUnit 4, **ohne Spring Boot im Klassenpfad**. Die Tests laufen einmal mit H2 und einmal mit einem echten PostgreSQL 18 als Reporting-Datenbank.
+> **Die Java-Beispiele der Abschnitte 4 bis 11 sind geprüft.** Sie stammen aus der Beispielanwendung [`backend/examples/plain-spring-host`](../backend/examples/plain-spring-host/README.md) (`com.example.app`), teils gekürzt. Dort findest du jede Datei vollständig, und `./gradlew -p examples/plain-spring-host build` (im Verzeichnis `backend/`) führt ihre 58 Tests aus. Das Projekt nutzt die Versionen der Zielanwendung: Spring Framework 7.0.8, Hibernate ORM 7.4.14.Final, QueryDSL 7.7 (`io.github.openfeign.querydsl`), Jackson 3.2.4, Jetty 12.1.14 (ee11), Liquibase 4.31.1, JUnit 4, **ohne Spring Boot im Klassenpfad**. Die Tests laufen einmal mit H2 und einmal mit einem echten PostgreSQL 18 als Reporting-Datenbank.
 >
-> **Was nicht geprüft ist:** Oracle, Informix und SQL Server als Datenbank der Bibliothek (Abschnitt 2), CXF und Wicket selbst (im Beispiel steht ein einfaches Servlet auf `/api/*` für CXF), die `web.xml`-Variante in Abschnitt 6 und die Frontend-Beispiele in Abschnitt 10. Diese Stellen sind im Text gekennzeichnet.
+> **Auch das Frontend ist geprüft.** Die Beispiele in Abschnitt 10 stammen aus der Quasar-App im selben Projekt (`frontend/`). `pnpm test:e2e:host` (im Wurzelverzeichnis) baut Frontend und Backend, startet den Server und führt 35 Browser-Tests dagegen aus; dazu kommen 25 Unit-Tests.
+>
+> **Was nicht geprüft ist:** Oracle, Informix und SQL Server als Datenbank der Bibliothek (Abschnitt 2), CXF und Wicket selbst (im Beispiel steht ein einfaches Servlet auf `/api/*` für CXF), die `web.xml`-Variante in Abschnitt 6 und im Frontend die Abweichungen, die das Beispiel nicht hat (Abschnitt 10). Diese Stellen sind im Text gekennzeichnet.
 
 **Inhalt**
 
@@ -326,8 +328,8 @@ public class DashboardApiConfiguration implements WebMvcConfigurer {
 
     @Bean
     DatasetService quasarDashboardDatasetService(DatasetRepository datasets, AnalyticsDataSourceProvider dataSources, SqlDialects dialects,
-            JsonMapper mapper) {
-        return new DatasetService(datasets, dataSources, dialects, mapper, Clock.systemUTC());
+            QueryExecutor executor, JsonMapper mapper) {
+        return new DatasetService(datasets, dataSources, dialects, executor, mapper, Clock.systemUTC());
     }
 
     @Bean
@@ -541,7 +543,7 @@ Geprüft ist das zweifach: `DashboardAccessInterceptorTest` deckt die Rechtematr
 
 Hinweise:
 
-- **Session-Cookies und CSRF:** Meldet sich das Frontend per Cookie an, braucht die Dashboard-API denselben CSRF-Schutz wie eure übrige REST-API. Liegt dieser Schutz als Filter auf `/api/*`, gilt er bereits. Das Frontend muss das Token dann mitsenden (Abschnitt 10.3).
+- **Session-Cookies und CSRF:** Meldet sich das Frontend per Cookie an, braucht die Dashboard-API denselben CSRF-Schutz wie eure übrige REST-API. Liegt dieser Schutz als Filter auf `/api/*`, gilt er bereits. Im Beispiel ist das so gelöst: `SessionServlet` meldet an (`POST /api/session`) und setzt ein Cookie mit `HttpOnly` und `SameSite=Strict`. `AppLogin` verlangt für jeden Schreibzugriff einer Sitzung den Header `X-Requested-With`, den eine fremde Seite nicht senden kann, und weist ihn sonst mit 403 ab. Das Frontend sendet den Header mit (Abschnitt 10.3). Skripte melden sich mit HTTP Basic an und brauchen ihn nicht. Geprüft in `AppSessionTest` und in den Browser-Tests (`roles.spec.ts`).
 - **Rechte je Dataset** lassen sich nicht am Pfad ablesen, weil die Dataset-ID bei `POST /chart/data`
   im Body steht. [Backend-Handbuch 8.4](backend-handbuch/08-erweitern.md#84-zugriffsregeln-je-dataset) zeigt die Logik als Filter für Spring Security; sie lässt sich in den Interceptor übernehmen.
 - **Zeilenrechte je Nutzer oder Mandant:** Der Ergebnis-Cache der Bibliothek kennt keinen Nutzer. Sein Schlüssel besteht aus Dataset, Abfrage und Zeitgrenzen. Liefert dasselbe Dataset je Nutzer andere Zeilen, muss der Cache aus sein (`Duration.ZERO` in `quasarDashboardResultCache`). Einfacher sind getrennte Datasets je Mandant oder Reporting-Tabellen, die nur enthalten, was alle Leser sehen dürfen.
@@ -672,7 +674,9 @@ Andere Wege, die Reporting-Datenbank zu füllen (ETL-Werkzeug, Replikation, Fore
 
 ## 10. Frontend: in die vorhandene Quasar-App einbauen
 
-Die Beispiele dieses Abschnitts folgen dem Entwicklerhandbuch und der Demo-App. Sie wurden für diese Anleitung nicht in einer eigenen App ausgeführt.
+Die Beispiele dieses Abschnitts stammen aus dem Frontend der Beispielanwendung ([`backend/examples/plain-spring-host/frontend`](../backend/examples/plain-spring-host/frontend)), teils gekürzt. Es steht für eine Quasar-App, die es schon gibt: Anmeldung, Layout und die Seite „Bestellungen“ sind der Bestand. Hinzu kommen die Boot-Datei `dashboard.ts`, die Seiten unter `src/pages/bi` und zwei Charts auf der Bestellseite. 25 Unit-Tests und 35 Browser-Tests gegen den echten Server prüfen das Ganze (Abschnitt 11).
+
+Nicht geprüft sind die Abweichungen, die das Beispiel selbst nicht hat: vue-i18n im Legacy-Modus, Vuex, ein anderes Icon-Set, eine axios-Instanz und `@quasar/app-webpack` (Tabelle in 10.1).
 
 ### 10.1 Bestandsaufnahme
 
@@ -700,48 +704,120 @@ eingebunden werden. Aus diesem Repository entsteht es mit `pnpm build:lib` in `p
 
 ### 10.3 Boot-Datei mit der vorhandenen Anmeldung
 
-`apiPrefix` ist der vollständige Pfad aus Servlet-Zuordnung und `quasar-dashboard.api-prefix`:
+Die Bibliothek hat einen eigenen HTTP-Client und sendet standardmäßig `credentials: 'omit'`. Die Anmeldung der App muss ihr deshalb über die Option `fetch` mitgegeben werden. Im Beispiel meldet sich der Browser mit einem Session-Cookie an, und Schreibzugriffe brauchen einen Header gegen CSRF (Abschnitt 7). Beides steckt in einer Funktion, die für den REST-Client steht, den die App schon hat:
+
+```ts
+// src/api/app-fetch.ts
+export function appFetch(input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> {
+  const headers = new Headers(init.headers)
+  headers.set('X-Requested-With', 'XMLHttpRequest')
+  return fetch(input, { ...init, headers, credentials: 'same-origin' })
+}
+
+/**
+ * The `fetch` of the dashboard library. The response goes back unchanged (the library turns it
+ * into its own errors). A 401 only tells the app that the session is gone.
+ */
+export function createDashboardFetch(onUnauthorized: () => void): typeof fetch {
+  return async (input, init) => {
+    const response = await appFetch(input, init)
+    if (response.status === 401) onUnauthorized()
+    return response
+  }
+}
+```
+
+Die Boot-Datei verbindet beides. `apiPrefix` ist der vollständige Pfad aus Servlet-Zuordnung und `quasar-dashboard.api-prefix`:
 
 ```ts
 // src/boot/dashboard.ts
-import { defineBoot } from '#q-app'
-import { createQuasarDashboard } from '@jentsch/quasar-dashboard'
-import '@jentsch/quasar-dashboard/style.css'
-
-export default defineBoot(({ app }) => {
+export default defineBoot(({ app, store }) => {
+  const session = useSessionStore(store)
   app.use(
     createQuasarDashboard({
-      baseUrl: '', // same origin as the application
+      baseUrl: '', // same origin as the app
+      // servlet mapping /api/bi/* + quasar-dashboard.api-prefix=/v1 of the backend
       apiPrefix: '/api/bi/v1',
-      // send what the application's REST client sends: session cookie, CSRF header or bearer token
-      fetch: async (input, init) => {
-        const headers = new Headers(init?.headers)
-        // token login: headers.set('Authorization', `Bearer ${await auth.validAccessToken()}`)
-        // cookie login: the library sends credentials: 'omit', so allow the session cookie here
-        return fetch(input, { ...init, headers, credentials: 'same-origin' })
-      },
+      // the login of the app; a 401 ends the session in the app as well
+      fetch: createDashboardFetch(() => session.expire()),
     }),
   )
 })
 ```
 
-- In `quasar.config` steht `dashboard` **nach** `i18n` und nach der Boot-Datei eurer Anmeldung.
-- Ältere Quasar-CLI-Versionen kennen `#q-app` nicht; dort heißt der Import `boot` aus
-  `quasar/wrappers`.
-- Gib die `Response` unverändert zurück. Der Client der Bibliothek macht daraus seine Fehlertypen ([Entwicklerhandbuch 3.2](developer-guide/03-konfiguration.md#32-authentifizierung)).
-- Verlangt euer Backend ein CSRF-Token, setzt dieselbe Funktion den Header, den auch euer axios-Client setzt.
+- **Reihenfolge:** In `quasar.config` steht `boot: ['i18n', 'session', 'dashboard']`. Die Boot-Datei `session` fragt vor der ersten Route per `GET /api/session`, wer angemeldet ist; so bleibt die Anmeldung nach einem Neuladen erhalten.
+- **`credentials`:** `appFetch` ersetzt das `'omit'` der Bibliothek. Ohne das käme jede Anfrage des Dashboards ohne Cookie an und endete mit 401.
+- **Token statt Cookie:** Dann setzt `appFetch` den Header `Authorization` und lässt `credentials` weg (im Beispiel nicht enthalten).
+- **Abgelaufene Sitzung:** Antwortet das Backend mit 401, meldet `session.expire()` die App ab. Das Layout schickt den Nutzer zur Anmeldung und danach zurück auf die Seite, auf der er war.
+- **Antwort unverändert zurückgeben.** Der Client der Bibliothek macht daraus seine Fehlertypen ([Entwicklerhandbuch 3.2](developer-guide/03-konfiguration.md#32-authentifizierung)).
+- Ältere Quasar-CLI-Versionen kennen `#q-app` nicht; dort heißt der Import `boot` aus `quasar/wrappers`.
 
 ### 10.4 Seiten, Routen, Rechte
 
-Die Seiten und Routen übernimmst du aus dem [Schnellstart, 1.5](developer-guide/01-schnellstart.md#15-seiten-anlegen) und hängst sie unter das
-vorhandene Layout, zum Beispiel unter `/bi/…`. Für die Rechte gilt:
+Die Seiten übernimmst du aus dem [Schnellstart, 1.5](developer-guide/01-schnellstart.md#15-seiten-anlegen) und hängst sie unter das vorhandene Layout, im Beispiel unter `/bi/…`. Jede Route nennt, wer sie öffnen darf:
 
-- **Leser** bekommen nur die Dashboard-Seite, verlinkt aus dem Menü der App, mit
-  `<qd-dashboard :editable="false" />`. Listen- und Builder-Routen bietet ihr ihnen nicht an: Die Listen haben keine Einstellung, die ihre Schaltflächen zum Anlegen und Bearbeiten ausblendet.
+```ts
+// src/router/routes.ts (Auszug)
+// readers: a list of the published dashboards and the dashboard itself
+{ path: 'bi/reports', name: 'reports', meta: { access: 'viewer' }, component: () => import('@/pages/bi/ReportsPage.vue') },
+{ path: 'bi/dashboards/:idOrSlug', name: 'dashboard', meta: { access: 'viewer' }, component: () => import('@/pages/bi/DashboardPage.vue') },
+// editors: everything that creates or changes
+{ path: 'bi/dashboards', name: 'dashboards', meta: { access: 'editor' }, component: () => import('@/pages/bi/DashboardsPage.vue') },
+{ path: 'bi/explore', name: 'explore', meta: { access: 'editor' }, component: () => import('@/pages/bi/ExplorePage.vue') },
+```
+
+Ein Router-Guard wertet `meta.access` gegen die Rollen der Anmeldung aus (`src/router/guard.ts`): Wer nicht angemeldet ist, landet auf der Anmeldeseite, wem die Rolle fehlt, auf einer Hinweisseite. Die Dashboard-Seite gibt den Bearbeitungsmodus nur Bearbeitern:
+
+```vue
+<!-- src/pages/bi/DashboardPage.vue -->
+<qd-dashboard
+  :key="idOrSlug"
+  :dashboard-id="dashboardId"
+  :slug="slug"
+  :editable="session.isEditor"
+  :edit="session.isEditor && route.query.edit === '1'"
+  @open-chart="(id: number) => router.push({ name: 'explore', query: { chart: id } })"
+  @edit-change="onEditChange"
+/>
+```
+
+- **Leser** bekommen die Dashboard-Seite und eine eigene, schlichte Liste der veröffentlichten Dashboards (`ReportsPage.vue`, gebaut auf `useDashboardApi()`). Die Liste zeigt nur, was veröffentlicht ist; Entwürfe sehen Leser nicht. Wer Lesern stattdessen die Listen der Bibliothek geben will, setzt dort `readonly`: `QdDashboardList` und `QdChartList` blenden dann alles aus, was anlegt, ändert oder löscht ([Entwicklerhandbuch, Dashboards](developer-guide/04-komponenten/dashboards.md)). Das Beispiel nutzt diese Variante nicht.
 - **Bearbeiter** bekommen zusätzlich Datasets, Charts, Chart-Builder und die Dashboard-Liste.
-- Das Frontend steuert nur die Sichtbarkeit. Schreibzugriffe weist der Interceptor aus Abschnitt 7 ab.
+- **Nutzer ohne BI-Rolle** sehen die App wie zuvor. Im Test stellt die App für sie keine einzige Anfrage an die Dashboard-API.
+- **Das Frontend steuert nur die Sichtbarkeit.** Schreibzugriffe weist der Interceptor aus Abschnitt 7 ab; die Browser-Tests prüfen das mit handgemachten Anfragen aus einer Leser-Sitzung (403).
 
 ### 10.5 Einzelne Charts in bestehende Seiten einbetten
+
+Die Bestellseite des Beispiels zeigt neben ihren eigenen Daten zwei Charts der Bibliothek, ohne dass es dafür gespeicherte Charts gibt. Die Parameter sind die Standardwerte des Chart-Typs plus das, was der Chart zeigen soll:
+
+```ts
+// src/pages/OrdersPage.vue
+/** The dataset `order_facts` of the backend (`BiCatalog.ORDER_FACTS`). */
+const ORDER_FACTS = '1__table'
+
+/** Parameters of a chart without a saved chart: the defaults of its type plus what it shows. */
+function chart(type: string, params: Record<string, unknown>): ChartParams | null {
+  const plugin = getVizPlugin(type)
+  return plugin
+    ? { ...plugin.defaults(), viz_type: type, datasource: ORDER_FACTS, ...params }
+    : null
+}
+
+const revenueTotal = chart('big_number', {
+  metric: 'revenue',
+  show_trend: false,
+  number_format: ',.2f',
+})
+const revenueByRegion = chart('bar', { x_axis: 'region', metrics: ['revenue'] })
+```
+
+```vue
+<q-card-section class="app-orders__chart">
+  <qd-chart-renderer :params="revenueByRegion" :title="t('app.orders.revenueByRegion')" show-title />
+</q-card-section>
+```
+
+Einen gespeicherten Chart bettest du mit `:chart-id` ein, bei Bedarf mit einem Filter aus dem Kontext der Seite (diese Variante ist im Beispiel nicht enthalten):
 
 ```vue
 <div style="height: 320px">
@@ -754,6 +830,7 @@ vorhandene Layout, zum Beispiel unter `/bi/…`. Für die Rechte gilt:
 ```
 
 - Der Container braucht eine Höhe.
+- Zeige eingebettete Charts nur Nutzern mit BI-Rolle (`v-if="session.isViewer"`), sonst erscheint dort die Fehlermeldung zum 403.
 - **Ein Filter auf eine Spalte, die das Dataset des Charts nicht hat, wird stillschweigend ignoriert.**
   Der Chart zeigt dann ungefilterte Daten; die Antwort führt den Filter unter `rejected_filters`.
   Prüfe die Spaltennamen deshalb gegen das Dataset.
@@ -761,7 +838,21 @@ vorhandene Layout, zum Beispiel unter `/bi/…`. Für die Rechte gilt:
 
 ### 10.6 Entwicklung
 
-Der Dev-Server der App leitet `/api` vermutlich schon an das Backend weiter; `/api/bi` läuft dann mit. Ohne Backend lässt sich das Dashboard gegen das Mock-Backend entwickeln ([Schnellstart, 1.6](developer-guide/01-schnellstart.md#16-ohne-backend-starten-mock-modus)). Erscheinungsbild, Farben und Texte beschreibt [Kapitel 10 des Entwicklerhandbuchs](developer-guide/10-theming-a11y-i18n.md).
+Der Dev-Server der App leitet `/api` vermutlich schon an das Backend weiter; `/api/bi` läuft dann mit. Im Beispiel:
+
+```ts
+// quasar.config.ts
+devServer: {
+  port: 9100,
+  // the browser talks to the dev server only: same origin, so the session cookie of the
+  // backend works and no CORS configuration is needed
+  proxy: {
+    '/api': { target: backend }, // http://localhost:8080
+  },
+},
+```
+
+Anmeldung, Cookie und CSRF-Regel funktionieren über diesen Proxy; die Browser-Tests für Anmeldung, Bestellseite und Dashboards liefen auch gegen den Dev-Server. Ohne Backend lässt sich das Dashboard gegen das Mock-Backend entwickeln ([Schnellstart, 1.6](developer-guide/01-schnellstart.md#16-ohne-backend-starten-mock-modus)). Erscheinungsbild, Farben und Texte beschreibt [Kapitel 10 des Entwicklerhandbuchs](developer-guide/10-theming-a11y-i18n.md).
 
 ## 11. Testen
 
@@ -834,12 +925,42 @@ Die Tests über HTTP laufen zweimal, je einmal pro Reporting-Datenbank:
 - **`DashboardApiOnH2Test`:** H2 mit `DATABASE_TO_LOWER=TRUE` in der JDBC-URL, damit klein geschriebene Namen wie auf PostgreSQL funktionieren. Schnell, aber kein PostgreSQL.
 - **`DashboardApiOnPostgresTest`:** ein echtes PostgreSQL über `io.zonky.test:embedded-postgres`, ohne Docker. Die Verbindung übergibt der Test als Überschreibung von `dashboard.properties`.
 
+Zwei weitere Testklassen des Backends sichern, was erst mit dem Frontend und im Betrieb zählt:
+
+- **`RestartOnPostgresTest`, `RestartOnH2Test`:** Ein Neustart auf derselben Reporting-Datenbank. Liquibase findet sein Changelog angewendet, die Registrierung legt nichts doppelt an, und ein vorher angelegtes Dashboard ist noch da.
+- **`AppSessionTest`:** Anmeldung mit Session-Cookie (`HttpOnly`, `SameSite=Strict`), neue Session-ID bei erneuter Anmeldung, Abmeldung, der CSRF-Header für Schreibzugriffe und die Auslieferung des gebauten Frontends neben den APIs (kein Verzeichnislisting, kein Weg aus dem Verzeichnis heraus).
+
+> **H2 mit `DATABASE_TO_LOWER` braucht eine Ergänzung für Liquibase.** Liquibase nimmt für H2 an, dass Namen ohne Anführungszeichen groß gespeichert werden. Mit `DATABASE_TO_LOWER=TRUE`, das die Bibliothek auf H2 verlangt, stehen sie klein in der Datenbank. Beim zweiten Start sucht Liquibase deshalb `DATABASECHANGELOG`, findet seine Tabelle `databasechangelog` nicht, will sie neu anlegen und scheitert (`Table "databasechangelog" already exists`). Die Klasse `LowerCaseH2Database` des Beispiels fragt stattdessen den JDBC-Treiber, wie die Datenbank Namen speichert (`storesLowerCaseIdentifiers()`). Liquibase findet sie über `META-INF/services/liquibase.database.Database`. Nötig ist sie nur, wenn eine H2-Datenbank einen Neustart überleben soll, etwa als Datei oder in Tests, die sich eine Datenbank teilen. PostgreSQL ist nicht betroffen.
+
+### Frontend
+
+Das Frontend des Beispiels hat zwei Arten von Tests:
+
+- **Unit-Tests** (`frontend/test/unit`, Vitest, 25 Tests): der Router-Guard für alle Kombinationen aus Route und Rolle, der Anmeldezustand (`session.ts`) und die Request-Helfer aus 10.3 (Cookie, CSRF-Header, Verhalten bei 401, 403 und Netzwerkfehlern).
+- **Browser-Tests** (`frontend/e2e`, Playwright, 35 Tests): Frontend und Backend zusammen. Das Skript `e2e/start-host.mjs` baut das Frontend, baut das Backend und startet den Server, der beides ausliefert. Gemockt wird nichts; die Tests legen die Charts und Dashboards, die sie brauchen, über die REST-API an.
+
+```bash
+pnpm --filter plain-spring-host-frontend test    # Unit-Tests
+pnpm test:e2e:host                               # Browser-Tests (Wurzelverzeichnis)
+```
+
+| Spec              | Was sie absichert                                                                                                             |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `login.spec.ts`   | Anmeldeformular, falsches Passwort, Rückkehr zur gewünschten Seite, Cookie-Eigenschaften, Neuladen, Abmelden                  |
+| `roles.spec.ts`   | Was die App je Rolle anbietet, und was das Backend unabhängig davon abweist (Rechte, CSRF-Header)                             |
+| `orders.spec.ts`  | Die vorhandene Seite mit eigener API und zwei eingebetteten Charts; deren Anfragen tragen die Anmeldung der App               |
+| `viewer.spec.ts`  | Berichtsliste, Zahlen der Reporting-Tabelle in den Charts, kein Bearbeitungsmodus, Regionsfilter mit URL-Zustand, CSV, Fehler |
+| `editor.spec.ts`  | Dataset-Vorschau, Chart-Builder bis ins neue Dashboard, Chart-Liste, Dashboard bearbeiten, veralteter Stand (409)             |
+| `session.spec.ts` | Eine Sitzung, die auf dem Server endet: zurück zur Anmeldung und danach zurück auf die Seite                                  |
+
+Die Browser-Tests liefen in drei Varianten grün: gegen den Produktions-Build aus den Quellen der Bibliothek, gegen den Build mit dem gebauten Paket (`QD_USE_DIST=true`, so wie eine App außerhalb dieses Repositories es einbindet) und, für Anmeldung, Bestellseite und Dashboards, gegen den Dev-Server mit Proxy.
+
 ## 12. Betrieb
 
 - **Zwei Datenbanken sichern.** Dashboards und Charts sind Arbeit der Nutzer und liegen in `qd_*` der Reporting-Datenbank.
 - **Datenbankbenutzer:** `bi_app` braucht Lese- und Schreibrechte auf `qd_*` und, für den Export,
   auf das Schema `bi`. Ein `statement_timeout` an der Rolle begrenzt jede Abfrage, auch die
-  Wertelisten der Filter, für die das Zeitlimit des `QueryExecutor` derzeit nicht gilt.
+  Wertelisten der Filter. Das Zeitlimit des `QueryExecutor` (30 s in 6.1) gilt für beides ebenfalls; das Limit an der Rolle ist die zweite Sicherung, die auch ohne die Bibliothek greift.
 - **Zeitzone:** JVM oder Verbindung in UTC betreiben ([Integrationsguide, Schritt 3](backend-handbuch/03-integrationsguide.md#schritt-3-analysedaten-anbinden)).
 - **Logging:** `de.jentsch.quasardashboard.query.QueryExecutor` auf `DEBUG` schreibt jedes SQL ins Log, samt Filterwerten. Datenbankfehler erscheinen in der Antwort nur als Referenz, die Meldung steht im Log ([Backend-Handbuch 4.8](backend-handbuch/04-konfiguration.md#48-logging)).
 - **Mehrere Instanzen** der Anwendung sind möglich. Der Zustand liegt in der Datenbank; die Caches gelten je Instanz. Der Export sollte dann nur auf einer Instanz laufen, und sein `cache.clear()` leert nur deren Cache. Die übrigen Instanzen zeigen bis zum Ablauf der Cache-Lebensdauer alte Werte.
@@ -887,19 +1008,21 @@ wurde ergänzend geprüft (Spring Boot 4.1.1, Hibernate 7.4.5, Spring Security 7
 
 ## 14. Fehlerbilder
 
-| Symptom                                                        | Ursache                                                                    | Lösung                                                                                   |
-| -------------------------------------------------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Spring Boot oder Tomcat im Klassenpfad                         | Ausschluss fehlt                                                           | `exclude(group = "org.springframework.boot")` (Abschnitt 4)                              |
-| Alle Pfade unter `/api/bi/v1/` liefern 404                     | `api-prefix` fehlt (Standard `/api/v1`) oder enthält die Servlet-Zuordnung | `api-prefix` ist der Pfad unterhalb der Servlet-Zuordnung, hier `/v1` (6.1)              |
-| 404 nur für `/api/bi/…`, CXF antwortet                         | Servlet nicht registriert oder ein Filter auf `/*` fängt den Pfad ab       | Zuordnung und Filterkette prüfen (6.2)                                                   |
-| 401 trotz Anmeldung                                            | `CallerRoles` findet die Anmeldung nicht, oder das Cookie fehlt im Request | `credentials` im `fetch` der Boot-Datei (10.3); Implementierung von `CallerRoles` prüfen |
-| 403 für Leser bei jedem Chart                                  | `POST …/chart/data` nicht als Lesezugriff behandelt                        | Zuordnung im Interceptor: `api-prefix + "/chart/data"`                                   |
-| 500 `Database error (reference …)`, im Log `Table … not found` | Reporting-Tabelle fehlt oder Name anders geschrieben als registriert       | Changelog ausgeführt? Namen klein, bei H2 `DATABASE_TO_LOWER=TRUE`                       |
-| Dashboard zeigt alte Zahlen nach dem Export                    | Ergebnis-Cache                                                             | `cache.clear()` am Ende des Exports; Cache-Lebensdauer passend wählen                    |
-| Dashboard zeigt mehr Zeilen als die Anwendung                  | Export umgeht eine Regel der Entities (natives SQL, anderes Werkzeug)      | Export über QueryDSL, Abgleichstest (Abschnitt 11)                                       |
-| Compile-Fehler `sum()` nicht gefunden                          | QueryDSL 7                                                                 | `sumAggregate()`                                                                         |
-| Texte erscheinen als Schlüssel (`qd.explore.run`)              | vue-i18n im Legacy-Modus oder doppelt im Bundle                            | `legacy: false`; `pnpm why vue-i18n`                                                     |
-| Requests des Dashboards ohne Token, andere Seiten mit          | axios-Interceptor greift nicht                                             | Anmeldung in der Option `fetch` nachbilden (10.3)                                        |
+| Symptom                                                        | Ursache                                                                      | Lösung                                                                                   |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Spring Boot oder Tomcat im Klassenpfad                         | Ausschluss fehlt                                                             | `exclude(group = "org.springframework.boot")` (Abschnitt 4)                              |
+| Alle Pfade unter `/api/bi/v1/` liefern 404                     | `api-prefix` fehlt (Standard `/api/v1`) oder enthält die Servlet-Zuordnung   | `api-prefix` ist der Pfad unterhalb der Servlet-Zuordnung, hier `/v1` (6.1)              |
+| 404 nur für `/api/bi/…`, CXF antwortet                         | Servlet nicht registriert oder ein Filter auf `/*` fängt den Pfad ab         | Zuordnung und Filterkette prüfen (6.2)                                                   |
+| 401 trotz Anmeldung                                            | `CallerRoles` findet die Anmeldung nicht, oder das Cookie fehlt im Request   | `credentials` im `fetch` der Boot-Datei (10.3); Implementierung von `CallerRoles` prüfen |
+| 403 für Leser bei jedem Chart                                  | `POST …/chart/data` nicht als Lesezugriff behandelt                          | Zuordnung im Interceptor: `api-prefix + "/chart/data"`                                   |
+| 500 `Database error (reference …)`, im Log `Table … not found` | Reporting-Tabelle fehlt oder Name anders geschrieben als registriert         | Changelog ausgeführt? Namen klein, bei H2 `DATABASE_TO_LOWER=TRUE`                       |
+| Start scheitert: `Table "databasechangelog" already exists`    | H2 mit `DATABASE_TO_LOWER`: Liquibase sucht seine Tabellen in Großschreibung | `LowerCaseH2Database` samt Eintrag unter `META-INF/services` übernehmen (Abschnitt 11)   |
+| 403 `Missing X-Requested-With header` bei jedem Speichern      | Schreibzugriff einer Cookie-Sitzung ohne CSRF-Header                         | Header im `fetch` der Boot-Datei setzen (10.3)                                           |
+| Dashboard zeigt alte Zahlen nach dem Export                    | Ergebnis-Cache                                                               | `cache.clear()` am Ende des Exports; Cache-Lebensdauer passend wählen                    |
+| Dashboard zeigt mehr Zeilen als die Anwendung                  | Export umgeht eine Regel der Entities (natives SQL, anderes Werkzeug)        | Export über QueryDSL, Abgleichstest (Abschnitt 11)                                       |
+| Compile-Fehler `sum()` nicht gefunden                          | QueryDSL 7                                                                   | `sumAggregate()`                                                                         |
+| Texte erscheinen als Schlüssel (`qd.explore.run`)              | vue-i18n im Legacy-Modus oder doppelt im Bundle                              | `legacy: false`; `pnpm why vue-i18n`                                                     |
+| Requests des Dashboards ohne Token, andere Seiten mit          | axios-Interceptor greift nicht                                               | Anmeldung in der Option `fetch` nachbilden (10.3)                                        |
 
 Weitere Fälle: [Backend-Handbuch 11](backend-handbuch/11-fehlerbehebung-faq.md) und [Entwicklerhandbuch 15](developer-guide/15-fehlerbehebung-faq.md).
 
@@ -917,12 +1040,15 @@ Weitere Fälle: [Backend-Handbuch 11](backend-handbuch/11-fehlerbehebung-faq.md)
 - [ ] `CallerRoles` an die vorhandene Anmeldung angebunden, Rollen für Leser und Bearbeiter vergeben
 - [ ] Datasets mit festen IDs registriert, `main_dttm_col` gesetzt
 - [ ] Export über QueryDSL im Zeitplaner, mit `cache.clear()`
-- [ ] Integrationstest: Rechte, eine Abfrage, Abgleich mit QueryDSL
+- [ ] Integrationstest: Rechte, eine Abfrage, Abgleich mit QueryDSL, Neustart auf der Reporting-Datenbank
+- [ ] Bei Anmeldung per Cookie: CSRF-Schutz gilt auch für `/api/bi/*`
 
 **Frontend**
 
 - [ ] Bestandsaufnahme aus 10.1 erledigt (Versionen, Quasar-Plugins, Pinia, vue-i18n, Icons)
-- [ ] Boot-Datei mit `apiPrefix: '/api/bi/v1'` und der Anmeldung im eigenen `fetch`
+- [ ] Boot-Datei mit `apiPrefix: '/api/bi/v1'` und der Anmeldung im eigenen `fetch` (Cookie und CSRF-Header oder Token)
+- [ ] Bei 401 der Dashboard-API meldet sich die App ab und führt zur Anmeldung
+- [ ] Browser-Test: Anmelden, ein Dashboard als Leser, ein Chart als Bearbeiter
 - [ ] `@jentsch/quasar-dashboard/style.css` importiert
 - [ ] Routen unter dem vorhandenen Layout, Leser nur mit `:editable="false"`
 - [ ] `QdChartBuilder` hat eine feste Höhe

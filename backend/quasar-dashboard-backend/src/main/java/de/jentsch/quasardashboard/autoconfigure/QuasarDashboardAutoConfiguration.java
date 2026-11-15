@@ -167,9 +167,9 @@ public class QuasarDashboardAutoConfiguration {
 
     @Bean
     public DatasetService quasarDashboardDatasetService(DatasetRepository datasets, AnalyticsDataSourceProvider dataSources,
-            SqlDialects dialects, @Qualifier("quasarDashboardJsonMapper") JsonMapper mapper,
+            SqlDialects dialects, QueryExecutor executor, @Qualifier("quasarDashboardJsonMapper") JsonMapper mapper,
             @Qualifier("quasarDashboardClock") Clock clock) {
-        return new DatasetService(datasets, dataSources, dialects, mapper, clock);
+        return new DatasetService(datasets, dataSources, dialects, executor, mapper, clock);
     }
 
     @Bean

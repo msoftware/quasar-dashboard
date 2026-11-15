@@ -319,6 +319,8 @@ tatsächliche `DataSource` ([Kapitel 8.1](08-erweitern.md#81-eigener-sql-dialekt
 Antwort: verschiedene Werte ohne `NULL`, aufsteigend (Texte nach Codepoints), typgerecht (Zahlen,
 Epoch-Millisekunden, Booleans). `count` ist die Zahl aller Treffer vor dem Limit. Unbekannte Spalte:
 404 `Column not found`. Ungültige Filter: 400 (kein JSON-Array) bzw. 422 (wie bei Chart-Daten).
+Für beide Anweisungen (Werte und Zählung) gilt `quasar-dashboard.query.timeout` wie für
+Chart-Abfragen: Dauert eine länger, antwortet der Server mit 504 `BACKEND_TIMEOUT_ERROR`.
 
 ```bash
 curl 'http://localhost:8080/api/v1/dataset/1/column/country/values?search=an&limit=3'

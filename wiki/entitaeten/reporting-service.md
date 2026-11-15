@@ -6,7 +6,7 @@ quellen:
   - docs/backend-handbuch/14-architekturentscheidungen.md (BE-21)
   - docs/backend-handbuch/08-erweitern.md (8.4)
   - backend/examples/reporting-service/src/main/java/com/example/reporting/DatasetAccessFilter.java
-aktualisiert: 2026-10-22
+aktualisiert: 2026-11-15
 tags: [backend, beispiel, integration]
 ---
 
@@ -16,6 +16,10 @@ Eine echte Host-Anwendung mit eigenem Gradle-Build unter `backend/examples/repor
 zeigt, wie man die Backend-Bibliothek in Produktion einbindet: Flyway-Migrationen, eine getrennte
 Warehouse-Verbindung für Analysedaten, JWT-Rollen, CORS und Rechte pro Dataset
 ([README](../../README.md)).
+
+Sie ist der Host **mit** Spring Boot. Das Gegenstück ohne Spring Boot und mit eigenem Frontend ist
+[plain-spring-host](plain-spring-host.md); eine Gegenüberstellung steht in
+[Einbettung ohne Spring Boot](../konzepte/einbettung-ohne-spring-boot.md#die-beiden-beispiel-hosts-im-vergleich).
 
 ## Einbindung der Bibliothek
 
@@ -56,4 +60,5 @@ nachzieht.
 ## Siehe auch
 
 - [Spring-Boot-Backend](spring-boot-backend.md)
+- [plain-spring-host](plain-spring-host.md)
 - [Entwicklungsumgebung](../konzepte/entwicklungsumgebung.md)

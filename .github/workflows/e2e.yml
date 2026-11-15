@@ -31,3 +31,31 @@ jobs:
           name: e2e-report
           path: test-results/
           retention-days: 7
+
+  host-e2e:
+    # the plain-spring-host example as a whole: its Quasar frontend, delivered by its Jetty backend
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v5
+      - run: pnpm install --frozen-lockfile
+      - name: Install Chromium
+        run: pnpm --filter plain-spring-host-frontend exec playwright install chromium
+      # builds frontend and backend, starts the server and runs the browser tests against it
+      - run: pnpm test:e2e:host
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: host-e2e-report
+          path: test-results/
+          retention-days: 7

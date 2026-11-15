@@ -11,7 +11,7 @@ backend library (Java 21) for real databases.
 | `apps/demo`                                          | Quasar app (`@quasar/app-vite`) that uses the library like a host would                              |
 | [`backend`](backend/README.md)                       | Spring Boot library implementing the REST API on PostgreSQL/H2, sample data and a demo server        |
 | `backend/examples/reporting-service`                 | Example host application: Flyway, separate warehouse connection, JWT roles, CORS, dataset rights     |
-| `backend/examples/plain-spring-host`                 | Example host without Spring Boot: plain Spring 7, JPA, QueryDSL, Jetty, Liquibase reporting database |
+| `backend/examples/plain-spring-host`                 | Example host without Spring Boot: plain Spring 7, JPA, QueryDSL, Jetty, with a Quasar frontend       |
 
 **Developer guide (German):** [`docs/developer-guide/`](docs/developer-guide/README.md) – integration, architecture,
 components, stores, viz plugins, backend contract, testing and extension recipes.
@@ -31,7 +31,7 @@ Jetty; Vue with Quasar).
 Further documents: [`docs/DECISIONS.md`](docs/DECISIONS.md) (ADRs and deviations from the SRS),
 [`docs/IMPLEMENTATION_REPORT.md`](docs/IMPLEMENTATION_REPORT.md), [`CHANGELOG.md`](CHANGELOG.md),
 [`docs/manueller-testplan.md`](docs/manueller-testplan.md) (German: manual test plan for the demo app with
-the Spring Boot backend, 433 test cases).
+the Spring Boot backend, 443 test cases).
 
 **Project wiki (German):** [`wiki/`](wiki/index.md) – an LLM-maintained knowledge base that condenses
 and cross-links the documents above, tracks contradictions and known issues. Its schema and
@@ -73,18 +73,19 @@ Demo routes: `/datasets`, `/datasets/:id`, `/charts`, `/explore?chart=…|datase
 
 ## Scripts
 
-| Script                            | Description                                                                |
-| --------------------------------- | -------------------------------------------------------------------------- |
-| `pnpm dev`                        | Demo dev server (library from source, HMR)                                 |
-| `pnpm lint` / `pnpm format:check` | ESLint (incl. `@intlify/vue-i18n/no-raw-text`) / Prettier                  |
-| `pnpm typecheck`                  | `vue-tsc --noEmit` / `tsc` for all packages                                |
-| `pnpm test`                       | Unit tests (mock backend, library) and browser component tests (library)   |
-| `pnpm test:coverage`              | Library tests with v8 coverage and the NFR-8 thresholds                    |
-| `pnpm test:e2e`                   | Playwright E2E against the demo (starts the dev server)                    |
-| `pnpm docs:screenshots`           | Runs the user guide walkthroughs and regenerates its screenshots           |
-| `pnpm build:lib`                  | Library build → `packages/dashboard/dist`                                  |
-| `pnpm size-check`                 | `dist/index.js` ≤ 250 kB gzip (run after `build:lib`)                      |
-| `pnpm build:demo:dist`            | Library build, then the demo built **against `dist`** (`QD_USE_DIST=true`) |
+| Script                            | Description                                                                                |
+| --------------------------------- | ------------------------------------------------------------------------------------------ |
+| `pnpm dev`                        | Demo dev server (library from source, HMR)                                                 |
+| `pnpm lint` / `pnpm format:check` | ESLint (incl. `@intlify/vue-i18n/no-raw-text`) / Prettier                                  |
+| `pnpm typecheck`                  | `vue-tsc --noEmit` / `tsc` for all packages                                                |
+| `pnpm test`                       | Unit tests (mock backend, library, example frontend) and browser component tests (library) |
+| `pnpm test:coverage`              | Library tests with v8 coverage and the NFR-8 thresholds                                    |
+| `pnpm test:e2e`                   | Playwright E2E against the demo (starts the dev server)                                    |
+| `pnpm test:e2e:host`              | Playwright E2E of the `plain-spring-host` example (frontend and backend)                   |
+| `pnpm docs:screenshots`           | Runs the user guide walkthroughs and regenerates its screenshots                           |
+| `pnpm build:lib`                  | Library build → `packages/dashboard/dist`                                                  |
+| `pnpm size-check`                 | `dist/index.js` ≤ 250 kB gzip (run after `build:lib`)                                      |
+| `pnpm build:demo:dist`            | Library build, then the demo built **against `dist`** (`QD_USE_DIST=true`)                 |
 
 Backend (in `backend/`, Gradle wrapper):
 

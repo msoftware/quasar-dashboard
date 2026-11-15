@@ -445,7 +445,9 @@ Verbindungen der Instanz binden; der Ergebnis-Cache konnte riesige Ergebnisse ha
 **Entscheidung.** `row_limit` fehlt oder ist `null` → das Maximum (50 000, einstellbar nach unten);
 höchstens 100 Abfragen je Request; `Statement.setQueryTimeout` aus `query.timeout` (30 s) mit 504
 `BACKEND_TIMEOUT_ERROR`; nur Ergebnisse bis 10 000 Zeilen kommen in den Cache. Das Mock-Backend
-verhält sich gleich (außer dem Timeout).
+verhält sich gleich (außer dem Timeout). Das Zeitlimit gilt für jede Anweisung auf den Analysedaten,
+seit November 2026 auch für die Wertelisten der Filter (`GET /dataset/{id}/column/{column}/values`),
+die zunächst daran vorbeiliefen.
 
 **Alternativen.** Nur `statement_timeout` in der Datenbank: hängt an der Konfiguration jedes Hosts
 und greift nicht bei H2. Ein Speicherbudget für den Cache: genauer, aber teuer zu messen.

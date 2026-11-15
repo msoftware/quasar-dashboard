@@ -37,6 +37,10 @@ All notable changes to `@jentsch/quasar-dashboard` are documented here. The form
   `releaseDashboardViewStore`); results of visited dashboards no longer stay in memory.
 - `useExploreStore().init()` resolves `true`, or `false` when a later `init` / `changeDataset`
   superseded it.
+- Spring Boot backend: the statement timeout `quasar-dashboard.query.timeout` now also applies to
+  the value lists of filters (`GET /dataset/{id}/column/{column}/values`); they used to run without
+  a limit. **For hosts that wire the beans by hand:** the constructor of `DatasetService` takes the
+  `QueryExecutor` as a new fourth argument.
 
 - Package scope renamed from `@acme` to `@jentsch`: install and import
   `@jentsch/quasar-dashboard` (ADR-025). Replace `@acme/quasar-dashboard` in imports, `style.css` and
@@ -46,6 +50,10 @@ All notable changes to `@jentsch/quasar-dashboard` are documented here. The form
 
 - `ControlConfig.warningWhen`: non-blocking hint below a control. `date_format` warns when the
   format is coarser than the time grain (`dateFormatTooCoarse`).
+- `QdDashboardList` and `QdChartList` have a prop `readonly` for users who may not change anything:
+  no "New …" button, no edit, duplicate, publish and delete; opening a dashboard and the CSV export
+  of a chart stay, and the name of a chart is text instead of a link into the chart builder. The
+  prop hides controls only, the backend enforces the rights.
 - Optimistic locking: charts and dashboards carry a `version` that every write increments. A `PUT`
   (chart, dashboard, dashboard filters) may send the version it is based on; if someone else saved
   meanwhile, the server answers 409 instead of overwriting. The frontend sends the version and
@@ -71,9 +79,18 @@ All notable changes to `@jentsch/quasar-dashboard` are documented here. The form
   QueryDSL, and the frontend steps for an existing Quasar app.
 - Example host application `backend/examples/plain-spring-host`: the guide above as a tested project
   without Spring Boot (Spring Framework 7.0.8, Hibernate 7.4, QueryDSL 7.7, Jetty 12.1, Liquibase),
-  runnable with `./gradlew -p examples/plain-spring-host run`. 43 tests cover the servlet mapping, the
+  runnable with `./gradlew -p examples/plain-spring-host run`. 58 tests cover the servlet mapping, the
   Liquibase schema, the rights of readers and editors, the QueryDSL export (soft deletes, cache) and
   the error format, with H2 and with an embedded PostgreSQL as reporting database; built in CI.
+- Frontend for that example (`backend/examples/plain-spring-host/frontend`): a Quasar app that
+  stands for an existing application with the dashboard built in (session login with cookie and
+  CSRF header, routes and menu by role, a reports page for readers, charts embedded in an existing
+  page). The backend example got the matching session login (`/api/session`), serves the built
+  frontend and tests a restart on PostgreSQL and on H2. 25 unit tests (Vitest) and 35 browser tests
+  (Playwright, `pnpm test:e2e:host`) run frontend and backend together without mocks; nightly in CI.
+  Its class `LowerCaseH2Database` lets Liquibase work on an H2 database with `DATABASE_TO_LOWER`
+  across restarts (Liquibase assumes upper case names there and fails with "Table
+  databasechangelog already exists").
 - Backend handbook chapter 12 "Am Backend entwickeln": setup, Gradle build, demo app, dev proxy,
   debugging, PostgreSQL, sample data and oracle fixtures, change checklists, troubleshooting.
 - Backend handbook chapters 13 "Implementierungsdetails" (wiring, compiler internals, value mapping,

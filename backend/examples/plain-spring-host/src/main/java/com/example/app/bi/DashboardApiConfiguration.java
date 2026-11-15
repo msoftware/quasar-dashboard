@@ -157,8 +157,8 @@ public class DashboardApiConfiguration implements WebMvcConfigurer {
 
     @Bean
     DatasetService quasarDashboardDatasetService(DatasetRepository datasets, AnalyticsDataSourceProvider dataSources, SqlDialects dialects,
-            JsonMapper mapper) {
-        return new DatasetService(datasets, dataSources, dialects, mapper, Clock.systemUTC());
+            QueryExecutor executor, JsonMapper mapper) {
+        return new DatasetService(datasets, dataSources, dialects, executor, mapper, Clock.systemUTC());
     }
 
     @Bean

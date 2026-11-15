@@ -261,8 +261,10 @@ Referenz verhält sich genauso.
 - `result_type: "query"` führt nichts aus und liefert nur `query` (das angezeigte SQL).
 - Sonst: ein `JdbcTemplate` auf der `DataSource` mit `setQueryTimeout` (aus `query.timeout`, auf
   ganze Sekunden aufgerundet, `0` = keins), darum `JdbcClient.create(template)`; beide pro Aufruf neu
-  und leichtgewichtig. Die Abfrage läuft mit einem `RowCallbackHandler`, der jede Zeile über die
-  `Output`-Liste in eine `LinkedHashMap` überträgt.
+  und leichtgewichtig. Diesen Client liefert `QueryExecutor.client(dataSource)`; auch die Wertelisten
+  (13.12) nutzen ihn, damit jede Anweisung auf den Analysedaten dasselbe Zeitlimit hat. Die Abfrage
+  läuft mit einem `RowCallbackHandler`, der jede Zeile über die `Output`-Liste in eine
+  `LinkedHashMap` überträgt.
 - Bei `samples` folgt ein zweites Statement `SELECT COUNT(*) …` mit denselben Bedingungen, damit
   `rowcount` die Gesamtzahl der Rohzeilen nennt, nicht nur die gelieferten 100 oder `row_limit`.
 - Mit `DEBUG` für `QueryExecutor` wird das SQL vor der Ausführung geloggt.
@@ -509,6 +511,10 @@ vollen 5, 15 oder 30 Minuten.
   `LOWER(CAST(col AS VARCHAR)) LIKE '%…%' ESCAPE '\'`.
 - `count` zählt die passenden Werte **vor** dem Limit in einer Unterabfrage (`qd_values`).
 - `limit` 1…10 000, Standard 1000.
+- Beide Anweisungen laufen über `QueryExecutor.client(dataSource)` und damit unter `query.timeout`.
+  `DatasetService` bekommt den `QueryExecutor` dafür im Konstruktor. Vorher liefen Wertelisten ohne
+  Zeitlimit; eine Werteliste auf einer großen Tabelle ohne Index konnte beliebig lange laufen
+  (Test `columnValuesRunWithTheTimeLimitOfTheExecutor`, der das Zeitlimit an beiden Anweisungen prüft).
 
 ## 13.13 Zustand und Nebenläufigkeit
 

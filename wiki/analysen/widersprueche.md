@@ -9,7 +9,10 @@ quellen:
   - docs/developer-guide/11-backend-anbindung.md
   - docs/developer-guide/referenz/rest-api.md
   - packages/dashboard/vite.config.ts
-aktualisiert: 2026-10-21
+  - README.md
+  - docs/manueller-testplan.md
+  - package.json
+aktualisiert: 2026-11-15
 tags: [pflege, widersprueche]
 ---
 
@@ -24,6 +27,32 @@ Einträge wandern nach unten.
 _Keine._
 
 ## Erledigt
+
+### W-08 README: `pnpm test` lief über mehr Pakete als beschrieben
+
+| Quelle                                  | Aussage                                                                                                     |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| [README.md, „Scripts“](../../README.md) | (vor der Korrektur) `pnpm test`: „Unit tests (mock backend, library) and browser component tests (library)“ |
+| [package.json](../../package.json)      | `pnpm -r test`, also jedes Workspace-Paket mit einem Skript `test`                                          |
+
+**Befund:** Seit das Frontend von
+[plain-spring-host](../entitaeten/plain-spring-host.md) zum Workspace gehört (2026-11-15), führt
+`pnpm test` auch dessen 25 Unit-Tests aus. Die Zeile der README war unvollständig, nicht falsch.
+
+**Aufgelöst:** am 2026-11-15 auf Wunsch des Menschen korrigiert; die Zeile nennt jetzt auch das
+Frontend des Beispiels.
+
+### W-07 README: Anzahl der Fälle im manuellen Testplan
+
+| Quelle                                                                     | Aussage                                                     |
+| -------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| [README.md, „Further documents“](../../README.md)                          | (vor der Korrektur) manueller Testplan mit „433 test cases“ |
+| [manueller-testplan.md, Tabelle am Ende](../../docs/manueller-testplan.md) | Summe **443**                                               |
+
+**Befund:** Der Testplan selbst gilt; die README nannte eine andere Zahl. Geringe Bedeutung.
+Gefunden beim Abgleich am 2026-11-15.
+
+**Aufgelöst:** am 2026-11-15 auf Wunsch des Menschen korrigiert; die README nennt 443.
 
 ### W-06 „Eigenen Typ erstellen“: Typliste und Namensregel
 

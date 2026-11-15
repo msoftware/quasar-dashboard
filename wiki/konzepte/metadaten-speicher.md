@@ -5,7 +5,9 @@ quellen:
   - docs/backend-handbuch/01-ueberblick.md (1.6)
   - backend/quasar-dashboard-backend/src/main/resources/de/jentsch/quasardashboard/metadata/schema.sql
   - backend/quasar-dashboard-backend/src/main/java/de/jentsch/quasardashboard/metadata
-aktualisiert: 2026-10-21
+  - docs/integration-bestehende-anwendung.md (5)
+  - backend/examples/plain-spring-host/src/main/resources/db/bi/changelog.xml
+aktualisiert: 2026-11-15
 tags: [backend, datenbank, metadaten]
 ---
 
@@ -39,6 +41,13 @@ liegen getrennt davon, siehe [Spring-Boot-Backend](../entitaeten/spring-boot-bac
 - `qd_chart` und `qd_dashboard` haben eine Spalte `version` für das optimistische Sperren (BE-23).
   Ältere Datenbanken bekommen sie über `ALTER TABLE … ADD COLUMN IF NOT EXISTS` am Ende von
   `schema.sql` (geprüft von `SchemaUpgradeTest`); Hosts mit Flyway brauchen eine eigene Migration.
+- Hosts mit Liquibase nehmen eine **Kopie** von `schema.sql` als Changeset auf, keinen Verweis ins
+  JAR: Sonst änderte eine neue Version der Bibliothek die Prüfsumme eines ausgeführten Changesets.
+  Schemaänderungen neuer Versionen kommen als weiteres Changeset hinzu
+  ([Anleitung, 5](../../docs/integration-bestehende-anwendung.md),
+  [changelog.xml](../../backend/examples/plain-spring-host/src/main/resources/db/bi/changelog.xml)).
+  Auf H2 mit `DATABASE_TO_LOWER` braucht Liquibase dafür eine kleine Ergänzung
+  ([Bekannte Probleme, P-06](../analysen/bekannte-probleme.md)).
 
 ## `MetadataStore` und Repositories
 

@@ -335,18 +335,18 @@ ORDER BY 1 ASC NULLS LAST, 2 ASC NULLS LAST                                     
 
 ## 6.13 Sicherheit der SQL-Erzeugung
 
-| Angriffsfläche             | Schutz                                                                                           |
-| -------------------------- | ------------------------------------------------------------------------------------------------ |
-| Spalten- und Tabellennamen | Nur Namen aus den Metadaten, vorher gegen das Dataset geprüft; gequotet mit verdoppelten `"`     |
-| Filterwerte, Zeitgrenzen   | Immer gebundene Parameter                                                                        |
-| `LIKE`-Muster              | Parameter; der Escape-Charakter wird maskiert, Suchtexte (`search`, `ct`) maskieren auch `%`/`_` |
-| Aggregate                  | Whitelist (`COUNT` … `MAX`), `expressionType` nur `SIMPLE`                                       |
-| Gespeicherte Metriken      | SQL aus der Registrierung der Anwendung, nie aus dem Request                                     |
-| Datenmenge                 | `row_limit` ≤ 50 000 (auch ohne Angabe), höchstens 100 Abfragen je Request                       |
-| Laufzeit                   | `query.timeout` je Anweisung (`Statement.setQueryTimeout`), danach 504 `BACKEND_TIMEOUT_ERROR`   |
-| Fehlermeldungen            | Datenbankmeldungen nur im Log, die Antwort nennt eine Referenz (`expose-database-errors`)        |
-| CSV-Export                 | Textzellen mit `=`, `+`, `-`, `@`, Tab, CR am Anfang bekommen ein `'` (Formel-Injektion)         |
-| Angezeigtes SQL            | Nur Text für die Oberfläche, wird nie ausgeführt                                                 |
+| Angriffsfläche             | Schutz                                                                                                               |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Spalten- und Tabellennamen | Nur Namen aus den Metadaten, vorher gegen das Dataset geprüft; gequotet mit verdoppelten `"`                         |
+| Filterwerte, Zeitgrenzen   | Immer gebundene Parameter                                                                                            |
+| `LIKE`-Muster              | Parameter; der Escape-Charakter wird maskiert, Suchtexte (`search`, `ct`) maskieren auch `%`/`_`                     |
+| Aggregate                  | Whitelist (`COUNT` … `MAX`), `expressionType` nur `SIMPLE`                                                           |
+| Gespeicherte Metriken      | SQL aus der Registrierung der Anwendung, nie aus dem Request                                                         |
+| Datenmenge                 | `row_limit` ≤ 50 000 (auch ohne Angabe), höchstens 100 Abfragen je Request                                           |
+| Laufzeit                   | `query.timeout` je Anweisung (`Statement.setQueryTimeout`, auch für Wertelisten), danach 504 `BACKEND_TIMEOUT_ERROR` |
+| Fehlermeldungen            | Datenbankmeldungen nur im Log, die Antwort nennt eine Referenz (`expose-database-errors`)                            |
+| CSV-Export                 | Textzellen mit `=`, `+`, `-`, `@`, Tab, CR am Anfang bekommen ein `'` (Formel-Injektion)                             |
+| Angezeigtes SQL            | Nur Text für die Oberfläche, wird nie ausgeführt                                                                     |
 
 Die verbleibende Verantwortung der Anwendung: Metrik-Ausdrücke reviewen und den Analysezugriff mit
 einem lesenden Datenbankbenutzer auf freigegebene Tabellen beschränken

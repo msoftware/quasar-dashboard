@@ -45,6 +45,7 @@
       </div>
       <div class="col-12 col-md-2 text-right">
         <q-btn
+          v-if="!readonly"
           unelevated
           no-caps
           color="primary"
@@ -77,7 +78,7 @@
       v-else-if="!store.loading && store.list.length === 0 && !store.error"
       icon="insert_chart"
       :title="t('qd.explore.list.empty')"
-      :action-label="t('qd.explore.list.createFirst')"
+      :action-label="readonly ? undefined : t('qd.explore.list.createFirst')"
       @action="emit('create')"
     />
     <q-table
@@ -101,7 +102,11 @@
     >
       <template #body-cell-slice_name="scope">
         <q-td :props="scope">
+          <span v-if="readonly" class="text-weight-medium" data-testid="qd-chart-name">
+            {{ scope.row.slice_name }}
+          </span>
           <a
+            v-else
             href="#"
             class="qd-link text-weight-medium"
             data-testid="qd-chart-link"
@@ -123,6 +128,7 @@
       <template #body-cell-actions="scope">
         <q-td :props="scope" auto-width>
           <q-btn
+            v-if="!readonly"
             flat
             round
             dense
@@ -134,6 +140,7 @@
             <q-tooltip>{{ t('qd.common.edit') }}</q-tooltip>
           </q-btn>
           <q-btn
+            v-if="!readonly"
             flat
             round
             dense
@@ -156,6 +163,7 @@
             <q-tooltip>{{ t('qd.common.exportCsv') }}</q-tooltip>
           </q-btn>
           <q-btn
+            v-if="!readonly"
             flat
             round
             dense
@@ -204,7 +212,18 @@ interface Pagination {
   descending?: boolean
 }
 
-const props = withDefaults(defineProps<{ pageSize?: number }>(), { pageSize: 25 })
+const props = withDefaults(
+  defineProps<{
+    pageSize?: number
+    /**
+     * For users who may not change charts: no "New chart", no edit, duplicate and delete, and the
+     * name is plain text instead of a link (CSV export and the slot `row-actions` stay). Hides the
+     * controls only; the backend enforces the rights.
+     */
+    readonly?: boolean
+  }>(),
+  { pageSize: 25, readonly: false },
+)
 defineSlots<{
   /** Own buttons per row (after the built-in actions). */
   'row-actions'?: (props: { chart: Chart }) => unknown

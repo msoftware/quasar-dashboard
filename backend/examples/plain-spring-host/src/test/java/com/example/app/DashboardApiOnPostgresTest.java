@@ -2,7 +2,6 @@ package com.example.app;
 
 import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
 import java.io.IOException;
-import java.util.Map;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
 
@@ -17,10 +16,7 @@ public class DashboardApiOnPostgresTest extends AbstractDashboardApiTest {
     @BeforeClass
     public static void start() throws Exception {
         postgres = EmbeddedPostgres.builder().start();
-        startHost(Map.of(
-                "bi.datasource.url", postgres.getJdbcUrl("postgres", "postgres"),
-                "bi.datasource.username", "postgres",
-                "bi.datasource.password", ""));
+        startHost(ReportingDatabases.of(postgres));
     }
 
     @AfterClass

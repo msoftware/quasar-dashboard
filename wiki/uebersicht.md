@@ -5,7 +5,9 @@ quellen:
   - docs/DECISIONS.md
   - docs/developer-guide/02-architektur.md
   - docs/backend-handbuch/01-ueberblick.md
-aktualisiert: 2026-10-22
+  - docs/integration-bestehende-anwendung.md
+  - backend/examples/plain-spring-host/README.md
+aktualisiert: 2026-11-15
 tags: [uebersicht, synthese]
 ---
 
@@ -22,7 +24,7 @@ eine Superset-ähnliche REST-API, für die es zwei Implementierungen gibt.
 
 ```mermaid
 flowchart LR
-  host[Host-App<br/>z. B. Demo-App] --> lib[Dashboard-Bibliothek]
+  host[Host-App<br/>Demo-App, plain-spring-host] --> lib[Dashboard-Bibliothek]
   lib -->|REST /api/v1| api{{REST-Vertrag}}
   api --> mock[Mock-Backend<br/>TypeScript, im Browser]
   api --> java[Spring-Boot-Backend<br/>Java, SQL]
@@ -41,8 +43,12 @@ flowchart LR
 3. **Determinismus überall.** Festes „jetzt“ (2026-06-30), Seed 42, UTC, abschaltbare Animationen:
    Demo, Tests und beide Backends rechnen gleich ([Determinismus](konzepte/determinismus.md)).
 4. **Bibliotheken statt Anwendungen.** Frontend wie Backend sind einbettbar; die Host-App behält
-   Router, Pinia, i18n, Sicherheit und Datenbank. Die [Demo-App](entitaeten/demo-app.md) und der
-   [Reporting-Service](entitaeten/reporting-service.md) zeigen die Einbindung.
+   Router, Pinia, i18n, Sicherheit und Datenbank. Drei Hosts zeigen die Einbindung: die
+   [Demo-App](entitaeten/demo-app.md) (Frontend), der
+   [Reporting-Service](entitaeten/reporting-service.md) (Backend mit Spring Boot) und
+   [plain-spring-host](entitaeten/plain-spring-host.md) (Backend ohne Spring Boot samt Frontend mit
+   Anmeldung und Rollen). Wie das ohne Spring Boot und mit einer Datenbank geht, die die Bibliothek
+   nicht unterstützt, erklärt [Einbettung ohne Spring Boot](konzepte/einbettung-ohne-spring-boot.md).
 5. **Strenge Grenzen.** [Abhängigkeitsregeln](konzepte/abhaengigkeitsregeln.md) per ESLint, gekapselte
    Fremdbibliotheken, `-Werror` im Java-Build, hohe Testabdeckung, CI bei jedem Push. Zur Laufzeit
    begrenzen Zeilenlimit, Abfragezahl und Timeout jeden Request, und `version` verhindert, dass
@@ -56,7 +62,12 @@ flowchart LR
 - [Widersprüche](analysen/widersprueche.md) und [Bekannte Probleme](analysen/bekannte-probleme.md):
   derzeit nichts offen. Die erledigten Einträge erklären, warum Cache, Slug-Prüfung,
   `JsonMapper`-Ersatz, Serien-Rang und Kaskaden-Filter so gebaut sind und wo die Doku nachgebessert
-  wurde.
+  wurde. Der Bau des Hosts ohne Spring Boot brachte drei weitere: das Zeitlimit für die Wertelisten
+  der Filter (P-07), `readonly` für die Listen (P-08) und Liquibase auf H2 mit `DATABASE_TO_LOWER`
+  (P-06).
+- Die Bibliothek unterstützt nur PostgreSQL und H2. Für Anwendungen auf Oracle, Informix oder SQL
+  Server ist der geprüfte Weg eine eigene Reporting-Datenbank; der direkte Weg ist nicht untersucht
+  ([Einbettung ohne Spring Boot](konzepte/einbettung-ohne-spring-boot.md)).
 - Noch nicht eingelesen: Benutzerhandbuch, die meisten Kapitel des Entwickler- und
   Backend-Handbuchs, `CHANGELOG.md`, `IMPLEMENTATION_REPORT.md`, die README des Reporting-Service.
   Vorschläge für die nächsten Ingests stehen im [Log](log.md).

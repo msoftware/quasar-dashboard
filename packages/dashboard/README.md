@@ -77,10 +77,10 @@ about routes.
 | ------------------ | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
 | `QdDatasetBrowser` | `pageSize?`                                                                                      | `select(id)`, `create-chart(id)`                                            |
 | `QdDatasetPreview` | `datasetId`                                                                                      | `create-chart(id)`                                                          |
-| `QdChartList`      | `pageSize?`                                                                                      | `edit(id)`, `create()`, `duplicated(chart)`, `deleted(id)`                  |
+| `QdChartList`      | `pageSize?`, `readonly?`                                                                         | `edit(id)`, `create()`, `duplicated(chart)`, `deleted(id)`                  |
 | `QdChartBuilder`   | `chartId?`, `datasetId?`, `vizType?`                                                             | `saved(chart)`, `leave-request()`                                           |
 | `QdChartRenderer`  | `chartId?` (self-loading) or `params` + `results` (controlled), `extra?`, `title?`, `showTitle?` | `retry()`                                                                   |
-| `QdDashboardList`  | `pageSize?`                                                                                      | `open(ref)`, `edit(ref)`, `created(dashboard)`                              |
+| `QdDashboardList`  | `pageSize?`, `readonly?`                                                                         | `open(ref)`, `edit(ref)`, `created(dashboard)`                              |
 | `QdDashboard`      | `dashboardId?` or `slug?`, `edit?`, `editable?`, `syncUrl?`                                      | `open-chart(id)`, `loaded`, `saved`, `edit-change(bool)`, `leave-request()` |
 
 Example route component:

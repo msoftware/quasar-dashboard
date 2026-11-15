@@ -6,7 +6,9 @@ quellen:
   - docs/DECISIONS.md (ADR-012, ADR-021, ADR-024)
   - packages/dashboard/vite.config.ts
   - packages/dashboard/package.json
-aktualisiert: 2026-10-21
+  - packages/dashboard/src/api/http-client.ts
+  - docs/integration-bestehende-anwendung.md (10)
+aktualisiert: 2026-11-15
 tags: [frontend, bibliothek, paket]
 ---
 
@@ -35,6 +37,29 @@ Quelle: [Entwicklerhandbuch, Kap. 2](../../docs/developer-guide/02-architektur.m
 `app.use(createQuasarDashboard(options))` stellt API-Client und Optionen per `provide` bereit, nutzt
 Pinia und vue-i18n der Host-App und registriert ECharts sowie die eingebauten Viz-Typen. Die
 Komponenten sind router-unabhängig und melden Navigation über Events.
+
+### In einer vorhandenen App
+
+Was beim Einbau in eine App zu beachten ist, die es schon gibt
+([Anleitung, 10](../../docs/integration-bestehende-anwendung.md)):
+
+- **Anmeldung über die Option `fetch`.** Der Client sendet `credentials: 'omit'`
+  ([http-client.ts](../../packages/dashboard/src/api/http-client.ts)) und ruft `fetch` direkt auf.
+  Cookies, CSRF-Header oder Token kommen deshalb nur über ein eigenes `fetch` mit;
+  axios-Interceptoren der App greifen nicht. Die Antwort muss unverändert zurückgehen.
+- **Voraussetzungen:** die Quasar-Plugins `Notify`, `Dialog`, `Loading`, `Dark`, Material Icons,
+  vue-i18n im Composition-Modus, genau eine ECharts-Version im Bundle.
+- **Rollen:** `QdDashboard` hat `:editable`, die Listen `QdDashboardList` und `QdChartList` haben
+  seit 2026-11-15 `readonly`: Dann fehlt alles, was anlegt, ändert oder löscht; Öffnen und der
+  CSV-Export bleiben ([Bekannte Probleme, P-08](../analysen/bekannte-probleme.md)). Beide blenden
+  nur Bedienelemente aus, die Rechte setzt das Backend durch.
+- **Charts ohne gespeicherten Chart:** `QdChartRenderer` mit `:params` aus
+  `getVizPlugin(type).defaults()`. Ein Filter in `extra` auf eine Spalte, die das Dataset nicht hat,
+  wird stillschweigend ignoriert (`rejected_filters`).
+
+Ein vollständiges Beispiel mit Browser-Tests ist das Frontend von
+[plain-spring-host](plain-spring-host.md); die Zusammenhänge erklärt
+[Einbettung ohne Spring Boot](../konzepte/einbettung-ohne-spring-boot.md).
 
 ## Öffentliche API
 
@@ -67,3 +92,4 @@ Texte. Siehe [Abhängigkeitsregeln](../konzepte/abhaengigkeitsregeln.md).
 - [Dashboard-Layout](../konzepte/dashboard-layout.md)
 - [REST-Vertrag](../konzepte/rest-vertrag.md)
 - [Mock-Backend](mock-backend.md)
+- [Demo-App](demo-app.md) und [plain-spring-host](plain-spring-host.md) als Hosts

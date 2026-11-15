@@ -130,13 +130,14 @@ Liste aller gespeicherten Charts mit Suche, Filtern und Aktionen.
 
 ### Props und Events
 
-| Name         | Art   | Typ           | Beschreibung                                   |
-| ------------ | ----- | ------------- | ---------------------------------------------- |
-| `pageSize`   | Prop  | `number` (25) | Zeilen pro Seite                               |
-| `edit`       | Event | `Id`          | Name oder Bearbeiten-Aktion angeklickt         |
-| `create`     | Event | –             | „Neuer Chart“ bzw. Primäraktion im Leerzustand |
-| `duplicated` | Event | `Chart`       | Kopie wurde angelegt („<Name> (2)“)            |
-| `deleted`    | Event | `Id`          | Chart wurde nach Bestätigung gelöscht          |
+| Name         | Art   | Typ                 | Beschreibung                                             |
+| ------------ | ----- | ------------------- | -------------------------------------------------------- |
+| `pageSize`   | Prop  | `number` (25)       | Zeilen pro Seite                                         |
+| `readonly`   | Prop  | `boolean` (`false`) | Nur-Lese-Modus für Nutzer ohne Schreibrecht, siehe unten |
+| `edit`       | Event | `Id`                | Name oder Bearbeiten-Aktion angeklickt                   |
+| `create`     | Event | –                   | „Neuer Chart“ bzw. Primäraktion im Leerzustand           |
+| `duplicated` | Event | `Chart`             | Kopie wurde angelegt („<Name> (2)“)                      |
+| `deleted`    | Event | `Id`                | Chart wurde nach Bestätigung gelöscht                    |
 
 ### Slots
 
@@ -170,9 +171,14 @@ registrierten Namen, unbekannte Typen mit ihrem rohen `viz_type`.
     auch aus Dashboards.
 - Fehler zeigt die Liste als Banner mit Retry an. Bei leerer Liste erscheint ein Leerzustand mit „Ersten
   Chart erstellen“.
+- **Nur-Lese-Modus (`readonly`):** für Nutzer, die Charts nicht ändern dürfen. Es fehlen „Neuer
+  Chart“, Bearbeiten, Duplizieren und Löschen, und der Name ist Text statt Link (`qd-chart-name`);
+  die Events `edit`, `create`, `duplicated` und `deleted` treten dann nicht auf. Suche, Filter,
+  Sortierung, der CSV-Export und der Slot `row-actions` bleiben, etwa für eine eigene Aktion
+  „Ansehen“. Die Prop blendet nur Bedienelemente aus: Die Rechte setzt das Backend durch.
 
 ### `data-testid`
 
 `qd-chart-list`, `qd-chart-search`, `qd-chart-viz-filter`, `qd-chart-dataset-filter`,
-`qd-chart-new`, `qd-chart-table`, `qd-chart-link`, `qd-chart-edit`, `qd-chart-duplicate`,
+`qd-chart-new`, `qd-chart-table`, `qd-chart-link`, `qd-chart-name` (im Nur-Lese-Modus), `qd-chart-edit`, `qd-chart-duplicate`,
 `qd-chart-csv`, `qd-chart-delete`, `qd-list-error`, `qd-empty-state`.

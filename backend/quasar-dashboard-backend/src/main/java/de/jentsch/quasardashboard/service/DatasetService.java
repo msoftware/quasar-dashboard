@@ -32,14 +32,19 @@ public class DatasetService {
     private final DatasetRepository datasets;
     private final AnalyticsDataSourceProvider dataSources;
     private final SqlDialects dialects;
+    private final QueryExecutor executor;
     private final JsonMapper mapper;
     private final Clock clock;
 
-    public DatasetService(DatasetRepository datasets, AnalyticsDataSourceProvider dataSources, SqlDialects dialects, JsonMapper mapper,
-            Clock clock) {
+    /**
+     * @param executor its time limit per statement also applies to the column values
+     */
+    public DatasetService(DatasetRepository datasets, AnalyticsDataSourceProvider dataSources, SqlDialects dialects, QueryExecutor executor,
+            JsonMapper mapper, Clock clock) {
         this.datasets = datasets;
         this.dataSources = dataSources;
         this.dialects = dialects;
+        this.executor = executor;
         this.mapper = mapper;
         this.clock = clock;
     }
@@ -54,7 +59,8 @@ public class DatasetService {
 
     /**
      * {@code GET /dataset/{id}/column/{col}/values}: distinct values without {@code NULL},
-     * ascending; {@code count} is the number of matching values before the limit.
+     * ascending; {@code count} is the number of matching values before the limit. Both statements
+     * run with the time limit of the {@link QueryExecutor}.
      */
     public Responses.ColumnValues columnValues(long id, String column, String search, String limitRaw, String filtersRaw) {
         Dataset dataset = get(id);
@@ -85,7 +91,8 @@ public class DatasetService {
         DataSource dataSource = dataSources.dataSource(dataset.database());
         QueryCompiler.ColumnValuesSql sql = QueryCompiler.columnValues(dataset, column, filters,
                 search == null ? null : search.trim(), limit, dialects.forDataSource(dataSource), clock.instant());
-        JdbcClient jdbc = JdbcClient.create(dataSource);
+        // same time limit as chart data queries: a value list on a large table is cancelled as well
+        JdbcClient jdbc = executor.client(dataSource);
         List<Object> values = new ArrayList<>();
         jdbc.sql(sql.values().text()).params(sql.values().params())
                 .query((RowCallbackHandler) rs -> values.add(QueryExecutor.readValue(rs, 1, sql.typeGeneric())));

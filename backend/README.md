@@ -94,11 +94,14 @@ dialect and integration tests. It is a separate Gradle build that includes this 
 [`examples/plain-spring-host`](examples/plain-spring-host/README.md) embeds the library into an
 application **without Spring Boot**: plain Spring Framework 7 with JPA, QueryDSL and embedded Jetty.
 The library's beans are wired by hand in an own `DispatcherServlet`, the reporting database is managed
-by Liquibase and filled by a QueryDSL export. Its tests run on H2 and on an embedded PostgreSQL:
+by Liquibase and filled by a QueryDSL export. Its tests run on H2 and on an embedded PostgreSQL. The
+example also has a Quasar frontend (`frontend/`) with the dashboard built into an existing app:
+session login, roles, embedded charts, and browser tests of frontend and backend together.
 
 ```bash
 ./gradlew -p examples/plain-spring-host build
-./gradlew -p examples/plain-spring-host run        # http://localhost:8080/api/bi/v1, users viewer/editor
+./gradlew -p examples/plain-spring-host run        # http://localhost:8080, users viewer/editor/clerk
+pnpm test:e2e:host                                 # repository root: 35 browser tests
 ```
 
 ### Properties

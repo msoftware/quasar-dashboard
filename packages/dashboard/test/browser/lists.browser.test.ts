@@ -160,3 +160,85 @@ describe('QdDashboardList (FR-DB-1)', () => {
     await userEvent.keyboard('{Escape}')
   })
 })
+
+const count = (testid: string) => document.querySelectorAll(`[data-testid="${testid}"]`).length
+
+describe('read-only lists (prop readonly)', () => {
+  test('QdChartList offers nothing that changes a chart', async ({ db }) => {
+    const onEdit = vi.fn()
+    const onCreate = vi.fn()
+    await render(sized(QdChartList, 1100, 760), { props: { readonly: true, onEdit, onCreate } })
+    await expect.poll(rowCount).toBe(10)
+
+    for (const id of ['qd-chart-new', 'qd-chart-edit', 'qd-chart-duplicate', 'qd-chart-delete'])
+      expect(count(id), id).toBe(0)
+    // the name is text, not a link into the chart builder
+    expect(count('qd-chart-link')).toBe(0)
+    expect(count('qd-chart-name')).toBe(10)
+    await page.getByTestId('qd-chart-name').first().click()
+    expect(onEdit).not.toHaveBeenCalled()
+    expect(onCreate).not.toHaveBeenCalled()
+    // reading stays: search, filters and the CSV export
+    expect(count('qd-chart-csv')).toBe(10)
+    await page.getByTestId('qd-chart-search').fill('revenue')
+    await expect.poll(rowCount).toBeLessThan(10)
+    expect(db.charts.size).toBe(10)
+  })
+
+  test('QdDashboardList only opens dashboards, as cards and as table', async ({ db }) => {
+    const onOpen = vi.fn()
+    const onEdit = vi.fn()
+    await render(sized(QdDashboardList, 1100, 700), { props: { readonly: true, onOpen, onEdit } })
+    await page.getByTestId('qd-dashboard-view-cards').click()
+    await expect.element(page.getByTestId('qd-dashboard-card-1')).toBeVisible()
+
+    const changing = [
+      'qd-dashboard-new',
+      'qd-dashboard-edit-action',
+      'qd-dashboard-duplicate',
+      'qd-dashboard-toggle-published',
+      'qd-dashboard-delete',
+    ]
+    for (const id of changing) expect(count(id), id).toBe(0)
+    expect(count('qd-dashboard-open')).toBe(3)
+    await page.getByTestId('qd-dashboard-card-2').getByTestId('qd-dashboard-open').click()
+    expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ id: 2 }))
+    await page.getByTestId('qd-dashboard-card-1').getByTestId('qd-dashboard-link').click()
+    expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ id: 1 }))
+
+    await page.getByTestId('qd-dashboard-view-list').click()
+    await expect.element(page.getByTestId('qd-dashboard-table')).toBeVisible()
+    for (const id of changing) expect(count(id), id).toBe(0)
+    expect(count('qd-dashboard-open')).toBe(3)
+
+    expect(onEdit).not.toHaveBeenCalled()
+    expect(db.dashboards.size).toBe(3)
+    expect(db.dashboards.get(3)!.published).toBe(false)
+    await page.getByTestId('qd-dashboard-view-cards').click()
+  })
+
+  test('empty read-only lists do not offer to create something', async ({ db }) => {
+    db.charts.clear()
+    const charts = await render(sized(QdChartList, 1100, 500), { props: { readonly: true } })
+    await expect.element(page.getByTestId('qd-empty-state')).toBeVisible()
+    expect(count('qd-empty-state-action')).toBe(0)
+    charts.unmount()
+
+    db.dashboards.clear()
+    await render(sized(QdDashboardList, 1100, 500), { props: { readonly: true } })
+    await expect.element(page.getByTestId('qd-empty-state')).toBeVisible()
+    expect(count('qd-empty-state-action')).toBe(0)
+    expect(count('qd-create-dashboard')).toBe(0)
+  })
+
+  test('without readonly the empty lists offer the first chart and dashboard', async ({ db }) => {
+    db.charts.clear()
+    const charts = await render(sized(QdChartList, 1100, 500))
+    await expect.element(page.getByTestId('qd-empty-state-action')).toBeVisible()
+    charts.unmount()
+
+    db.dashboards.clear()
+    await render(sized(QdDashboardList, 1100, 500))
+    await expect.element(page.getByTestId('qd-empty-state-action')).toBeVisible()
+  })
+})

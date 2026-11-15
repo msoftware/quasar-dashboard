@@ -10,7 +10,8 @@ quellen:
   - packages/mock-backend/src/handlers/util.ts
   - backend/quasar-dashboard-backend/src/main/java/de/jentsch/quasardashboard/web/ApiExceptionHandler.java
   - backend/quasar-dashboard-backend/src/test/java/de/jentsch/quasardashboard/ListApiTest.java
-aktualisiert: 2026-10-21
+  - docs/integration-bestehende-anwendung.md (10.3)
+aktualisiert: 2026-11-15
 tags: [rest, vertrag, api]
 ---
 
@@ -27,7 +28,9 @@ Die Abfragesemantik von `POST /chart/data` steht auf der Seite [Query-Engine](qu
 
 - Basis-URL `{baseUrl}{apiPrefix}`, Standard `/api/v1`; JSON als `application/json; charset=utf-8`.
 - Keine Cookies, kein CSRF: der Client sendet mit `credentials: 'omit'`, Anmeldung läuft über Header
-  (z. B. `Authorization`). Bei anderem Origin muss CORS diese Header erlauben.
+  (z. B. `Authorization`). Bei anderem Origin muss CORS diese Header erlauben. Das ist der Standard
+  des Clients: Ein Host mit Session-Cookie ersetzt ihn über die Option `fetch`
+  ([Einbettung ohne Spring Boot](einbettung-ohne-spring-boot.md#anmeldung-im-frontend)).
 - `params`, `position_json`, `json_metadata` und `query_context` sind **JSON-Objekte**, keine
   Strings (Superset nutzt Strings).
 - Einzelobjekt: `{"id": 1, "result": {…}}`. POST und PUT liefern das **vollständige** Objekt zurück.

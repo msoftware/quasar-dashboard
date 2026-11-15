@@ -7,7 +7,14 @@ quellen:
   - backend/quasar-dashboard-backend/src/main/java/de/jentsch/quasardashboard/service/DashboardService.java
   - packages/mock-backend/src/engine/aggregate.ts
   - packages/mock-backend/src/engine/filters.ts
-aktualisiert: 2026-10-21
+  - docs/integration-bestehende-anwendung.md (10.4, 11, 12, 14)
+  - backend/quasar-dashboard-backend/src/main/java/de/jentsch/quasardashboard/service/DatasetService.java
+  - packages/dashboard/src/components/dashboard/QdDashboardList.vue
+  - packages/dashboard/src/components/explore/QdChartList.vue
+  - backend/examples/plain-spring-host/src/main/java/com/example/app/bi/LowerCaseH2Database.java
+  - backend/examples/plain-spring-host/src/test/java/com/example/app/RestartOnH2Test.java
+  - backend/quasar-dashboard-backend/src/main/java/de/jentsch/quasardashboard/query/QueryExecutor.java
+aktualisiert: 2026-11-15
 tags: [pflege, fehler, backend]
 ---
 
@@ -21,6 +28,87 @@ bleiben als Wissen stehen: Sie erklären, warum der Code so aussieht, wie er aus
 _Keine._
 
 ## Erledigt
+
+### P-06 Liquibase scheiterte auf einer wiederverwendeten H2-Datenbank mit `DATABASE_TO_LOWER`
+
+- **Wo:** Hosts, die die `qd_*`-Tabellen mit Liquibase verwalten und H2 mit
+  `DATABASE_TO_LOWER=TRUE` nutzen, etwa
+  [plain-spring-host](../entitaeten/plain-spring-host.md) (Liquibase 4.31.1, H2 2.3.232).
+- **Was:** Beim zweiten Start auf derselben H2-Datenbank scheiterte Liquibase mit
+  `Table "databasechangelog" already exists`. Aufgetreten am 2026-11-15, als zwei Testklassen im
+  selben Prozess dieselbe In-Memory-Datenbank nutzten (Gespräch).
+- **Ursache:** Liquibases Klasse `H2Database` setzt fest voraus, dass H2 Namen ohne
+  Anführungszeichen groß speichert (`unquotedObjectsAreUppercased = true` im Konstruktor), und
+  schreibt auch Schema- und Katalognamen groß. Mit `DATABASE_TO_LOWER`, das die Bibliothek auf H2
+  verlangt, stehen die Namen klein in der Datenbank. Liquibase sucht `PUBLIC.DATABASECHANGELOG`,
+  findet `public.databasechangelog` nicht und will die Tabelle neu anlegen. Die Einstellungen
+  `CASE_INSENSITIVE_IDENTIFIERS=TRUE` und `MODE=PostgreSQL` an der JDBC-URL ändern daran nichts
+  (ausprobiert am 2026-11-15).
+- **Behoben am 2026-11-15** im Beispiel, nicht in der Bibliothek, die Liquibase nicht kennt:
+  [LowerCaseH2Database](../../backend/examples/plain-spring-host/src/main/java/com/example/app/bi/LowerCaseH2Database.java)
+  erbt von `H2Database` und fragt den JDBC-Treiber, wie die Datenbank Namen speichert
+  (`DatabaseMetaData.storesLowerCaseIdentifiers()`). Liquibase findet die Klasse über
+  `META-INF/services/liquibase.database.Database`.
+- **Stolperstein:** Liquibase nimmt je Datenbanktyp nur die Implementierung mit der höchsten
+  Priorität. Eine Klasse, die sich nur für URLs mit der Einstellung zuständig erklärt, verdrängt
+  `H2Database` trotzdem ganz; H2 gilt dann als nicht unterstützte Datenbank. Die Klasse übernimmt
+  deshalb jede H2-Verbindung und verhält sich ohne die Einstellung wie das Original.
+- **Tests:** `RestartOnH2Test` (Neustart auf derselben Datenbank, H2 ohne die Einstellung, Wahl der
+  Klasse). Ohne den Eintrag unter `META-INF/services` scheitert der Neustart-Test wieder.
+- Auf PostgreSQL trat der Fehler nie auf (`RestartOnPostgresTest`).
+
+### P-07 Zeitlimit `query.timeout` galt nicht für die Wertelisten der Filter
+
+- **Wo:** `DatasetService`, `GET /dataset/{id}/column/{column}/values`
+  ([Datei](../../backend/quasar-dashboard-backend/src/main/java/de/jentsch/quasardashboard/service/DatasetService.java)).
+- **Was:** Die Werteliste und ihre Zählung liefen über einen eigenen `JdbcClient`, nicht über den
+  `QueryExecutor`. `Statement.setQueryTimeout` aus `quasar-dashboard.query.timeout` wurde dort
+  nicht gesetzt. Die Handbücher beschrieben das Limit als „je SQL-Anweisung“ und nannten in der
+  Statustabelle 504 auch für diesen Endpunkt
+  ([Kap. 5.10](../../docs/backend-handbuch/05-rest-api.md)).
+- **Auswirkung:** gering bis mittel. Eine Werteliste auf einer großen Tabelle ohne Index konnte
+  beliebig lange laufen.
+- **Gefunden:** beim Schreiben der Integrationsanleitung (Gespräch, 2026-11-14).
+- **Behoben am 2026-11-15:** `QueryExecutor.client(dataSource)` liefert den `JdbcClient` mit
+  Zeitlimit; `execute` und `DatasetService.columnValues` nutzen ihn. `DatasetService` bekommt den
+  `QueryExecutor` als neues viertes Konstruktor-Argument. Hosts, die von Hand verdrahten, sehen das
+  als Compile-Fehler.
+- **Tests** in `QueryLimitsApiTest`: `columnValuesRunWithTheTimeLimitOfTheExecutor` zeichnet
+  `setQueryTimeout` an den beiden Anweisungen auf und scheitert mit dem alten Code (Gegenprobe am
+  2026-11-15). `cancelsColumnValuesThatExceedTheTimeout` prüft über HTTP 504
+  `BACKEND_TIMEOUT_ERROR`.
+- **Lehre aus der Gegenprobe:** Der HTTP-Test allein bestand auch mit dem alten Code. Auf H2 gilt
+  ein Zeitlimit, das irgendeine Anweisung gesetzt hat, für die ganze Verbindung weiter; eine
+  Werteliste auf einer Verbindung aus dem Pool, über die vorher eine Chart-Abfrage lief, wurde
+  deshalb schon immer abgebrochen. Auf H2 war die Lücke also teilweise verdeckt, auf PostgreSQL
+  (Limit je Anweisung) bestand sie voll. **Offen:** Das Verhalten von PostgreSQL ist hier aus dem
+  JDBC-Vertrag geschlossen, nicht eigens gemessen.
+- Ein `statement_timeout` an der Datenbankrolle bleibt als zweite Sicherung sinnvoll
+  ([Anleitung, 12](../../docs/integration-bestehende-anwendung.md)).
+
+### P-08 Listen der Bibliothek hatten keinen Leser-Modus
+
+- **Wo:** `QdDashboardList`, `QdChartList` (`packages/dashboard/src/components`).
+- **Was:** Beide Komponenten hatten nur die Eigenschaft `pageSize`. Die Schaltflächen zum Anlegen,
+  Bearbeiten, Duplizieren und Löschen ließen sich nicht ausblenden. `QdDashboard` hatte dagegen
+  schon `:editable`.
+- **Auswirkung:** gering. Ein Host mit Leser-Rolle konnte die Listen Lesern nicht anbieten; Klicks
+  endeten mit 403 vom Backend.
+- **Behoben am 2026-11-15:** Eigenschaft `readonly` an beiden Listen.
+
+  | Liste             | Entfällt mit `readonly`                                                       | Bleibt                                                     |
+  | ----------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------- |
+  | `QdDashboardList` | „Neues Dashboard“, Bearbeiten, Duplizieren, Veröffentlichen, Löschen          | Öffnen, Suche, Filter, Sortierung, Ansicht, Slot `actions` |
+  | `QdChartList`     | „Neuer Chart“, Bearbeiten, Duplizieren, Löschen; der Name ist Text statt Link | CSV-Export, Suche, Filter, Sortierung, Slot `row-actions`  |
+
+  Der Leerzustand bietet dann kein Anlegen an. Die Eigenschaft blendet nur Bedienelemente aus; die
+  Rechte setzt das Backend durch. Vier Browser-Tests in `lists.browser.test.ts` (Block „read-only
+  lists“); mit an zwei Stellen abgeschaltetem `readonly` scheitern zwei davon (Gegenprobe am
+  2026-11-15).
+
+- Das Beispiel [plain-spring-host](../entitaeten/plain-spring-host.md) behält für Leser seine eigene
+  Seite `ReportsPage.vue`, weil sie nur veröffentlichte Dashboards zeigt. `readonly` ist dort nicht
+  im Einsatz ([Anleitung, 10.4](../../docs/integration-bestehende-anwendung.md)).
 
 ### P-05 Kaskadierender Filter mit Elternfilter aus einem anderen Dataset zeigte keine Werte
 
@@ -112,3 +200,4 @@ Andere doppelte Schlüssel bleiben 500 (Test `DashboardSlugRaceTest`).
 
 - [Widersprüche](widersprueche.md)
 - [Spring-Boot-Backend](../entitaeten/spring-boot-backend.md)
+- [plain-spring-host](../entitaeten/plain-spring-host.md)

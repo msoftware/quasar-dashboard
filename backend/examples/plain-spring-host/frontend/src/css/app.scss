@@ -1,0 +1,21 @@
+// app global css
+
+// Dark theme: Quasar keeps one brand palette for both modes; a primary/negative that has ≥ 4.5:1
+// contrast against white text is too dark for #121212 surfaces, so dark mode uses lighter tones
+// and dark text on filled elements (Material dark-theme convention).
+body.body--dark {
+  --q-primary: #90caf9;
+  --q-negative: #ef9a9a;
+
+  // the light primary would put white header text on a light background
+  .q-header {
+    background: $dark;
+    color: #fff;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .bg-primary.text-white,
+  .bg-negative.text-white {
+    color: rgba(0, 0, 0, 0.87) !important;
+  }
+}

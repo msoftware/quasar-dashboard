@@ -58,6 +58,17 @@ public class QueryExecutor {
     }
 
     /**
+     * A client for {@code dataSource} whose statements carry the time limit of this executor. For
+     * every statement that reads analytics data, also outside of {@link #execute} (the distinct
+     * values of a column).
+     */
+    public JdbcClient client(DataSource dataSource) {
+        JdbcTemplate template = new JdbcTemplate(dataSource);
+        template.setQueryTimeout(timeoutSeconds);
+        return JdbcClient.create(template);
+    }
+
+    /**
      * Executes the query ({@code resultType = query} only renders the SQL).
      *
      * @param now {@code queried_dttm}
@@ -75,9 +86,7 @@ public class QueryExecutor {
             for (int i = start; i < end; i++) data.add(new LinkedHashMap<>());
             rowcount = data.size();
         } else {
-            JdbcTemplate template = new JdbcTemplate(dataSource);
-            template.setQueryTimeout(timeoutSeconds);
-            JdbcClient jdbc = JdbcClient.create(template);
+            JdbcClient jdbc = client(dataSource);
             if (log.isDebugEnabled()) log.debug("Chart data query: {}", display);
             // RowCallbackHandler: called once per row (the result set is already positioned)
             jdbc.sql(q.main().text()).params(q.main().params()).query((RowCallbackHandler) rs -> data.add(row(rs, rs.getMetaData(), q.outputs())));

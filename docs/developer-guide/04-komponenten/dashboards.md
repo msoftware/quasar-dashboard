@@ -21,12 +21,13 @@
 
 ### Props und Events
 
-| Name       | Art   | Typ                                | Beschreibung                          |
-| ---------- | ----- | ---------------------------------- | ------------------------------------- |
-| `pageSize` | Prop  | `number` (12)                      | Einträge pro Seite                    |
-| `open`     | Event | `{ id: Id; slug: string \| null }` | Dashboard öffnen                      |
-| `edit`     | Event | `{ id: Id; slug: string \| null }` | Dashboard im Bearbeitungsmodus öffnen |
-| `created`  | Event | `Dashboard`                        | nach „Neues Dashboard“                |
+| Name       | Art   | Typ                                | Beschreibung                                             |
+| ---------- | ----- | ---------------------------------- | -------------------------------------------------------- |
+| `pageSize` | Prop  | `number` (12)                      | Einträge pro Seite                                       |
+| `readonly` | Prop  | `boolean` (`false`)                | Nur-Lese-Modus für Nutzer ohne Schreibrecht, siehe unten |
+| `open`     | Event | `{ id: Id; slug: string \| null }` | Dashboard öffnen                                         |
+| `edit`     | Event | `{ id: Id; slug: string \| null }` | Dashboard im Bearbeitungsmodus öffnen                    |
+| `created`  | Event | `Dashboard`                        | nach „Neues Dashboard“                                   |
 
 > Navigiere bevorzugt über den **Slug**, sofern vorhanden: Er ergibt sprechende, stabile URLs.
 
@@ -58,6 +59,15 @@
   - **Löschen** – mit Bestätigung; die Charts bleiben erhalten
 - **Neues Dashboard:** Dialog mit Titel (Pflicht) und optionalem Slug (`^[a-z0-9-]{1,255}$`, eindeutig;
   der Server antwortet bei Konflikt mit 409).
+- **Nur-Lese-Modus (`readonly`):** für Nutzer, die Dashboards nur ansehen dürfen. Es fehlen „Neues
+  Dashboard“ und je Dashboard Bearbeiten, Duplizieren, Veröffentlichen und Löschen; es bleibt
+  **Öffnen**. Der Leerzustand bietet kein Anlegen an. Suche, Filter, Sortierung, Ansicht und der
+  Slot `actions` bleiben. Die Prop blendet nur Bedienelemente aus: Die Rechte setzt das Backend
+  durch. Das Gegenstück an `QdDashboard` ist `:editable="false"`.
+
+```vue
+<qd-dashboard-list :readonly="!session.isEditor" @open="open" @edit="edit" />
+```
 
 ### `data-testid`
 

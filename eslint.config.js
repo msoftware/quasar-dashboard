@@ -8,6 +8,13 @@ import prettierSkipFormatting from '@vue/eslint-config-prettier/skip-formatting'
 export default tseslint.config(
   {
     ignores: [
+      // Java; only the frontends of the examples are linted. First in the list, so the patterns
+      // below still apply inside those frontends (later patterns win over the re-includes).
+      'backend/**/*',
+      '!backend/examples/',
+      '!backend/examples/*/',
+      '!backend/examples/*/frontend/',
+      '!backend/examples/*/frontend/**',
       '**/node_modules/**',
       '**/dist/**',
       '**/.quasar/**',
@@ -16,7 +23,6 @@ export default tseslint.config(
       '**/quasar.config.*.temporary.compiled*',
       'apps/demo/public/mockServiceWorker.js',
       '**/__screenshots__/**',
-      'backend/**',
     ],
   },
 

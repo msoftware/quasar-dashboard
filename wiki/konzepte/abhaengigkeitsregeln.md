@@ -4,7 +4,9 @@ quellen:
   - README.md (Repository rules)
   - docs/developer-guide/02-architektur.md (2.1, 2.7)
   - docs/DECISIONS.md (ADR-003, ADR-007)
-aktualisiert: 2026-10-21
+  - pnpm-workspace.yaml
+  - eslint.config.js
+aktualisiert: 2026-11-15
 tags: [architektur, regeln, eslint]
 ---
 
@@ -34,6 +36,18 @@ flowchart LR
 | Keine hartcodierten UI-Texte, alles über i18n `qd.*`                           | Mehrsprachigkeit; ESLint-Regel `@intlify/vue-i18n/no-raw-text`                  |
 | Java-Backend ohne Code-Abhängigkeit zu den JavaScript-Paketen                  | Verbindung nur über REST-Vertrag und exportierte Fixtures                       |
 | Vertragsänderungen: Mock-Backend → Fixture-Export → Java-Backend               | das Mock-Backend ist die Spezifikation                                          |
+
+## Frontends der Beispiel-Hosts
+
+Seit 2026-11-15 gehören Frontends unter `backend/examples/*/frontend` zum pnpm-Workspace
+([pnpm-workspace.yaml](../../pnpm-workspace.yaml)). Bisher ist das eines: das Frontend von
+[plain-spring-host](../entitaeten/plain-spring-host.md). Es steht zur Bibliothek wie die Demo: Es
+importiert `@jentsch/quasar-dashboard`, die Bibliothek importiert nichts von ihm. Das Mock-Backend
+nutzt es nicht, weil es gegen das echte Java-Backend läuft.
+
+ESLint ignoriert `backend/` weiterhin, nimmt aber diese Frontends wieder auf. Die Muster dafür
+stehen am Anfang der Ignore-Liste, damit die späteren Muster (`node_modules`, `dist`, `.quasar`)
+auch in den Frontends gelten ([eslint.config.js](../../eslint.config.js)).
 
 ## Siehe auch
 

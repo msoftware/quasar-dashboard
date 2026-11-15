@@ -7,19 +7,37 @@ import de.jentsch.quasardashboard.metadata.DatasetRepository.ColumnDefinition;
 import de.jentsch.quasardashboard.metadata.DatasetRepository.DatasetDefinition;
 import de.jentsch.quasardashboard.metadata.DatasetRepository.MetricDefinition;
 import de.jentsch.quasardashboard.model.Models;
+import de.jentsch.quasardashboard.query.QueryExecutor;
+import de.jentsch.quasardashboard.service.DatasetService;
+import de.jentsch.quasardashboard.sql.SqlDialects;
 import de.jentsch.quasardashboard.support.ApiTest;
+import de.jentsch.quasardashboard.web.Responses;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
+import javax.sql.DataSource;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.DelegatingDataSource;
 import org.springframework.test.context.TestPropertySource;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * The configurable limits of chart data queries: row limit (also for a missing {@code row_limit}),
- * rows per cache entry, statement timeout and the database error message.
+ * rows per cache entry, statement timeout (queries and column values) and the database error message.
  */
 @TestPropertySource(properties = {
     "quasar-dashboard.query.max-row-limit=100",
@@ -34,6 +52,51 @@ class QueryLimitsApiTest extends ApiTest {
 
     @Autowired
     DatasetRepository datasets;
+
+    @Autowired
+    DataSource dataSource;
+
+    @Autowired
+    SqlDialects dialects;
+
+    @Autowired
+    @Qualifier("quasarDashboardJsonMapper")
+    JsonMapper mapper;
+
+    /** Records the query timeout of every statement created on the wrapped data source. */
+    private static final class RecordingDataSource extends DelegatingDataSource {
+
+        final List<Integer> timeouts = new CopyOnWriteArrayList<>();
+
+        RecordingDataSource(DataSource target) {
+            super(target);
+        }
+
+        @Override
+        public Connection getConnection() throws SQLException {
+            Connection target = super.getConnection();
+            return (Connection) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[] {Connection.class}, (proxy, method, args) -> {
+                Object result = call(method, target, args);
+                return result instanceof Statement statement ? recording(statement) : result;
+            });
+        }
+
+        private Statement recording(Statement target) {
+            Class<?> type = target instanceof PreparedStatement ? PreparedStatement.class : Statement.class;
+            return (Statement) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[] {type}, (proxy, method, args) -> {
+                if ("setQueryTimeout".equals(method.getName())) timeouts.add((Integer) args[0]);
+                return call(method, target, args);
+            });
+        }
+
+        private static Object call(Method method, Object target, Object[] args) throws Throwable {
+            try {
+                return method.invoke(target, args);
+            } catch (InvocationTargetException e) {
+                throw e.getCause();
+            }
+        }
+    }
 
     private static Map<String, Object> context(Map<String, Object> query) {
         return Map.of(
@@ -101,6 +164,40 @@ class QueryLimitsApiTest extends ApiTest {
             assertThat(res.status()).isEqualTo(504);
             assertThat(res.body().get("errors").get(0).get("error_type").stringValue()).isEqualTo("BACKEND_TIMEOUT_ERROR");
             assertThat(res.body().get("message").stringValue()).startsWith("The query took too long and was cancelled");
+            assertThat((System.nanoTime() - started) / 1_000_000).isLessThan(20_000);
+        } finally {
+            jdbc.execute("DROP VIEW IF EXISTS qd_slow");
+        }
+    }
+
+    /**
+     * The value list of a filter reads analytics data too and gets the same time limit. Proven on
+     * the statements themselves: a query through HTTP would not tell on H2, where a time limit
+     * stays on the connection once any statement has set it.
+     */
+    @Test
+    void columnValuesRunWithTheTimeLimitOfTheExecutor() {
+        RecordingDataSource recording = new RecordingDataSource(dataSource);
+        DatasetService service = new DatasetService(datasets, database -> recording, dialects,
+                new QueryExecutor(Duration.ofSeconds(7)), mapper, Clock.systemUTC());
+
+        Responses.ColumnValues values = service.columnValues(1, "region", null, null, null);
+
+        assertThat(values.result()).isNotEmpty();
+        // the values and their count: two statements, both limited
+        assertThat(recording.timeouts).containsExactly(7, 7);
+    }
+
+    /** Over HTTP: 504 with the error type of a time limit. */
+    @Test
+    void cancelsColumnValuesThatExceedTheTimeout() {
+        jdbc.execute("CREATE VIEW IF NOT EXISTS qd_slow AS SELECT \"X\" AS n FROM SYSTEM_RANGE(1, 4000000000)");
+        try {
+            long id = registerDataset("qd_slow", "SUM(n)");
+            long started = System.nanoTime();
+            Response res = get("/dataset/" + id + "/column/n/values");
+            assertThat(res.status()).isEqualTo(504);
+            assertThat(res.body().get("errors").get(0).get("error_type").stringValue()).isEqualTo("BACKEND_TIMEOUT_ERROR");
             assertThat((System.nanoTime() - started) / 1_000_000).isLessThan(20_000);
         } finally {
             jdbc.execute("DROP VIEW IF EXISTS qd_slow");
