@@ -37,7 +37,7 @@
     "cross-env": "^10.0.0",
     "msw": "^3.0.3",
     "postcss": "^8.5.8",
-    "typescript": "~5.9.3",
+    "typescript": "~6.0.3",
     "vue-tsc": "^3.3.13"
   },
   "engines": {
