@@ -61,7 +61,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - uses: gradle/actions/setup-gradle@v5
+      - uses: gradle/actions/setup-gradle@v6
       # tests on H2 and an embedded PostgreSQL, including the shared oracle cases
       - run: ./gradlew build --console=plain
       - name: Example service (Spring Security, Flyway)
