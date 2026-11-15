@@ -25,7 +25,7 @@ jobs:
       - name: Install Chromium
         run: pnpm --filter demo exec playwright install chromium
       - run: pnpm test:e2e
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: e2e-report
@@ -53,7 +53,7 @@ jobs:
         run: pnpm --filter plain-spring-host-frontend exec playwright install chromium
       # builds frontend and backend, starts the server and runs the browser tests against it
       - run: pnpm test:e2e:host
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: host-e2e-report
