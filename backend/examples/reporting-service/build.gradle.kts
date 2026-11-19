@@ -2,7 +2,7 @@
 // See docs/backend-handbuch/03-integrationsguide.md for the walkthrough of every file.
 plugins {
     java
-    id("org.springframework.boot") version "4.1.1"
+    id("org.springframework.boot") version "4.1.2"
 }
 
 java {
@@ -10,7 +10,7 @@ java {
 }
 
 dependencies {
-    implementation(platform("org.springframework.boot:spring-boot-dependencies:4.1.1"))
+    implementation(platform("org.springframework.boot:spring-boot-dependencies:4.1.2"))
     // the library: REST API, qd_* metadata and query engine (auto-configured)
     implementation("de.jentsch.quasardashboard:quasar-dashboard-backend:0.1.0-SNAPSHOT")
     // the host decides about authentication and the schema migrations
