@@ -1,6 +1,6 @@
 [versions]
-spring-boot = "4.1.1"
-embedded-postgres = "2.2.2"
+spring-boot = "4.2.0"
+embedded-postgres = "2.2.3"
 embedded-postgres-binaries = "18.6.0"
 
 [libraries]
